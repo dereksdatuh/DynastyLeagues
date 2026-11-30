@@ -1,0 +1,43 @@
+name: Deadline data (scratch)
+on:
+  push:
+    branches: ["claude/deadline-data"]
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Raw Sleeper pulls
+        run: |
+          mkdir -p scratch
+          B=https://api.sleeper.app/v1
+          curl -sS $B/state/nfl -o scratch/nflstate.json
+          for id in $(python -c "import json;print(' '.join(l['sleeper_league_id'] for l in json.load(open('data/leagues.json'))['leagues']))"); do
+            mkdir -p scratch/$id
+            curl -sS $B/league/$id -o scratch/$id/league.json
+            curl -sS $B/league/$id/users -o scratch/$id/users.json
+            curl -sS $B/league/$id/rosters -o scratch/$id/rosters.json
+            curl -sS $B/league/$id/traded_picks -o scratch/$id/traded_picks.json
+            for w in 10 11 12 13; do curl -sS $B/league/$id/transactions/$w -o scratch/$id/tx$w.json; done
+          done
+          curl -sS $B/players/nfl -o /tmp/players.json
+          python - <<'PY'
+          import json
+          p=json.load(open('/tmp/players.json'))
+          keep={k:{f:v.get(f) for f in ('full_name','position','team','age','years_exp','injury_status','birth_date','depth_chart_order','status')} for k,v in p.items() if v.get('position') in ('QB','RB','WR','TE','K')}
+          json.dump(keep,open('scratch/players_slim.json','w'))
+          PY
+      - name: Build site data
+        run: python -m engine.build --out site/data > scratch/build.out 2>&1 || true
+      - name: Commit
+        run: |
+          mkdir -p scratch/site && cp site/data/*.json scratch/site/ || true
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -f scratch/ && git commit -qm "scratch data [skip ci]" && git push -q origin HEAD:claude/deadline-data
