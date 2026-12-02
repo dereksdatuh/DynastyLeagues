@@ -26,6 +26,7 @@ jobs:
             curl -sS $B/league/$id/rosters -o scratch/$id/rosters.json
             curl -sS $B/league/$id/traded_picks -o scratch/$id/traded_picks.json
             for w in 10 11 12 13; do curl -sS $B/league/$id/transactions/$w -o scratch/$id/tx$w.json; done
+            for w in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do curl -sS $B/league/$id/matchups/$w -o scratch/$id/m$w.json; done
           done
           curl -sS $B/players/nfl -o /tmp/players.json
           python - <<'PY'
