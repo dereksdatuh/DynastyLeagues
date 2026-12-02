@@ -14,6 +14,15 @@ then read by the valuation for every league:
                 year of a contract once he's past his peak, and a QB who isn't first
                 on his team's depth chart. Clamped to a narrow band.
 
+* `role_change` - "up" or "down" when the move in his share comes with a real change of
+                job: a back who now carries most of his team's rushes on most snaps and
+                leads the depth chart, a receiver who now draws a fifth of the targets, or
+                the reverse. The backtest's fade is about noise; a new job doesn't fade the
+                same way, so these trust the recent share much more (ROLE_CHANGE_K, wider
+                ROLE_CHANGE_CLAMP) and the valuation leans on production over the slower
+                market. Not backtested (no clean label for "took over the job" in the data);
+                the gates are strict so it only fires on clear cases.
+
 Coaching changes are shown but not priced: nothing in the backtest supports a number.
 """
 
@@ -25,6 +34,13 @@ EXPIRING = 0.96        # last contract year, past his position's peak
 SECURE = 1.02          # three or more years left
 QB_BACKUP = 0.9        # not first on the depth chart
 NFLVERSE_TEAM = {"LAR": "LA"}  # Sleeper's team codes that nflverse spells differently
+ROLE_CHANGE_K = 0.8                # share of the recent share move trusted on a job change
+ROLE_CHANGE_CLAMP = (0.6, 1.5)
+ROLE_UP_TREND = 1.3                # recent share at least this much above his season share
+ROLE_DOWN_TREND = 0.7
+LEAD_SHARE = {"RB": ("car_share_recent", 0.45), "WR": ("tgt_share_recent", 0.2), "TE": ("tgt_share_recent", 0.17)}
+LEAD_SNAP = 0.55                   # recent snap share a starter plays
+BENCH_SNAP = 0.4                   # recent snap share of a backup
 
 
 def gsis_map(sleeper_players: dict, crosswalk: list[dict]) -> dict:
@@ -63,6 +79,21 @@ def _trend(u: dict | None, group: str) -> float | None:
     return min(max(now / before, 0.5), 1.5)
 
 
+def _role_change(u: dict | None, group: str, trend: float | None, d: dict | None) -> str | None:
+    """'up' when a share jump comes with a starter's job, 'down' when a drop comes with losing it."""
+    if trend is None or group not in LEAD_SHARE:
+        return None
+    key, lead = LEAD_SHARE[group]
+    snap = u.get("snap_recent")
+    rank = d.get("rank") if d and d.get("pos") == group else None
+    if trend >= ROLE_UP_TREND and (u.get(key) or 0) >= lead \
+            and (snap is None or snap >= LEAD_SNAP) and (rank is None or rank <= (1 if group != "WR" else 3)):
+        return "up"
+    if trend <= ROLE_DOWN_TREND and ((snap is not None and snap < BENCH_SNAP) or (rank is not None and rank > 1 and group != "WR")):
+        return "down"
+    return None
+
+
 class Situations:
     """Per-run lookups; every piece is optional and a missing one just means no adjustment."""
 
@@ -98,8 +129,13 @@ class Situations:
         ul = self.usage_last.get(g) if g else None
         arche = _archetype(group, u if u and u.get("games", 0) >= 6 else ul or u)
         trend = _trend(u, group)
-        k = float(model.IN_SEASON.get("role_trend") or 0)
-        role = 1.0 if trend is None else min(max(1 + k * (trend - 1), ROLE_CLAMP[0]), ROLE_CLAMP[1])
+        d = self.depth.get(g) if g else None
+        change = _role_change(u, group, trend, d)
+        if change:
+            role = min(max(1 + ROLE_CHANGE_K * (trend - 1), ROLE_CHANGE_CLAMP[0]), ROLE_CHANGE_CLAMP[1])
+        else:
+            k = float(model.IN_SEASON.get("role_trend") or 0)
+            role = 1.0 if trend is None else min(max(1 + k * (trend - 1), ROLE_CLAMP[0]), ROLE_CLAMP[1])
 
         # Games played over this season and last, against games his team played.
         gp_cur = float(((cur.get(pid) or {}).get("stats") or {}).get("gp") or 0)
@@ -108,6 +144,10 @@ class Situations:
         avail = model.availability_factor(group, gp_cur + gp_last, possible) if possible >= 8 else 1.0
 
         later, notes = avail, []
+        if change == "up":
+            notes.append(f"took over a bigger role lately: share x{trend:.2f} over his last {nflverse.RECENT_GAMES} games")
+        elif change == "down":
+            notes.append(f"lost his role lately: share x{trend:.2f} over his last {nflverse.RECENT_GAMES} games")
         if avail < 0.98:
             notes.append(f"missed games: next-year availability x{avail}")
         c = self.contracts.get(g) if g else None
@@ -119,7 +159,6 @@ class Situations:
                 notes.append("contract ends this season, past his peak")
             elif c["years_left"] >= 3:
                 later *= SECURE
-        d = self.depth.get(g) if g else None
         if group == "QB" and d and d.get("pos") == "QB" and d.get("rank", 1) > 1:
             later *= QB_BACKUP
             notes.append(f"QB{d['rank']} on the depth chart")
@@ -128,6 +167,7 @@ class Situations:
         team = NFLVERSE_TEAM.get(team, team)
         return {
             "archetype": arche, "role": round(role, 3), "role_trend": round(trend, 2) if trend else None,
+            "role_change": change,
             "later": later, "availability": avail,
             "snap": (u or {}).get("snap_recent") if u else None,
             "tgt_share": (u or {}).get("tgt_share") if u else None,

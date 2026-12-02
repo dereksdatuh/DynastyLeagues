@@ -7,6 +7,9 @@ from .league import LeagueFormat, fantasy_points, position_group
 from .market import SOURCE_WEIGHTS, QuantileMap, RatioMap, _top_mean
 
 MODEL_WEIGHT = 0.4  # share of final value from the production model when both exist
+# The market is slow to move on a player who just took over a job (or lost one), so
+# production counts this much right after a role change (engine/role.py). Not backtested.
+MODEL_WEIGHT_ROLE_CHANGE = 0.6
 PLAYER_PREMIUM_EXPONENT = 0.75  # player's scoring fit vs. others at his position
 POSITION_PREMIUM_EXPONENT = 0.5  # position's scoring fit vs. offense overall (TEP, 6pt pass TD)
 PREMIUM_CLAMP = (0.7, 1.4)
@@ -99,7 +102,8 @@ def value_players(
         sit = situations.of(pid, group, info, cur, last, team_games) if situations else None
         rows[pid] = {"info": info, "group": group, "sit": sit, "active": pid in proj or pid in cur,
                      "est": model.estimate_ppg(pid, group, fmt, proj, cur, last, two_ago,
-                                               (sit or {}).get("role", 1.0), info.get("years_exp"))}
+                                               (sit or {}).get("role", 1.0), info.get("years_exp"),
+                                               (sit or {}).get("role_change"))}
 
     # Replacement levels from players with a meaningful sample or a projection.
     ppg_by_group: dict[str, list[float]] = {g: [] for g in fmt.positions}
@@ -158,6 +162,8 @@ def value_players(
         mkt = market.get(pid, {})
         if r["market_adj"] and est:
             w = MODEL_WEIGHT if (pid in proj or pid in cur) else MODEL_WEIGHT / 2
+            if (r["sit"] or {}).get("role_change"):
+                w = MODEL_WEIGHT_ROLE_CHANGE
             value = (1 - w) * r["market_adj"] + w * model_val
         elif r["market_adj"]:
             value = r["market_adj"]

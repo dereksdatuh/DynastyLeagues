@@ -60,6 +60,7 @@ jobs:
           for p in data["players"][:25]:
               print(f'| {p["rank"]} | {p["name"]} | {p["pos"]}{p["pos_rank"]} | {p["value"]} | {p["market"]} | {p["model"]} | {p["premium"]} |')
           EOF
+          python -m engine.role_report site/data https://dereksdatuh.github.io/DynastyLeagues/data "Blake Corum,Braelon Allen"
       - uses: actions/upload-artifact@v4
         with:
           name: site-data
