@@ -7,6 +7,12 @@ from .league import LeagueFormat, fantasy_points, position_group
 from .market import SOURCE_WEIGHTS, QuantileMap, RatioMap, _top_mean
 
 MODEL_WEIGHT = 0.4  # share of final value from the production model when both exist
+# The market is slow to move on a player who just took over a job (or lost one)
+# (engine/role.py), so his market number moves by how much the new role changed his
+# points per game, within this band. Not backtested; the band keeps one hot month
+# from doubling or wiping out a player.
+MARKET_LAG = (0.8, 1.25)
+ROLE_VALUE_BAND = (0.7, 1.4)  # the whole value moves at most this much on a job change
 PLAYER_PREMIUM_EXPONENT = 0.75  # player's scoring fit vs. others at his position
 POSITION_PREMIUM_EXPONENT = 0.5  # position's scoring fit vs. offense overall (TEP, 6pt pass TD)
 PREMIUM_CLAMP = (0.7, 1.4)
@@ -99,7 +105,8 @@ def value_players(
         sit = situations.of(pid, group, info, cur, last, team_games) if situations else None
         rows[pid] = {"info": info, "group": group, "sit": sit, "active": pid in proj or pid in cur,
                      "est": model.estimate_ppg(pid, group, fmt, proj, cur, last, two_ago,
-                                               (sit or {}).get("role", 1.0), info.get("years_exp"))}
+                                               (sit or {}).get("role", 1.0), info.get("years_exp"),
+                                               (sit or {}).get("role_change"))}
 
     # Replacement levels from players with a meaningful sample or a projection.
     ppg_by_group: dict[str, list[float]] = {g: [] for g in fmt.positions}
@@ -139,6 +146,14 @@ def value_players(
         r["rel_premium"] = rel
         m = market.get(pid, {}).get("market", 0)
         r["market_adj"] = m * rel if m else 0
+        if m and est and sit.get("role_change"):
+            old = model.estimate_ppg(pid, g, fmt, proj, cur, last, two_ago, sit.get("role_faded") or 1.0,
+                                     r["info"].get("years_exp"))
+            if old and old["ppg"] > 0:
+                r["market_old"] = r["market_adj"]
+                r["score_old"] = model.dynasty_score(old["ppg"], g, age, repl.get(g, 0), sit.get("archetype"),
+                                                     sit.get("later", 1.0)) if g in repl else 0.0
+                r["market_adj"] *= min(max(est["ppg"] / old["ppg"], MARKET_LAG[0]), MARKET_LAG[1])
 
     # Calibrate production scores onto the market scale using offensive players
     # both sides know about; that same curve then prices IDP/K the market ignores.
@@ -159,6 +174,10 @@ def value_players(
         if r["market_adj"] and est:
             w = MODEL_WEIGHT if (pid in proj or pid in cur) else MODEL_WEIGHT / 2
             value = (1 - w) * r["market_adj"] + w * model_val
+            if "market_old" in r:
+                before = (1 - w) * r["market_old"] + w * (calib(r["score_old"]) if r["score_old"] > 0 else 0)
+                if before > 0:
+                    value = min(max(value, before * ROLE_VALUE_BAND[0]), before * ROLE_VALUE_BAND[1])
         elif r["market_adj"]:
             value = r["market_adj"]
         else:
