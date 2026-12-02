@@ -87,7 +87,9 @@ def _role_change(u: dict | None, group: str, trend: float | None, d: dict | None
     key, lead = LEAD_SHARE[group]
     snap = u.get("snap_recent")
     rank = d.get("rank") if d and d.get("pos") == group else None
-    if trend >= ROLE_UP_TREND and (u.get(key) or 0) >= lead \
+    # "Up" is a new job: he wasn't already the lead over the season (a star seeing more
+    # volume isn't a role change).
+    if trend >= ROLE_UP_TREND and (u.get(key) or 0) >= lead and (u.get(key.replace("_recent", "")) or 0) < lead \
             and (snap is None or snap >= (LEAD_SNAP_TOP if rank == 1 else LEAD_SNAP)) and (rank is None or rank <= (1 if group != "WR" else 3)):
         return "up"
     if trend <= ROLE_DOWN_TREND and ((snap is not None and snap < BENCH_SNAP) or (rank is not None and rank > 1 and group != "WR")):

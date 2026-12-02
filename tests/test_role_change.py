@@ -55,3 +55,8 @@ def test_lead_back_in_a_committee_counts_when_first_on_the_depth_chart():
     assert 1.2 <= trend < 1.3
     assert role._role_change(u, "RB", trend, {"pos": "RB", "rank": 1}) == "up"
     assert role._role_change(u, "RB", trend, None) is None
+
+
+def test_a_lead_seeing_more_volume_is_not_a_new_job():
+    u = {"games": 12, "tgt_share": 0.27, "tgt_share_recent": 0.34, "car_share": 0.0, "car_share_recent": 0.0, "snap_recent": 0.9}
+    assert role._role_change(u, "WR", role._trend(u, "WR"), {"pos": "WR", "rank": 1}) is None
