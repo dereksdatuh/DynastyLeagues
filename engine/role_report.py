@@ -44,7 +44,9 @@ def main(out_dir: str, live_base: str, watch: str = "") -> None:
             if p["id"] not in seen:
                 seen.add(p["id"])
                 print(f'::notice title=Role {ch}: {p["name"]}::{lg["name"]}: value {cell("value")}, '
-                      f'ppg {cell("ppg")}, ROS {cell("ros_ppg")}')
+                      f'ppg {cell("ppg")}, ROS {cell("ros_ppg")}; '
+                      f'usage {json.dumps({k: v for k, v in (p.get("situation") or {}).items() if k != "notes"})}, '
+                      f'games {json.dumps(p.get("games"))}')
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as f:

@@ -20,7 +20,7 @@ then read by the valuation for every league:
                 the reverse. The backtest's fade is about noise; a new job doesn't fade the
                 same way, so these trust the recent share much more (ROLE_CHANGE_K, wider
                 ROLE_CHANGE_CLAMP) and the valuation leans on production over the slower
-                market. Not backtested (no clean label for "took over the job" in the data);
+                market (MARKET_LAG in engine/valuation.py). Not backtested (no clean label for "took over the job" in the data);
                 the gates are strict so it only fires on clear cases.
 
 Coaching changes are shown but not priced: nothing in the backtest supports a number.
@@ -131,11 +131,9 @@ class Situations:
         trend = _trend(u, group)
         d = self.depth.get(g) if g else None
         change = _role_change(u, group, trend, d)
-        if change:
-            role = min(max(1 + ROLE_CHANGE_K * (trend - 1), ROLE_CHANGE_CLAMP[0]), ROLE_CHANGE_CLAMP[1])
-        else:
-            k = float(model.IN_SEASON.get("role_trend") or 0)
-            role = 1.0 if trend is None else min(max(1 + k * (trend - 1), ROLE_CLAMP[0]), ROLE_CLAMP[1])
+        k = float(model.IN_SEASON.get("role_trend") or 0)
+        faded = 1.0 if trend is None else min(max(1 + k * (trend - 1), ROLE_CLAMP[0]), ROLE_CLAMP[1])
+        role = min(max(1 + ROLE_CHANGE_K * (trend - 1), ROLE_CHANGE_CLAMP[0]), ROLE_CHANGE_CLAMP[1]) if change else faded
 
         # Games played over this season and last, against games his team played.
         gp_cur = float(((cur.get(pid) or {}).get("stats") or {}).get("gp") or 0)
@@ -168,6 +166,7 @@ class Situations:
         return {
             "archetype": arche, "role": round(role, 3), "role_trend": round(trend, 2) if trend else None,
             "role_change": change,
+            "role_faded": round(faded, 3) if change else None,  # what role would be without the job change
             "later": later, "availability": avail,
             "snap": (u or {}).get("snap_recent") if u else None,
             "tgt_share": (u or {}).get("tgt_share") if u else None,

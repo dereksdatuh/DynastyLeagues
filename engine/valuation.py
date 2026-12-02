@@ -7,9 +7,11 @@ from .league import LeagueFormat, fantasy_points, position_group
 from .market import SOURCE_WEIGHTS, QuantileMap, RatioMap, _top_mean
 
 MODEL_WEIGHT = 0.4  # share of final value from the production model when both exist
-# The market is slow to move on a player who just took over a job (or lost one), so
-# production counts this much right after a role change (engine/role.py). Not backtested.
-MODEL_WEIGHT_ROLE_CHANGE = 0.6
+# The market is slow to move on a player who just took over a job (or lost one)
+# (engine/role.py), so his market number moves by how much the new role changed his
+# points per game, within this band. Not backtested; the band keeps one hot month
+# from doubling or wiping out a player.
+MARKET_LAG = (0.8, 1.25)
 PLAYER_PREMIUM_EXPONENT = 0.75  # player's scoring fit vs. others at his position
 POSITION_PREMIUM_EXPONENT = 0.5  # position's scoring fit vs. offense overall (TEP, 6pt pass TD)
 PREMIUM_CLAMP = (0.7, 1.4)
@@ -143,6 +145,11 @@ def value_players(
         r["rel_premium"] = rel
         m = market.get(pid, {}).get("market", 0)
         r["market_adj"] = m * rel if m else 0
+        if m and est and sit.get("role_change"):
+            old = model.estimate_ppg(pid, g, fmt, proj, cur, last, two_ago, sit.get("role_faded") or 1.0,
+                                     r["info"].get("years_exp"))
+            if old and old["ppg"] > 0:
+                r["market_adj"] *= min(max(est["ppg"] / old["ppg"], MARKET_LAG[0]), MARKET_LAG[1])
 
     # Calibrate production scores onto the market scale using offensive players
     # both sides know about; that same curve then prices IDP/K the market ignores.
@@ -162,8 +169,6 @@ def value_players(
         mkt = market.get(pid, {})
         if r["market_adj"] and est:
             w = MODEL_WEIGHT if (pid in proj or pid in cur) else MODEL_WEIGHT / 2
-            if (r["sit"] or {}).get("role_change"):
-                w = MODEL_WEIGHT_ROLE_CHANGE
             value = (1 - w) * r["market_adj"] + w * model_val
         elif r["market_adj"]:
             value = r["market_adj"]
