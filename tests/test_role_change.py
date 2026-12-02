@@ -46,3 +46,12 @@ def test_takeover_lifts_points_per_game_well_past_the_old_fade():
     # Without games this season nothing changes.
     assert model.estimate_ppg("x", "RB", FMT, proj, {}, last, role_change="up") == \
         model.estimate_ppg("x", "RB", FMT, proj, {}, last)
+
+
+def test_lead_back_in_a_committee_counts_when_first_on_the_depth_chart():
+    # Season 40% of carries, last four games about half, 48% of snaps, RB1.
+    u = usage(0.403, 0.5, 0.48, tgt=0.062, tgt_recent=0.07)
+    trend = role._trend(u, "RB")
+    assert 1.2 <= trend < 1.3
+    assert role._role_change(u, "RB", trend, {"pos": "RB", "rank": 1}) == "up"
+    assert role._role_change(u, "RB", trend, None) is None

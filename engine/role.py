@@ -35,11 +35,12 @@ SECURE = 1.02          # three or more years left
 QB_BACKUP = 0.9        # not first on the depth chart
 NFLVERSE_TEAM = {"LAR": "LA"}  # Sleeper's team codes that nflverse spells differently
 ROLE_CHANGE_K = 0.8                # share of the recent share move trusted on a job change
-ROLE_CHANGE_CLAMP = (0.6, 1.5)
-ROLE_UP_TREND = 1.3                # recent share at least this much above his season share
+ROLE_CHANGE_CLAMP = (0.7, 1.3)
+ROLE_UP_TREND = 1.2                # recent share at least this much above his season share
 ROLE_DOWN_TREND = 0.7
 LEAD_SHARE = {"RB": ("car_share_recent", 0.45), "WR": ("tgt_share_recent", 0.2), "TE": ("tgt_share_recent", 0.17)}
 LEAD_SNAP = 0.55                   # recent snap share a starter plays
+LEAD_SNAP_TOP = 0.45               # enough when he's also first on the depth chart (lead back in a committee)
 BENCH_SNAP = 0.4                   # recent snap share of a backup
 
 
@@ -87,7 +88,7 @@ def _role_change(u: dict | None, group: str, trend: float | None, d: dict | None
     snap = u.get("snap_recent")
     rank = d.get("rank") if d and d.get("pos") == group else None
     if trend >= ROLE_UP_TREND and (u.get(key) or 0) >= lead \
-            and (snap is None or snap >= LEAD_SNAP) and (rank is None or rank <= (1 if group != "WR" else 3)):
+            and (snap is None or snap >= (LEAD_SNAP_TOP if rank == 1 else LEAD_SNAP)) and (rank is None or rank <= (1 if group != "WR" else 3)):
         return "up"
     if trend <= ROLE_DOWN_TREND and ((snap is not None and snap < BENCH_SNAP) or (rank is not None and rank > 1 and group != "WR")):
         return "down"
