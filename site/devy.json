@@ -1,6 +1,6 @@
 {
- "as_of": "2026-11-25",
- "method": "Ranks blend 2026 production and efficiency (weighted most for players with a real role), 2025 production, recruiting pedigree, size and frame where verified, and depth-chart/landing context, with a superflex bump for QBs who start and project as possible first- or second-round NFL picks. Consensus devy boards (KeepTradeCut, FantasyPros Aug 2026, Draft Sharks Jul 2026, FantraxHQ Aug 2026) were the starting point, and I moved players off consensus only where the 2026 tape-of-record (stats, injuries, starting status) clearly changed the picture. Class assignment uses NFL eligibility (3 years removed from high school): 2025 HS grads (true sophomores and redshirt freshmen in 2026) are the 2028 class, and 2026 HS grads, including reclassified early enrollees, are the 2029 class. 2026 stats were refreshed Nov. 25 from cfbstats.com, Ourlads and game logs (mostly through Weeks 12-13); each line says how many games it covers.",
+ "as_of": "2026-12-01",
+ "method": "Ranks blend 2026 production and efficiency (weighted most for players with a real role), 2025 production, recruiting pedigree, size and frame where verified, and depth-chart/landing context, with a superflex bump for QBs who start and project as possible first- or second-round NFL picks. Consensus devy boards (KeepTradeCut, FantasyPros Aug 2026, Draft Sharks Jul 2026, FantraxHQ Aug 2026) were the starting point, and I moved players off consensus only where the 2026 tape-of-record (stats, injuries, starting status) clearly changed the picture. Class assignment uses NFL eligibility (3 years removed from high school): 2025 HS grads (true sophomores and redshirt freshmen in 2026) are the 2028 class, and 2026 HS grads, including reclassified early enrollees, are the 2029 class. 2026 stats were refreshed Dec. 1 from cfbstats.com, Ourlads, FOX Sports and game logs (mostly through rivalry week, Nov. 28); each line says how many games it covers.",
  "classes": {
   "2027": [
    {
@@ -13,11 +13,11 @@
     "height": "6-4",
     "weight": 222,
     "hs_rank": "5-star; top-ranked prospect in the 2024 class (per Wikipedia)",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 86 rec, 1,482 yds, 17 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 94 rec, 1,572 yds, 20 TD",
     "stats_2025": "87 rec, 1,243 yds, 12 TD; 3 rush, 21 yds, 1 TD",
     "tier": 1,
     "nfl_comp": "Ja'Marr Chase",
-    "notes": "He leads the nation in receiving yards (1,482) and has 17 TD in 11 games, with Ohio State down to a backup QB since mid-October. Kiper's Nov. 19 board still has him No. 1 overall and calls him very clearly the best player in the class, and PFN's Nov. 21 mock sends him first overall. He is the clear 1.01 in every format, superflex included.",
+    "notes": "He still leads the nation in receiving yards (1,572) and reached 20 TD in 12 games, with Ohio State down to a backup QB since mid-October. Kiper's updated Nov. 27 board keeps him No. 1 overall. He is the clear 1.01 in every format, superflex included.",
     "sources": [
      0,
      87,
@@ -31,7 +31,8 @@
      167,
      168,
      169,
-     170
+     170,
+     288
     ]
    },
    {
@@ -44,11 +45,11 @@
     "height": "6-3",
     "weight": 215,
     "hs_rank": "Unranked walk-on (never started a varsity game in HS)",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 263/391 (67.3%), 3,533 yds, 30 TD, 11 INT; 47 rush, 158 yds, 4 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 286/435 (65.7%), 3,926 yds, 34 TD, 11 INT; 50 rush, 181 yds, 5 TD",
     "stats_2025": "North Texas: 319/463 (68.9%), 4,379 yds, 34 TD, 9 INT",
     "tier": 1,
     "nfl_comp": null,
-    "notes": "He is second nationally in passing yards (3,533) with 30 TD, and his stock has held: Kiper has him No. 2 overall and QB1, and Draft Sharks now calls him the favorite to be the first QB taken. His INT count has climbed to 11, and his limited starting experience is the main knock. He is the top QB in the class for superflex.",
+    "notes": "He is second nationally in passing yards (3,926) with 34 TD, and Kiper's Nov. 27 board still has him No. 2 overall and the top QB. Draft Sharks has called him the favorite to be the first QB taken. His 11 INT and limited starting experience are the main knocks, but he is the top QB in the class for superflex.",
     "sources": [
      0,
      87,
@@ -62,7 +63,9 @@
      167,
      168,
      169,
-     170
+     170,
+     289,
+     293
     ]
    },
    {
@@ -75,11 +78,11 @@
     "height": "6-3",
     "weight": 205,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 267/354 (75.4%), 3,317 yds, 29 TD, 4 INT; 46 rush, 168 yds, 2 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 296/394 (75.1%), 3,748 yds, 34 TD, 4 INT; 48 rush, 164 yds, 2 TD",
     "stats_2025": "Duke: 334/500 (66.8%), 3,973 yds, 34 TD, 6 INT",
     "tier": 1,
     "nfl_comp": null,
-    "notes": "He is still completing 75 percent of his passes with a 29 to 4 TD to INT ratio and has Miami at 10-1, with the one loss at Notre Dame. Kiper moved him to No. 7 overall (QB3), and PFN's Nov. 21 mock has him at pick 18 and calls him polarizing. He offers little as a runner, but his accuracy keeps him a top-three superflex pick.",
+    "notes": "He is still completing 75 percent of his passes, is third nationally in passing yards (3,748), and has a 34 to 4 TD to INT ratio. Kiper's Nov. 27 board slid him from No. 7 to No. 9 overall (QB3 behind Mestemaker and Carr), and PFN's Nov. 21 mock called him polarizing. He offers little as a runner, but his accuracy keeps him a top-three superflex pick.",
     "sources": [
      0,
      87,
@@ -92,7 +95,9 @@
      167,
      168,
      169,
-     170
+     170,
+     289,
+     294
     ]
    },
    {
@@ -105,11 +110,11 @@
     "height": "6-4",
     "weight": 208,
     "hs_rank": "3-star (247Sports), 2024",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 59 rec, 1,117 yds, 11 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 64 rec, 1,246 yds, 13 TD",
     "stats_2025": "16 g: 34 rec, 679 yds, 4 TD",
     "tier": 1,
     "nfl_comp": "Alec Pierce / Christian Watson (A to Z Sports)",
-    "notes": "He has gone over 1,100 yards at almost 19 yards per catch and is sixth nationally in receiving yards. Kiper moved him to No. 6 overall, PFN's mock has him at pick 10, and Draft Sharks ranks him No. 2 in superflex behind only Jeremiah Smith. He moves up into tier 1 as the clear WR2 in the class.",
+    "notes": "He has 1,246 yards at almost 19.5 yards per catch and is seventh nationally in receiving yards. Kiper's Nov. 27 board keeps him No. 6 overall, PFN's mock has him at pick 10, and Draft Sharks ranks him No. 2 in superflex behind only Jeremiah Smith. He is the clear WR2 in the class.",
     "sources": [
      0,
      87,
@@ -124,7 +129,8 @@
      167,
      168,
      169,
-     170
+     170,
+     288
     ]
    },
    {
@@ -137,11 +143,11 @@
     "height": "6-2",
     "weight": 215,
     "hs_rank": "4-star",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 216/319 (67.7%), 2,697 yds, 24 TD, 3 INT; 33 rush, 87 yds, 3 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 231/342 (67.5%), 2,966 yds, 27 TD, 4 INT; 35 rush, 100 yds, 4 TD",
     "stats_2025": "195/293 (66.6%), 2,741 yds, 24 TD, 6 INT; 41 rush, 33 yds, 3 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He beat Mensah and No. 1 Miami on Nov. 7 and has 24 TD against 3 INT. Kiper jumped him to No. 4 overall (QB2), and PFN's Nov. 21 mock makes him the first QB taken at pick 3. The risk is that he returns: Dane Brugler reported scouts' educated guess is that he goes back to Notre Dame.",
+    "notes": "He beat Mensah and Miami on Nov. 7 and now has 27 TD against 4 INT. Kiper's Nov. 27 board keeps him No. 4 overall and QB2, and PFN's Nov. 21 mock made him the first QB taken at pick 3. The risk is that he returns: Dane Brugler reported scouts' educated guess is that he goes back to Notre Dame.",
     "sources": [
      0,
      87,
@@ -155,7 +161,9 @@
      168,
      169,
      170,
-     178
+     178,
+     289,
+     295
     ]
    },
    {
@@ -168,11 +176,11 @@
     "height": "6-1",
     "weight": 225,
     "hs_rank": "4-star",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 197 rush, 980 yds, 16 TD; 12 rec, 72 yds",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 216 rush, 1,057 yds, 17 TD; 13 rec, 92 yds",
     "stats_2025": "220 rush, 1,170 yds, 8 TD; 33 rec, 210 yds, 2 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He is still the top RB in the class, with 16 rushing TD and nearly 1,000 yards. PFN's Nov. 21 mock has him as the only RB taken in round 1 (pick 27), and Draft Sharks ranks him No. 4 in superflex. His receiving role is small, so his value rests on early-down volume and TD.",
+    "notes": "He went over 1,000 rushing yards in the finale and has 17 rushing TD, and he is still the top RB in the class. PFN's Nov. 21 mock has him as the only RB taken in round 1 (pick 27), and Draft Sharks ranks him No. 4 in superflex. His receiving role is small, so his value rests on early-down volume and TD.",
     "sources": [
      0,
      87,
@@ -185,7 +193,10 @@
      150,
      167,
      169,
-     170
+     170,
+     290,
+     299,
+     310
     ]
    },
    {
@@ -198,11 +209,11 @@
     "height": "6-3",
     "weight": 220,
     "hs_rank": "5-star; No. 8 by ESPN (2023)",
-    "stats_2026": "4 g (season over, concussion vs USC; cfbstats through Wk 12): 69/99 (69.7%), 926 yds, 9 TD, 0 INT; 10 rush, -7 yds, 1 TD",
+    "stats_2026": "4 g (season over, concussion vs USC; cfbstats through Wk 13, Nov. 28): 69/99 (69.7%), 926 yds, 9 TD, 0 INT; 10 rush, -7 yds, 1 TD",
     "stats_2025": "296/412 (71.8%), 3,565 yds, 30 TD, 10 INT; 73 rush, 156 yds, 2 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He has not played since the concussion against USC, and Oregon has confirmed his season is over. Kiper has dropped him to No. 23 overall, but PFN's Nov. 21 mock still has him at pick 8 with medicals flagged. ESPN's Pete Thamel reports the overwhelming expectation is that he declares.",
+    "notes": "He has not played since the concussion against USC, and Oregon has confirmed his season is over. He fell off Kiper's Nov. 27 top 25 (he was No. 23), though PFN's Nov. 21 mock still had him at pick 8 with medicals flagged. ESPN's Pete Thamel reports the overwhelming expectation is that he declares.",
     "sources": [
      0,
      87,
@@ -216,7 +227,8 @@
      167,
      168,
      169,
-     177
+     177,
+     298
     ]
    },
    {
@@ -229,11 +241,11 @@
     "height": "6-1",
     "weight": 205,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 240/377 (63.7%), 2,853 yds, 24 TD, 9 INT; 69 rush, 265 yds, 7 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 263/413 (63.7%), 3,090 yds, 26 TD, 9 INT; 77 rush, 289 yds, 8 TD",
     "stats_2025": "294/445 (66.1%), 3,937 yds, 22 TD, 3 INT; 133 rush, 527 yds, 8 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He has 31 total TD and Ole Miss stayed in the playoff race. PFN's Nov. 21 mock has him at pick 23, and Draft Sharks calls him a likely first-rounder after the LSU game. His size (about 6-0, 200) and age (25 as a rookie) cap his ceiling, but his rushing gives him a superflex floor.",
+    "notes": "He has 34 total TD and Ole Miss stayed in the playoff race. PFN's Nov. 21 mock has him at pick 23 and Draft Sharks has called him a likely first-rounder, though he is not on Kiper's Nov. 27 top 25. His size (about 6-0, 200) and age (25 as a rookie) cap his ceiling, but his rushing gives him a superflex floor.",
     "sources": [
      0,
      87,
@@ -244,8 +256,11 @@
      98,
      153,
      167,
+     168,
      169,
-     170
+     170,
+     289,
+     296
     ]
    },
    {
@@ -258,11 +273,11 @@
     "height": "6-3",
     "weight": 210,
     "hs_rank": "4-star",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 44 rec, 791 yds, 9 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 48 rec, 846 yds, 10 TD",
     "stats_2025": "Michigan State: 59 rec, 662 yds, 6 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He has 9 TD at 18 yards per catch as Indiana's No. 2 receiver behind Becker. His NFL stock has risen: Kiper has him No. 17 overall and PFN's Nov. 21 mock has him at pick 16. He is a big, physical outside receiver with a first-round projection.",
+    "notes": "He has 10 TD at almost 18 yards per catch as Indiana's No. 2 receiver behind Becker. Kiper's Nov. 27 board has him No. 18 overall (from 17), and PFN's Nov. 21 mock has him at pick 16. He is a big, physical outside receiver with a first-round projection.",
     "sources": [
      0,
      87,
@@ -275,7 +290,8 @@
      167,
      168,
      169,
-     170
+     170,
+     288
     ]
    },
    {
@@ -288,11 +304,11 @@
     "height": "6-3",
     "weight": 204,
     "hs_rank": "5-star; No. 5 overall and No. 2 WR in the 2024 class",
-    "stats_2026": "10 g (cfbstats, through Wk 12, Nov. 21): 24 rec, 425 yds, 7 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 28 rec, 462 yds, 8 TD",
     "stats_2025": "Auburn, 12 g: 56 rec, 708 yds, 5 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "His volume at Texas stayed light (24 catches in 10 games), and he missed the Missouri game while nursing an injury. He still scores (7 TD) and has the size and burst of a top WR, so Draft Sharks keeps him No. 6 in superflex. His NFL stock has slipped, with PFN's Nov. 21 mock taking him at pick 38 and calling him volatile.",
+    "notes": "His volume at Texas stayed light (28 catches in 11 games) after he missed the Missouri game with an injury. He still scores (8 TD) and has the size and burst of a top WR, so Draft Sharks keeps him No. 6 in superflex. His NFL stock has slipped, with PFN's Nov. 21 mock taking him at pick 38 and calling him volatile.",
     "sources": [
      0,
      87,
@@ -306,7 +322,8 @@
      167,
      169,
      170,
-     180
+     180,
+     291
     ]
    },
    {
@@ -319,11 +336,11 @@
     "height": "6-6",
     "weight": 225,
     "hs_rank": "4-star",
-    "stats_2026": "8 g (season over, high ankle surgery; cfbstats through Wk 12): 45 rec, 774 yds, 9 TD",
+    "stats_2026": "8 g (season over, high ankle surgery; cfbstats through Wk 13, Nov. 28): 45 rec, 774 yds, 9 TD",
     "stats_2025": "12 g: 60 rec, 1,084 yds, 7 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He hurt his ankle against Michigan on Oct. 31 and had season-ending surgery for a high ankle sprain. He is expected to resume football work in early January ahead of the draft. Kiper still has him No. 19 overall, though PFN's Nov. 21 mock has him at pick 56.",
+    "notes": "He hurt his ankle against Michigan on Oct. 31 and had season-ending surgery for a high ankle sprain. He is expected to resume football work in early January ahead of the draft. Kiper's Nov. 27 board has him No. 20 overall (from 19), though PFN's Nov. 21 mock has him at pick 56.",
     "sources": [
      0,
      87,
@@ -336,7 +353,8 @@
      168,
      169,
      170,
-     171
+     171,
+     305
     ]
    },
    {
@@ -349,11 +367,11 @@
     "height": "6-5",
     "weight": 220,
     "hs_rank": "3-star (247Sports); top player in Montana, 2023",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 70 rec, 1,159 yds, 11 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 82 rec, 1,332 yds, 13 TD",
     "stats_2025": "Boston College: 39 rec, 673 yds, 5 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He kept producing after the October breakout and is fifth nationally in receiving yards (1,159). He is now on Kiper's top 25 (No. 22) and goes at pick 29 in PFN's Nov. 21 mock. At 6-5 with real production, he moves into tier 2.",
+    "notes": "He finished the regular season third nationally in receiving yards (1,332) with 13 TD. Kiper's Nov. 27 board moved him up to No. 21 overall (from 22), and PFN's Nov. 21 mock has him at pick 29. At 6-5 with real production, he is a solid tier 2 receiver.",
     "sources": [
      87,
      91,
@@ -363,7 +381,8 @@
      167,
      168,
      169,
-     170
+     170,
+     288
     ]
    },
    {
@@ -376,17 +395,19 @@
     "height": "6-3",
     "weight": 205,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 57 rec, 871 yds, 9 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 61 rec, 925 yds, 9 TD",
     "stats_2025": "Hawaii: 49 rec, 963 yds, 12 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He leads LSU with 871 yards and 9 TD in his first SEC season after a 963-yard 2025 at Hawaii. Kiper added him to his top 25 (No. 21), PFN's Nov. 21 mock has him at pick 31, and Draft Sharks ranks him No. 15 in superflex. He is new to our board as a likely Day 1 or early Day 2 receiver.",
+    "notes": "He leads LSU with 925 yards and 9 TD in his first SEC season after a 963-yard 2025 at Hawaii. Kiper's Nov. 27 board jumped him to No. 16 overall (from 21), making him the No. 3 WR on that board, and PFN's Nov. 21 mock has him at pick 31. He looks like a Day 1 or early Day 2 receiver.",
     "sources": [
      167,
      168,
      169,
      170,
-     182
+     182,
+     288,
+     300
     ]
    },
    {
@@ -399,11 +420,11 @@
     "height": "6-4",
     "weight": 222,
     "hs_rank": "5-star; cited as No. 1 overall in the 2023 class",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 208/314 (66.2%), 2,485 yds, 21 TD, 10 INT; 93 rush, 170 yds, 4 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 226/348 (64.9%), 2,628 yds, 22 TD, 11 INT; 101 rush, 198 yds, 4 TD",
     "stats_2025": "248/404 (61.4%), 3,163 yds, 26 TD, 7 INT; 92 rush, 399 yds, 10 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "His season has stayed uneven (10 INT, including three at LSU), though Texas is 5-0 against ranked teams. Kiper has him No. 25 overall, and PFN's Nov. 21 mock assumes he returns to school. As of Nov. 17 he had not decided; Texas expects him to declare after the playoff, but returning or transferring is still possible.",
+    "notes": "His season stayed uneven (11 INT), and he is no longer on Kiper's top 25 as of the Nov. 27 board. PFN's Nov. 21 mock assumes he returns to school. As of Nov. 17 he had not decided; Texas expects him to declare after the playoff, but returning or transferring is still possible.",
     "sources": [
      0,
      87,
@@ -417,7 +438,9 @@
      167,
      168,
      169,
-     174
+     174,
+     289,
+     292
     ]
    },
    {
@@ -430,11 +453,11 @@
     "height": "6-3",
     "weight": 238,
     "hs_rank": "247Sports Composite No. 246 overall, No. 16 QB (2023)",
-    "stats_2026": "10 g (cfbstats, through Wk 12, Nov. 21): 182/292 (62.3%), 2,187 yds, 17 TD, 8 INT; 113 rush, 661 yds, 7 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 199/321 (62.0%), 2,312 yds, 18 TD, 8 INT; 132 rush, 777 yds, 8 TD",
     "stats_2025": "178/293 (60.8%), 2,437 yds, 13 TD, 8 INT; 149 rush, 270 yds, 5 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He has 661 rushing yards and 24 total TD, which is the profile that wins in superflex. His NFL stock has risen: Kiper has him No. 24 overall and PFN's Nov. 21 mock takes him at pick 26. His accuracy is still around 62 percent, which is the main concern.",
+    "notes": "He has 777 rushing yards and 26 total TD, which is the profile that wins in superflex. He fell out of Kiper's top 25 on the Nov. 27 board (he was No. 24), but PFN's Nov. 21 mock took him at pick 26. His accuracy is still around 62 percent, which is the main concern.",
     "sources": [
      87,
      89,
@@ -444,7 +467,9 @@
      122,
      167,
      168,
-     169
+     169,
+     289,
+     309
     ]
    },
    {
@@ -457,11 +482,11 @@
     "height": "6-7",
     "weight": 237,
     "hs_rank": null,
-    "stats_2026": "7 g (cfbstats, through Wk 12, Nov. 21): 41 rec, 478 yds, 3 TD",
+    "stats_2026": "8 g (cfbstats, through Wk 13, Nov. 28): 47 rec, 569 yds, 4 TD",
     "stats_2025": "11 g: 33 rec, 433 yds, 7 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He missed four games with a leg injury from the Ole Miss game and has produced well since returning (22 catches over his last three games). He is a 6-7 move tight end and Draft Sharks ranks him No. 13 in superflex. He is the top TE in the class for us, with durability the main question.",
+    "notes": "He missed four games with a leg injury from the Ole Miss game and has produced well since returning (28 catches over his last four games). He is a 6-7 move tight end and Draft Sharks ranks him No. 13 in superflex. Oregon's Jamari Johnson, not Green, is the TE on Kiper's Nov. 27 top 25, so durability and draft stock are the questions.",
     "sources": [
      0,
      87,
@@ -473,7 +498,9 @@
      128,
      159,
      167,
-     170
+     168,
+     170,
+     300
     ]
    },
    {
@@ -486,11 +513,11 @@
     "height": "6-5",
     "weight": 255,
     "hs_rank": "4-star",
-    "stats_2026": "9 g (cfbstats, through Wk 12, Nov. 21): 37 rec, 444 yds, 3 TD",
+    "stats_2026": "10 g (cfbstats, through Wk 13, Nov. 28): 39 rec, 458 yds, 4 TD",
     "stats_2025": "Backup to Kenyon Sadiq; no receiving totals found",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has been a steady but modest target in Oregon's spread-out passing game. Draft Sharks ranks him No. 12 in superflex, while PFN's Nov. 21 mock has him as the first TE taken (pick 55) and calls him polarizing. He has the size and athleticism to outplay his college stats.",
+    "notes": "He has been a steady but modest target in Oregon's spread-out passing game, and he also threw a TD pass. His draft stock is rising: Kiper added him to his Nov. 27 top 25 at No. 22, the only TE on the board, and PFN's Nov. 21 mock has him as the first TE taken (pick 55). He has the size and athleticism to outplay his college stats.",
     "sources": [
      0,
      87,
@@ -501,8 +528,11 @@
      112,
      129,
      167,
+     168,
      169,
-     170
+     170,
+     298,
+     301
     ]
    },
    {
@@ -515,11 +545,11 @@
     "height": "5-10",
     "weight": 215,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 248 rush, 1,215 yds, 13 TD; 13 rec, 74 yds",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28; did not play vs Vanderbilt): 248 rush, 1,215 yds, 13 TD; 13 rec, 74 yds",
     "stats_2025": "13 g: 182 rush, 1,076 yds, 16 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He is tied for 10th nationally in rushing yards and has 13 TD as Tennessee's workhorse. He is a compact, tough runner with a small receiving role. Draft rankers have been slow to catch up (Draft Sharks No. 50), but his production moves him up.",
+    "notes": "He was banged up against LSU and sat out the Vanderbilt game in uniform, but his 1,215 yards still won the SEC regular-season rushing title by three yards over Missouri's Jamal Roberts. He is a compact, tough runner with a small receiving role as Tennessee's workhorse. Draft rankers have been slow to catch up (Draft Sharks No. 50), and his health for the playoff is worth watching.",
     "sources": [
      0,
      87,
@@ -528,7 +558,12 @@
      93,
      133,
      167,
-     170
+     170,
+     290,
+     302,
+     308,
+     313,
+     314
     ]
    },
    {
@@ -541,11 +576,11 @@
     "height": "5-9",
     "weight": 190,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 120 rush, 834 yds, 8 TD; 19 rec, 177 yds, 2 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 120 rush, 834 yds, 8 TD; 19 rec, 177 yds, 2 TD",
     "stats_2025": "9 g: 101 rush, 884 yds, 7 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He is averaging about 7 yards per carry while still splitting work with Keyjuan Brown. He is an explosive slasher, and Draft Sharks ranks him No. 26 in superflex. PFN's Nov. 21 mock has him at pick 110.",
+    "notes": "He was hurt on the opening kickoff against Kentucky on Nov. 28 and was later seen on crutches in street clothes; the injury and its severity had not been announced. He averages about 7 yards per carry while splitting work with Keyjuan Brown, and Draft Sharks ranks him No. 26 in superflex. PFN's Nov. 21 mock has him at pick 110.",
     "sources": [
      0,
      87,
@@ -556,7 +591,10 @@
      131,
      167,
      169,
-     170
+     170,
+     303,
+     307,
+     312
     ]
    },
    {
@@ -569,11 +607,11 @@
     "height": "6-0",
     "weight": 184,
     "hs_rank": "5-star; reclassified from 2025 to 2024",
-    "stats_2026": "9 g (cfbstats, through Wk 12, Nov. 21): 34 rec, 509 yds, 5 TD",
+    "stats_2026": "10 g (cfbstats, through Wk 13, Nov. 28): 38 rec, 564 yds, 5 TD",
     "stats_2025": "14 g: 49 rec, 689 yds, 4 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He missed two games after arthroscopic meniscus surgery and has added only 11 catches since returning. He is third on Alabama in receiving and PFN's Nov. 21 mock has him at pick 65. He is still very young for the class, so a return to school is possible.",
+    "notes": "He missed two games after arthroscopic meniscus surgery and has added only 15 catches since returning. He is third on Alabama in receiving and PFN's Nov. 21 mock has him at pick 65. He is still very young for the class, so a return to school is possible.",
     "sources": [
      0,
      87,
@@ -588,7 +626,8 @@
      167,
      169,
      170,
-     181
+     181,
+     288
     ]
    },
    {
@@ -601,17 +640,22 @@
     "height": "6-0",
     "weight": 216,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 251 rush, 1,200 yds, 9 TD; 17 rec, 126 yds, 1 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 260 rush, 1,212 yds, 9 TD; 17 rec, 126 yds, 1 TD",
     "stats_2025": "13 g: 124 rush, 753 yds, 6 TD; 18 rec, 141 yds, 1 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He took over as Missouri's lead back with Ahmad Hardy out and is 12th nationally with 1,200 rushing yards. He is a 6-0, 216-pound redshirt junior, and Draft Sharks ranks him No. 21 in superflex. He is new to our board after carrying a full workload all season.",
+    "notes": "He left the Oklahoma game before halftime on Nov. 28 with an apparent left-hand injury (9 carries, 12 yards) and was ruled out; no diagnosis has been given. He finished 14th nationally with 1,212 rushing yards, three short of Bishop for the SEC title. He is a 6-0, 216-pound redshirt junior, and Draft Sharks ranks him No. 21 in superflex.",
     "sources": [
      167,
      169,
      170,
      183,
-     184
+     184,
+     290,
+     304,
+     311,
+     313,
+     315
     ]
    },
    {
@@ -624,11 +668,11 @@
     "height": "5-11",
     "weight": 205,
     "hs_rank": "4-star",
-    "stats_2026": "6 g (season over, left shoulder; cfbstats through Wk 12): 78 rush, 388 yds, 5 TD; 10 rec, 33 yds",
+    "stats_2026": "6 g (season over, left shoulder; cfbstats through Wk 13, Nov. 28): 78 rush, 388 yds, 5 TD; 10 rec, 33 yds",
     "stats_2025": "15 g: 306 rush, 1,567 yds, 24 TD; 29 rec, 177 yds",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He dislocated his left shoulder against Texas on Oct. 24 and is expected to miss the rest of the season after shoulder problems all year. He was a 24-TD workhorse in 2025, and Draft Sharks still has him No. 9 in superflex. The lost season and shoulder history drop him, and his draft or return plans are unknown.",
+    "notes": "He dislocated his left shoulder against Texas on Oct. 24 and has not played since, after shoulder problems all year. He was a 24-TD workhorse in 2025, and Draft Sharks still has him No. 9 in superflex. The lost season and shoulder history drop him, and his draft or return plans are unknown.",
     "sources": [
      0,
      87,
@@ -640,7 +684,9 @@
      157,
      167,
      170,
-     172
+     172,
+     296,
+     306
     ]
    },
    {
@@ -653,11 +699,11 @@
     "height": "6-4",
     "weight": 230,
     "hs_rank": "3-star (2022)",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 245/373 (65.7%), 3,072 yds, 23 TD, 8 INT",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 261/395 (66.1%), 3,251 yds, 25 TD, 9 INT; 28 rush, -52 yds, 2 TD",
     "stats_2025": "265/403 (65.8%), 3,711 yds, 24 TD, 10 INT",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He is eighth nationally in passing yards and has started every game for USC. Draft stock has cooled: PFN's Nov. 21 mock has him in round 4 (pick 116). He offers little as a runner, which limits his fantasy ceiling.",
+    "notes": "He is 10th nationally in passing yards (3,251) and has started every game for USC. Draft stock has cooled: PFN's Nov. 21 mock has him in round 4 (pick 116). He offers nothing as a runner (-52 yards), which limits his fantasy ceiling.",
     "sources": [
      0,
      87,
@@ -667,7 +713,9 @@
      121,
      167,
      169,
-     170
+     170,
+     289,
+     297
     ]
    },
    {
@@ -680,11 +728,11 @@
     "height": "6-2",
     "weight": 225,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Wk 12, Nov. 21): 131 rush, 600 yds, 13 TD; 13 rec, 128 yds, 1 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 140 rush, 652 yds, 13 TD; 15 rec, 132 yds, 1 TD",
     "stats_2025": "14 g: 216 rush, 1,192 yds, 12 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has 14 total TD but is down to 4.6 yards per carry, and Javian Mallory has outgained him on the ground (624 yds on 94 carries). Draft Sharks still ranks him No. 19 in superflex. He is a goal-line back whose efficiency keeps sliding.",
+    "notes": "He has 14 total TD but is down to 4.7 yards per carry, and Javian Mallory has nearly matched him on the ground (631 yds on 98 carries). Draft Sharks still ranks him No. 19 in superflex. He is a goal-line back whose efficiency keeps sliding.",
     "sources": [
      0,
      87,
@@ -694,7 +742,9 @@
      93,
      132,
      167,
-     170
+     170,
+     294,
+     316
     ]
    },
    {
@@ -707,7 +757,7 @@
     "height": "6-2",
     "weight": 214,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 54 rec, 659 yds, 4 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 59 rec, 696 yds, 4 TD",
     "stats_2025": "13 g: 54 rec, 834 yds, 7 TD",
     "tier": 3,
     "nfl_comp": null,
@@ -722,7 +772,8 @@
      136,
      167,
      169,
-     170
+     170,
+     291
     ]
    },
    {
@@ -735,17 +786,19 @@
     "height": "5-10",
     "weight": 192,
     "hs_rank": "3-star (per Wikipedia)",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 213 rush, 1,360 yds, 11 TD; 25 rec, 317 yds, 2 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 231 rush, 1,468 yds, 14 TD; 27 rec, 345 yds, 2 TD",
     "stats_2025": "14 g: 195 rush, 1,125 yds, 10 TD; 15 rec, 149 yds, 2 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He is sixth nationally in rushing yards and adds real receiving value (317 yards). He is a 5-10, 192-pound junior who was second-team All-Mountain West in 2025. Draft Sharks ranks him No. 24 in superflex, and PFN's Nov. 21 mock has him at pick 128.",
+    "notes": "He finished the regular season with 1,468 rushing yards and 16 total TD, and he adds real receiving value (345 yards). He is a 5-10, 192-pound junior who was second-team All-Mountain West in 2025. Draft Sharks ranks him No. 24 in superflex, and PFN's Nov. 21 mock has him at pick 128.",
     "sources": [
      167,
      169,
      170,
      184,
-     185
+     185,
+     317,
+     318
     ]
    },
    {
@@ -758,7 +811,7 @@
     "height": "6-0",
     "weight": 180,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 55 rec, 815 yds, 7 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 62 rec, 854 yds, 7 TD",
     "stats_2025": "15 g: 44 rec, 684 yds, 2 TD",
     "tier": 3,
     "nfl_comp": null,
@@ -767,7 +820,8 @@
      167,
      169,
      170,
-     184
+     184,
+     306
     ]
    },
    {
@@ -789,7 +843,8 @@
      167,
      169,
      170,
-     186
+     186,
+     319
     ]
    },
    {
@@ -802,11 +857,11 @@
     "height": "5-11",
     "weight": 205,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 185 rush, 911 yds, 8 TD; 20 rec, 202 yds, 1 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 194 rush, 923 yds, 8 TD; 21 rec, 203 yds, 1 TD",
     "stats_2025": "12 g: 244 rush, 1,241 yds, 13 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has carried Rutgers' run game again and adds some receiving work. He is a complete back without a standout trait, and PFN's Nov. 21 mock has him at pick 153. He is a mid-round fantasy RB with a three-down profile.",
+    "notes": "He has carried Rutgers' run game again and adds some receiving work, but he faded late (60 carries for 190 yards in four November games, including 9 for 12 in the finale). He is a complete back without a standout trait, and PFN's Nov. 21 mock has him at pick 153. He is a mid-round fantasy RB with a three-down profile.",
     "sources": [
      87,
      92,
@@ -815,7 +870,9 @@
      164,
      167,
      169,
-     170
+     170,
+     305,
+     320
     ]
    },
    {
@@ -828,11 +885,11 @@
     "height": "5-9",
     "weight": 203,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 243 rush, 1,215 yds, 9 TD; 17 rec, 135 yds, 2 TD",
+    "stats_2026": "12 g (cfbstats through Wk 12 plus Wk 13 at Utah per StatSniper; season totals match exactly, through Nov. 28): 256 rush, 1,258 yds, 9 TD; 19 rec, 149 yds, 2 TD",
     "stats_2025": "Jacksonville State, 13 g: 295 rush, 1,659 yds, 16 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He is tied for 10th nationally in rushing yards on a heavy workload at West Virginia. His efficiency is modest (5.0 yards per carry). PFN's Nov. 21 mock has him at pick 189.",
+    "notes": "He topped 1,200 rushing yards on a heavy workload at West Virginia but was held to 43 yards on 13 carries at Utah in the finale. His efficiency is modest (4.9 yards per carry), and Michael Hawkins Jr. has far more rushing TD (21 through Week 12). PFN's Nov. 21 mock has him at pick 189.",
     "sources": [
      0,
      87,
@@ -841,7 +898,8 @@
      146,
      167,
      169,
-     170
+     170,
+     321
     ]
    },
    {
@@ -854,7 +912,7 @@
     "height": "6-2",
     "weight": 225,
     "hs_rank": null,
-    "stats_2026": "7 g (cfbstats, through Wk 12, Nov. 21): 82 rush, 539 yds, 5 TD; 7 rec, 48 yds",
+    "stats_2026": "8 g (cfbstats, through Wk 13, Nov. 28): 99 rush, 655 yds, 6 TD; 8 rec, 55 yds",
     "stats_2025": "13 g: 236 rush, 1,305 yds, 12 TD",
     "tier": 3,
     "nfl_comp": null,
@@ -868,7 +926,9 @@
      141,
      167,
      169,
-     170
+     170,
+     322,
+     323
     ]
    },
    {
@@ -881,11 +941,11 @@
     "height": "5-10",
     "weight": 210,
     "hs_rank": null,
-    "stats_2026": "4 g (cfbstats through Wk 12): 13 rush, 49 yds, 0 TD",
+    "stats_2026": "5 g (cfbstats, through Wk 13, Nov. 28): 16 rush, 54 yds, 0 TD",
     "stats_2025": "241 rush, 1,560 yds, 16 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He returned on Oct. 31 at Arkansas, six months after being shot in the leg, but has had only 13 carries as Jamal Roberts kept the lead role. He was a 1,560-yard back in 2025. PFN's Nov. 21 mock assumes he returns to school for 2027.",
+    "notes": "He returned on Oct. 31 at Arkansas, six months after being shot in the leg, but has had only 16 carries as Jamal Roberts (1,212 yds) kept the lead role. He was a 1,560-yard back in 2025. PFN's Nov. 21 mock assumes he returns to school for 2027.",
     "sources": [
      0,
      87,
@@ -897,7 +957,8 @@
      156,
      167,
      169,
-     179
+     179,
+     311
     ]
    },
    {
@@ -910,11 +971,11 @@
     "height": "6-4",
     "weight": 220,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 209/330 (63.3%), 2,693 yds, 25 TD, 4 INT; 27 rush, 16 yds",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 228/357 (63.9%), 3,078 yds, 28 TD, 6 INT; 29 rush, 15 yds",
     "stats_2025": "Ole Miss, 8 g (backup): 45/75, 744 yds, 4 TD, 5 INT",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has 25 TD and only 4 INT in his first full season as a starter. ESPN's Pete Thamel reported on Nov. 6 that he agreed to return to Missouri for 2027, though he can still explore the draft. That makes him unlikely to be in the class, so he drops to tier 4.",
+    "notes": "He finished the regular season with 3,078 yards, 28 TD and 6 INT in his first full season as a starter. ESPN's Pete Thamel reported on Nov. 6 that he agreed to return to Missouri for 2027, though he can still explore the draft. That makes him unlikely to be in the class, so he stays in tier 4.",
     "sources": [
      88,
      92,
@@ -923,7 +984,9 @@
      161,
      167,
      169,
-     175
+     175,
+     311,
+     324
     ]
    },
    {
@@ -936,18 +999,20 @@
     "height": "6-1",
     "weight": 224,
     "hs_rank": "3-star",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 216/333 (64.9%), 2,422 yds, 18 TD, 8 INT; 130 rush, 337 yds, 2 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 240/363 (66.1%), 2,680 yds, 19 TD, 10 INT; 149 rush, 396 yds, 4 TD",
     "stats_2025": "247/397 (62.2%), 2,885 yds, 14 TD, 11 INT; 149 rush, 431 yds, 8 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "His passing stayed average (64.9 percent, 18 TD, 8 INT) in his second year at Oklahoma. He is a tough runner but small for the position. He was not in PFN's Nov. 21 seven-round mock.",
+    "notes": "His passing stayed average (66.1 percent, 19 TD, 10 INT) in his second year at Oklahoma. He is a tough runner but small for the position. He was not in PFN's Nov. 21 seven-round mock.",
     "sources": [
      89,
      92,
      110,
      123,
      167,
-     169
+     169,
+     325,
+     326
     ]
    },
    {
@@ -960,11 +1025,11 @@
     "height": "6-4",
     "weight": 250,
     "hs_rank": "Former 5-star (per Sports Illustrated)",
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 67 rec, 633 yds, 6 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 75 rec, 718 yds, 7 TD",
     "stats_2025": "Penn State, 13 g: 26 rec, 257 yds, 0 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has 67 catches as Virginia Tech's top target, mostly short-area work (9.5 yards per catch). PFN's Nov. 21 mock has him as the second TE taken (pick 63). He is a reliable TE2 type for fantasy.",
+    "notes": "He has 75 catches and 7 TD as one of Virginia Tech's top two targets, mostly short-area work (9.6 yards per catch). PFN's Nov. 21 mock has him as the second TE taken (pick 63). He is a reliable TE2 type for fantasy.",
     "sources": [
      0,
      87,
@@ -974,7 +1039,8 @@
      166,
      167,
      169,
-     170
+     170,
+     328
     ]
    },
    {
@@ -987,7 +1053,7 @@
     "height": "5-10",
     "weight": 185,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 56 rec, 722 yds, 5 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 62 rec, 770 yds, 5 TD",
     "stats_2025": "13 g: 67 rec, 965 yds, 8 TD",
     "tier": 4,
     "nfl_comp": null,
@@ -999,7 +1065,8 @@
      135,
      167,
      169,
-     170
+     170,
+     327
     ]
    },
    {
@@ -1012,7 +1079,7 @@
     "height": "5-9",
     "weight": 193,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 129 rush, 585 yds, 6 TD; 25 rec, 162 yds, 3 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 138 rush, 608 yds, 6 TD; 26 rec, 170 yds, 3 TD",
     "stats_2025": "Arizona State, 12 g: 186 rush, 1,141 yds, 4 TD",
     "tier": 4,
     "nfl_comp": null,
@@ -1025,7 +1092,9 @@
      143,
      167,
      169,
-     170
+     170,
+     291,
+     292
     ]
    },
    {
@@ -1038,11 +1107,11 @@
     "height": "5-10",
     "weight": 205,
     "hs_rank": null,
-    "stats_2026": "9 g (cfbstats, through Wk 12, Nov. 21): 100 rush, 570 yds, 11 TD; 6 rec, 46 yds",
+    "stats_2026": "10 g (cfbstats, through Wk 13, Nov. 28): 103 rush, 578 yds, 11 TD; 6 rec, 46 yds",
     "stats_2025": "14 g: 173 rush, 947 yds, 6 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has 11 TD in a crowded Georgia backfield, but Dwight Phillips Jr. has more rushing yards. He is efficient (5.7 yards per carry) without a lead role. PFN's Nov. 21 mock has him at pick 99.",
+    "notes": "He has 11 TD in a crowded Georgia backfield, but Dwight Phillips Jr. has more rushing yards (634). He is efficient (5.6 yards per carry) without a lead role. PFN's Nov. 21 mock has him at pick 99.",
     "sources": [
      0,
      87,
@@ -1053,7 +1122,9 @@
      138,
      167,
      169,
-     170
+     170,
+     329,
+     330
     ]
    },
    {
@@ -1090,11 +1161,11 @@
     "height": "5-11",
     "weight": 210,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Wk 12, Nov. 21): 148 rush, 806 yds, 6 TD; 15 rec, 96 yds, 2 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 162 rush, 894 yds, 6 TD; 15 rec, 96 yds, 2 TD",
     "stats_2025": "Michigan, 7 g: 121 rush, 857 yds, 10 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He is Georgia Tech's lead back, but his efficiency has stayed around 5.4 yards per carry. He was very good at Michigan in 2025 before injury. He was not in PFN's Nov. 21 seven-round mock.",
+    "notes": "He is Georgia Tech's lead back, but his efficiency has stayed around 5.5 yards per carry. He was very good at Michigan in 2025 before injury. He was not in PFN's Nov. 21 seven-round mock.",
     "sources": [
      0,
      87,
@@ -1105,7 +1176,9 @@
      139,
      167,
      169,
-     170
+     170,
+     331,
+     332
     ]
    },
    {
@@ -1145,11 +1218,11 @@
     "height": "5-9",
     "weight": 180,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Wk 12, Nov. 21): 43 rec, 438 yds, 3 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 48 rec, 470 yds, 3 TD",
     "stats_2025": "12 g: 59 rec, 917 yds, 4 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "His efficiency stayed low (about 10 yards per catch) after a big-play 2025. PFN's Nov. 21 mock has him at pick 86 if he declares. He is small at 5-9 and 180 pounds.",
+    "notes": "His efficiency stayed low (under 10 yards per catch) after a big-play 2025. PFN's Nov. 21 mock has him at pick 86 if he declares. He is small at 5-9 and 180 pounds.",
     "sources": [
      0,
      87,
@@ -1159,7 +1232,8 @@
      93,
      137,
      167,
-     169
+     169,
+     333
     ]
    },
    {
@@ -1201,11 +1275,11 @@
     "height": "6-2",
     "weight": 195,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12, Nov. 21): 49 rec, 548 yds, 0 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 52 rec, 573 yds, 1 TD",
     "stats_2025": "7 g: 31 rec, 537 yds, 6 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He leads Clemson in catches and yards but has not scored all season. Clemson's passing game has struggled. Draft Sharks ranks him No. 31 in superflex, and he was not in PFN's Nov. 21 mock.",
+    "notes": "He leads Clemson in catches and yards but scored only once all season, in the finale. Clemson's passing game has struggled (six receiving TD as a team). Draft Sharks ranks him No. 31 in superflex, and he was not in PFN's Nov. 21 mock.",
     "sources": [
      0,
      87,
@@ -1215,7 +1289,8 @@
      144,
      167,
      169,
-     170
+     170,
+     334
     ]
    },
    {
@@ -1241,7 +1316,9 @@
      145,
      167,
      169,
-     170
+     170,
+     335,
+     336
     ]
    },
    {
@@ -1254,17 +1331,18 @@
     "height": "6-3",
     "weight": 232,
     "hs_rank": null,
-    "stats_2026": "9 g (cfbstats, through Wk 12, Nov. 21): 162/247 (65.6%), 1,929 yds, 16 TD, 2 INT",
+    "stats_2026": "10 g (cfbstats, through Wk 13, Nov. 28): 183/282 (64.9%), 2,143 yds, 17 TD, 2 INT",
     "stats_2025": "Nebraska, 9 g: 181/250, 2,000 yds, 18 TD, 6 INT",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has been steady as Oregon's starter since Dante Moore's injury (16 TD, 2 INT). He is very likely to return to school as Oregon's starter for 2027. He stays on the board only as a deep superflex flier.",
+    "notes": "He has been steady as Oregon's starter since Dante Moore's injury (17 TD, 2 INT). He is very likely to return to school as Oregon's starter for 2027. He stays on the board only as a deep superflex flier.",
     "sources": [
      87,
      92,
      93,
      124,
-     167
+     167,
+     298
     ]
    }
   ],
@@ -1279,11 +1357,11 @@
     "height": "5-11",
     "weight": 188,
     "hs_rank": null,
-    "stats_2026": "8 g (cfbstats, through Wk 12; missed Wks 10-12): 73 rec, 1,027 yds, 13 TD; 4 rush, 61 yds, 0 TD",
+    "stats_2026": "8 g (cfbstats, through Wk 13, Nov. 28; missed Wks 10-13): 73 rec, 1,027 yds, 13 TD; 4 rush, 61 yds, 0 TD",
     "stats_2025": "16 g incl. CFP: 109 rec, 1,211 yds, 10 TD (school record); 23 rush, 113 yds, 1 TD",
     "tier": 1,
     "nfl_comp": "Amon-Ra St. Brown (YAC-heavy volume slot/flanker)",
-    "notes": "He was on a historic pace (73-1,027-13 in eight games, including 16-194-3 vs Pitt) before a high-ankle sprain in practice on 11/4 that required surgery. The injury is not considered season-ending, and he could return for Miami's CFP run. Nothing about the injury changes his profile, and he remains the clear 1.01 of the class (KTC No. 2 overall devy).",
+    "notes": "He was on a historic pace (73-1,027-13 in eight games, including 16-194-3 vs Pitt) before a high-ankle sprain in practice on 11/4 that required surgery. He has now missed Miami's last four games, including the 11/28 regular-season finale, and the hope remains a return for Miami's CFP run. Nothing about the injury changes his profile, and he remains the clear 1.01 of the class (KTC No. 2 overall devy).",
     "sources": [
      0,
      2,
@@ -1294,10 +1372,13 @@
      8,
      14,
      28,
+     187,
+     189,
      192,
      193,
-     187,
-     189
+     294,
+     337,
+     366
     ]
    },
    {
@@ -1310,11 +1391,11 @@
     "height": "6-3",
     "weight": 207,
     "hs_rank": "5-star; No. 2 overall 2025 on 247Sports, ESPN and On3",
-    "stats_2026": "10 g (cfbstats, through Wk 12; did not play vs Chattanooga 11/21): 187/278 (67.3%), 2,480 yds, 21 TD, 6 INT, 8.9 YPA; 82 rush, 277 yds, 5 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 206/309 (66.7%), 2,696 yds, 22 TD, 7 INT, 8.7 YPA; 92 rush, 271 yds, 5 TD",
     "stats_2025": "Backup to Ty Simpson; threw 15 passes",
     "tier": 1,
     "nfl_comp": null,
-    "notes": "He has been efficient all season (21:6 TD:INT, 8.9 YPA) and bounced back from the Tennessee dud with 9 TD and 2 INT over his last three games. He adds steady rushing value as a first-year starter. He is KTC's QB4 among all devy QBs and the class's best bet to be a first-round QB.",
+    "notes": "He has been efficient all season (22:7 TD:INT, 8.7 YPA) and returned for the regular-season finale after sitting out the Chattanooga game, going 19/31 for 216 yds with 1 TD and 1 INT. He adds steady rushing volume as a first-year starter. He is KTC's QB4 among all devy QBs and the class's best bet to be a first-round QB.",
     "sources": [
      0,
      2,
@@ -1323,10 +1404,12 @@
      11,
      19,
      30,
+     187,
+     188,
      194,
      195,
-     187,
-     188
+     338,
+     339
     ]
    },
    {
@@ -1339,11 +1422,11 @@
     "height": "5-11",
     "weight": 195,
     "hs_rank": "5-star; No. 9 overall (247), No. 4 (ESPN), No. 4/No. 1 WR (On3) 2025",
-    "stats_2026": "11 g (cfbstats, through Wk 12): 60 rec, 757 yds, 9 TD; 2 rush, 5 yds (cfbstats; an earlier source credited 4-49-1)",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 66 rec, 824 yds, 9 TD; 5 rush, -1 yd",
     "stats_2025": "34 rec, 497 yds, 3 TD (missed last 4 games with a knee injury)",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He finished the regular season strongly (7-128-2 vs Northwestern, 7-101-1 vs Michigan) and has scored in four of his last five games. He is a steady target leader but not a dominant one at 12.6 yds per catch. Pedigree and volume keep him the No. 2 WR in the class (KTC WR9 overall devy).",
+    "notes": "He finished the regular season steadily (6-67 in the finale after 7-128-2 vs Northwestern and 7-101-1 vs Michigan) and scored in four of his last six games. He is a steady target leader but not a dominant one at 12.5 yds per catch. Pedigree and volume keep him the No. 2 WR in the class (KTC WR9 overall devy).",
     "sources": [
      0,
      2,
@@ -1355,9 +1438,11 @@
      13,
      21,
      31,
-     196,
      187,
-     189
+     189,
+     196,
+     301,
+     341
     ]
    },
    {
@@ -1370,7 +1455,7 @@
     "height": "6-4",
     "weight": 230,
     "hs_rank": null,
-    "stats_2026": "6 g (cfbstats; season over): 104/159 (65.4%), 1,460 yds, 17 TD, 4 INT, 9.2 YPA; 46 rush, 147 yds, 1 TD. Had toe surgery 10/29",
+    "stats_2026": "6 g (cfbstats, through Wk 13, Nov. 28; season over): 104/159 (65.4%), 1,460 yds, 17 TD, 4 INT, 9.2 YPA; 46 rush, 147 yds, 1 TD. Had toe surgery 10/29",
     "stats_2025": null,
     "tier": 2,
     "nfl_comp": null,
@@ -1381,10 +1466,11 @@
      6,
      18,
      35,
+     187,
+     188,
      197,
      198,
-     187,
-     188
+     361
     ]
    },
    {
@@ -1397,11 +1483,11 @@
     "height": "6-0",
     "weight": 218,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12): 851 rush yds, 9 TD; 26 rec, 195 yds, 1 TD. Carries: 159 through Wk 11 (Wk 12 attempts not yet posted)",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 195 rush, 1,021 yds, 12 TD, 5.2 YPC; 29 rec, 264 yds, 1 TD",
     "stats_2025": "1,090 rush yds, 6.1 YPC, 6 TD; 19 rec, 200 yds (ESPN; Draft Sharks lists 1,060)",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He took on a bigger load in the second half (121 yds at USC, 114 vs Northwestern, 2 TD at Nebraska), but his efficiency is ordinary (about 5.0 YPC) on a 7-4 Ohio State team with QB problems. He still has the most complete three-down profile among the class's RBs. He slips one spot behind Taylor but stays tier 2 (KTC RB4).",
+    "notes": "He closed the regular season with his best game, 170 rush yds and 3 TD in the finale, which pushed him past 1,000 yds for the second straight year. That came after a bigger second-half load (121 yds at USC, 114 vs Northwestern), though his efficiency is still only ordinary (5.2 YPC) on an Ohio State team with QB problems. He has the most complete three-down profile among the class's RBs and stays tier 2 (KTC RB4).",
     "sources": [
      0,
      2,
@@ -1410,10 +1496,12 @@
      7,
      22,
      32,
+     187,
+     190,
      199,
      200,
-     187,
-     190
+     342,
+     343
     ]
    },
    {
@@ -1426,11 +1514,11 @@
     "height": "5-10",
     "weight": 205,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12): 226 rush, 1,436 yds, 20 TD, 6.4 YPC; 46 rec, 402 yds, 4 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 248 rush, 1,508 yds, 21 TD, 6.1 YPC; 55 rec, 477 yds, 4 TD",
     "stats_2025": "1,132 rush yds, 11 TD, 5.7 YPC",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He has been the most productive RB in the class by a wide margin (1,838 scrimmage yds, 24 TD), with a 5-TD game vs Boston College and 217 yds at NC State. He also handles a real receiving role (12 catches at Miami). His size is average and he plays at Duke, but the market has caught up (KTC RB5, No. 25 overall devy), and he jumps from 11 to 6.",
+    "notes": "He was the most productive RB in the class by a wide margin (1,985 scrimmage yds, 25 TD), with a 5-TD game vs Boston College and 217 yds at NC State. He also handles a real receiving role (55 catches, including 12 at Miami). His size is average and he plays at Duke, but the market has caught up (KTC RB5, No. 25 overall devy), and he jumps from 11 to 6.",
     "sources": [
      0,
      2,
@@ -1438,9 +1526,11 @@
      4,
      7,
      36,
-     201,
      187,
-     190
+     190,
+     201,
+     345,
+     346
     ]
    },
    {
@@ -1453,11 +1543,11 @@
     "height": "6-3",
     "weight": 225,
     "hs_rank": "4-star (On3 No. 20 per Wikipedia's 2025 class table; Wikipedia's player page lists 247 No. 88 / No. 9 QB)",
-    "stats_2026": "9 g (cfbstats, through Wk 11): 194/294 (66.0%), 1,892 yds, 11 TD, 8 INT, 6.4 YPA; 28 rush, -93 yds, 0 TD (cfbstats; an earlier source credited 3 rush TD)",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 239/357 (66.9%), 2,366 yds, 14 TD, 10 INT, 6.6 YPA; 30 rush, -100 yds, 0 TD",
     "stats_2025": "13 g: 316/492, 3,454 yds, 18 TD, 9 INT (most passing yards by a true freshman)",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "His second season has been flat (6.4 YPA, 11:8 TD:INT) on a weak Cal team, and he missed the 10/10 Virginia Tech game with a concussion. He gives you nothing as a runner. His frame and two-year starter résumé keep him in tier 2, but he falls from 5 to 7 (KTC QB11, No. 37 overall devy).",
+    "notes": "His second season was flat (6.6 YPA, 14:10 TD:INT) on a weak Cal team, and he missed the 10/10 Virginia Tech game with a concussion. He gives you nothing as a runner. His frame and two-year starter résumé keep him in tier 2, but he falls from 5 to 7 (KTC QB11, No. 37 overall devy).",
     "sources": [
      0,
      2,
@@ -1469,10 +1559,12 @@
      11,
      15,
      33,
+     187,
+     188,
      202,
      203,
-     187,
-     188
+     347,
+     348
     ]
    },
    {
@@ -1485,11 +1577,11 @@
     "height": "6-0",
     "weight": 219,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Wk 11): 205 rush, 1,172 yds, 7 TD, 5.7 YPC; 45 rec, 476 yds, 3 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 237 rush, 1,339 yds, 10 TD, 5.7 YPC; 53 rec, 598 yds, 4 TD",
     "stats_2025": "North Texas: 230 rush, 1,434 yds, 25 TD (nation's most)",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He got much better as the season went on, with 194 yds at Iowa State and 175 yds plus 3 TD at Kansas State. His 45 catches give him one of the best receiving roles of any RB in the class. He moves up from 10 to 8 (KTC RB10).",
+    "notes": "He got much better as the season went on, with 194 yds at Iowa State and 175 yds plus 3 TD at Kansas State, and he finished with 1,937 scrimmage yds and 14 TD. His 53 catches give him one of the best receiving roles of any RB in the class. He moves up from 10 to 8 (KTC RB10).",
     "sources": [
      0,
      2,
@@ -1497,9 +1589,11 @@
      4,
      7,
      34,
-     204,
      187,
-     190
+     190,
+     204,
+     293,
+     319
     ]
    },
    {
@@ -1512,19 +1606,20 @@
     "height": "6-2",
     "weight": 210,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12): 52 rec, 796 yds, 10 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 52 rec, 796 yds, 10 TD (no catches in the finale)",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He kept producing in SEC play (9-127 at Ole Miss, 5-105-2 vs Kentucky) and has 10 TD in 11 games with an outside-receiver frame. His production is now second only to Toney among the class's WRs. The market still lags (KTC WR42), so he is a buy, and he moves up from 13 to 9.",
+    "notes": "He kept producing in SEC play (9-127 at Ole Miss, 5-105-2 vs Kentucky) and has 10 TD in 12 games with an outside-receiver frame, though cfbstats credits him with no catches in the regular-season finale. His production is still second only to Toney among the class's WRs. The market still lags (KTC WR42), so he is a buy, and he moves up from 13 to 9.",
     "sources": [
      2,
      3,
      4,
      5,
      44,
+     189,
      205,
-     189
+     304
     ]
    },
    {
@@ -1537,20 +1632,22 @@
     "height": "6-2",
     "weight": 230,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12): 185/299 (61.9%), 2,299 yds, 14 TD, 8 INT, 7.7 YPA; rushing through Wk 11: 103 rush, 449 yds, 10 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 206/327 (63.0%), 2,631 yds, 17 TD, 8 INT, 8.0 YPA; 130 rush, 569 yds, 13 TD",
     "stats_2025": "3,033 pass yds, 15 TD, 7 INT; 527 rush yds; 26 total TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "His 10 rushing TDs give him a solid superflex floor, but his passing has been uneven (4 INTs at Utah, 104 yds vs Baylor). Draft Sharks has called his arm strength below average, which limits his NFL projection. He moves up mostly because QBs above him fell (KTC QB15).",
+    "notes": "He finished strong (21/28 for 332 yds and 3 TD in the finale, plus 3 rushing TD over the last two games), and his 13 rushing TDs give him a big superflex floor. His passing has still been uneven (4 INTs at Utah, 104 yds vs Baylor), and Draft Sharks has called his arm strength below average, which limits his NFL projection. He moves up mostly because QBs above him fell (KTC QB15).",
     "sources": [
      2,
      3,
      7,
      42,
+     187,
+     188,
      206,
      207,
-     187,
-     188
+     322,
+     349
     ]
    },
    {
@@ -1563,19 +1660,21 @@
     "height": "6-1",
     "weight": 210,
     "hs_rank": null,
-    "stats_2026": "9 g (cfbstats, through Wk 10): 242/368 (65.8%), 3,169 yds, 25 TD, 3 INT, 8.6 YPA; 35 rush, -7 yds, 2 TD. Missed 11/14 vs Boise State (hand)",
+    "stats_2026": "9 g (cfbstats, through Wk 13, Nov. 28): 242/368 (65.8%), 3,169 yds, 25 TD, 3 INT, 8.6 YPA; 35 rush, -7 yds, 2 TD. Has not played since the 11/7 hand injury (missed Oregon State's last three games)",
     "stats_2025": "Mercer, 11 g: 268/407, 3,611 yds, 34 TD, 11 INT",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He led the nation in passing yards through nine games, but cooled off late (1 TD in his last two games) and hurt his hand vs Texas State on 11/7, missing the Boise State game. He re-signed with Oregon State for 2027 on 11/10. His modest size and lack of pedigree keep the market cautious (KTC QB28), so he slips from 9 to 11.",
+    "notes": "He led the nation in passing yards through nine games, but cooled off late (1 TD in his last two games) and hurt his hand vs Texas State on 11/7. He did not play again in the regular season, missing Oregon State's last three games while Maalik Murphy took over. He re-signed with Oregon State for 2027 on 11/10. His modest size and lack of pedigree keep the market cautious (KTC QB28), so he slips from 9 to 11.",
     "sources": [
      16,
-     50,
      25,
+     50,
+     188,
      208,
      209,
      210,
-     188
+     350,
+     351
     ]
    },
    {
@@ -1588,17 +1687,20 @@
     "height": "6-4",
     "weight": 218,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Wk 11; no catches vs Oregon 11/14): 40 rec, 646 yds, 5 TD",
+    "stats_2026": "10 g (cfbstats, through Wk 13, Nov. 28; has not played since 11/14): 40 rec, 646 yds, 5 TD",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He was Michigan's most productive receiver (16.2 yds per catch) despite the team's QB chaos. FantraxHQ lists him at TE, which would make him the top TE in the class in TE-premium leagues. He moves up from 19 to 12 (KTC WR39).",
+    "notes": "He was Michigan's most productive receiver (16.2 yds per catch) despite the team's QB chaos, but he has not played since the 11/14 Oregon game, and reports say a shoulder injury will cost him the rest of the season. He missed Michigan's last two games. FantraxHQ lists him at TE, which would make him the top TE in the class in TE-premium leagues (KTC WR39).",
     "sources": [
      1,
      5,
      76,
+     189,
      211,
-     189
+     352,
+     364,
+     365
     ]
    },
    {
@@ -1611,11 +1713,11 @@
     "height": "6-3",
     "weight": 212,
     "hs_rank": "5-star; On3 No. 19 overall, No. 2 WR (2025)",
-    "stats_2026": "11 g (cfbstats, through Wk 12): 41 rec, 517 yds, 3 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 44 rec, 528 yds, 3 TD",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has prototype X-receiver size and five-star pedigree, but he has not scored since 10/3 and has had more than 50 yds in only one game since. He has stayed healthy while Vernell Brown III was out, so he cannot blame target competition. He holds on pedigree (KTC WR22).",
+    "notes": "He has prototype X-receiver size and five-star pedigree, but he has not scored since 10/3 and had more than 50 yds in only one game after that. He stayed healthy all season while Vernell Brown III was out, so he cannot blame target competition. He holds on pedigree (KTC WR22).",
     "sources": [
      0,
      2,
@@ -1624,8 +1726,9 @@
      5,
      13,
      39,
+     189,
      212,
-     189
+     299
     ]
    },
    {
@@ -1638,18 +1741,19 @@
     "height": "6-0",
     "weight": 190,
     "hs_rank": "5-star (per Approaching the Pros); On3 No. 28 overall, No. 5 WR (2025)",
-    "stats_2026": "11 g (cfbstats, through Wk 12): 30 rec, 537 yds, 6 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 34 rec, 603 yds, 7 TD",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He made big plays on limited volume, including 4-140-3 at Ole Miss on 11/7 and 4-110-1 vs Oklahoma. Georgia still spreads the ball around, which caps his volume at about 3 catches per game. His efficiency (17.9 yds per catch) and TD rate move him up from 25 to 14.",
+    "notes": "He made big plays on limited volume, including 4-140-3 at Ole Miss on 11/7 and 4-110-1 vs Oklahoma, and added 4-66-1 in the finale. Georgia still spreads the ball around, which caps his volume at about 3 catches per game. His efficiency (17.7 yds per catch) and TD rate move him up from 25 to 14.",
     "sources": [
      2,
      4,
      6,
      13,
      68,
-     213
+     213,
+     330
     ]
    },
    {
@@ -1662,20 +1766,22 @@
     "height": "6-5",
     "weight": 227,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Wk 12): 211/346 (61.0%), 2,309 yds, 11 TD, 10 INT, 6.7 YPA; 55 rush, 172 yds, 5 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 233/376 (62.0%), 2,574 yds, 13 TD, 10 INT, 6.8 YPA; 59 rush, 174 yds, 5 TD",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He is a two-year starter with an NFL frame, but his efficiency is poor (6.7 YPA, 11:10 TD:INT). He missed the 11/14 Wisconsin game with a lower-body injury (he warmed up in a left knee brace) and played again on 11/21. The market values him more than his production (KTC QB23), so he moves up slightly as QBs around him fell.",
+    "notes": "He is a two-year starter with an NFL frame, but his efficiency is poor (6.8 YPA, 13:10 TD:INT). He missed the 11/14 Wisconsin game with a lower-body injury (he warmed up in a left knee brace) and played the last two games. The market values him more than his production (KTC QB23), so he moves up slightly as QBs around him fell.",
     "sources": [
      2,
      3,
      4,
      5,
      45,
+     188,
      214,
      215,
-     188
+     355,
+     356
     ]
    },
    {
@@ -1688,11 +1794,11 @@
     "height": "6-4",
     "weight": 230,
     "hs_rank": "5-star; No. 1 overall 2025 on 247Sports, ESPN and On3",
-    "stats_2026": "9 g (cfbstats, through Wk 12): 85/156 (54.5%), 1,077 yds, 6 TD, 6 INT, 6.9 YPA; 76 rush, 230 yds, 2 TD",
+    "stats_2026": "10 g (cfbstats, through Wk 13, Nov. 28): 94/173 (54.3%), 1,163 yds, 6 TD, 7 INT, 6.7 YPA; 83 rush, 242 yds, 2 TD",
     "stats_2025": "2,428 pass yds, 11 TD, 9 INT; 392 rush yds, 6 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He was benched at halftime vs Penn State on 10/17 for true freshman Tommy Carr and has since been used mostly as a runner or in a rotation (2/8 for 26 yds at Oregon on 11/14). Michigan fired its OC after a loss to Michigan State, and the starting job is unsettled. The tools and No. 1 recruit pedigree are still there, but he falls from 7 to 16 (KTC QB31).",
+    "notes": "He was benched at halftime vs Penn State on 10/17 for true freshman Tommy Carr and has since been used in a rotation, going 9/17 for 86 yds, 0 TD and 1 INT in the regular-season finale. Michigan fired its OC after a loss to Michigan State, and the 2027 starting job is unsettled. The tools and No. 1 recruit pedigree are still there, but he falls from 7 to 16 (KTC QB31).",
     "sources": [
      0,
      2,
@@ -1701,11 +1807,13 @@
      7,
      11,
      29,
+     188,
      216,
      217,
      218,
      219,
-     188
+     353,
+     354
     ]
    },
    {
@@ -1724,12 +1832,12 @@
     "nfl_comp": null,
     "notes": "He tore his ACL in the 10/2 win at Virginia Tech and is out for the season, which the 10/30 version missed. Before the injury he had big games against weak opponents (7 TD vs Miami (OH), 6 TD vs Bucknell) but struggled against UCF and Syracuse. He is no longer in KTC's top 42 devy QBs, so he falls from 8 to 17 as a recovery stash.",
     "sources": [
-     3,
      2,
+     3,
      24,
+     188,
      220,
-     221,
-     188
+     221
     ]
    },
    {
@@ -1742,11 +1850,11 @@
     "height": "6-1",
     "weight": 192,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Wk 11): 48 rec, 459 yds, 1 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28): 51 rec, 495 yds, 1 TD",
     "stats_2025": "45 rec, 651 yds, 4 TD (PFF All-Freshman)",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has steady volume but is capped by Michigan's broken passing game (9.6 yds per catch, 1 TD). Buchanan has passed him as Michigan's most productive receiver. He is still a buy if Michigan's QB play improves in 2027 (KTC WR26).",
+    "notes": "He has steady volume but is capped by Michigan's broken passing game (9.7 yds per catch, 1 TD). Buchanan was Michigan's most productive receiver before his shoulder injury. He is still a buy if Michigan's QB play improves in 2027 (KTC WR26).",
     "sources": [
      0,
      2,
@@ -1755,8 +1863,9 @@
      7,
      8,
      37,
+     189,
      222,
-     189
+     352
     ]
    },
    {
@@ -1780,8 +1889,8 @@
      5,
      6,
      17,
-     223,
-     190
+     190,
+     223
     ]
    },
    {
@@ -1794,11 +1903,11 @@
     "height": "6-0",
     "weight": 225,
     "hs_rank": null,
-    "stats_2026": "8 g (cfbstats, through Wk 9): 91 rush, 439 yds, 7 TD; 6 rec, 11 yds. Out since a lower-body injury vs Northwestern on 10/31",
+    "stats_2026": "9 g (cfbstats, through Wk 13, Nov. 28): 93 rush, 440 yds, 7 TD; 6 rec, 11 yds",
     "stats_2025": "Team-high rushing TD total (Draft Sharks: 15 TD; ESPN cited 13)",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He is a big goal-line back (7 TD in 8 games) but hurt his lower leg vs Northwestern and has not played since. The injury was described as week-to-week. Dierre Hill Jr. has outproduced him overall, and his minimal receiving role caps his fantasy ceiling (KTC RB24).",
+    "notes": "He is a big goal-line back (7 TD in 9 games) but hurt his lower leg vs Northwestern on 10/31 and has barely played since (cfbstats credits him with one more game, 2 carries for 1 yd). Dierre Hill Jr. has outproduced him overall, and his minimal receiving role caps his fantasy ceiling (KTC RB24).",
     "sources": [
      0,
      2,
@@ -1807,9 +1916,11 @@
      5,
      7,
      38,
+     190,
      224,
      225,
-     190
+     301,
+     341
     ]
    },
    {
@@ -1822,19 +1933,21 @@
     "height": "5-11",
     "weight": 205,
     "hs_rank": null,
-    "stats_2026": "11 g (cfbstats, through Wk 12): 119 rush, 589 yds, 5 TD; 25 rec, 289 yds, 1 TD",
+    "stats_2026": "11 g (cfbstats, through Wk 13, Nov. 28; no stats in the 12th game): 119 rush, 589 yds, 5 TD; 25 rec, 289 yds, 1 TD",
     "stats_2025": "Oregon freshman RB (rotation with Davison); totals not verified",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He took over the lead role after Davison's injury (75 yds and 2 TD at Ohio State, 21 carries vs Michigan). He is the receiving half of Oregon's committee. He moves up from 26 to 21 but is unlikely to be a true bell cow in college (KTC RB27).",
+    "notes": "He took over the lead role after Davison's injury (75 yds and 2 TD at Ohio State, 21 carries vs Michigan), but cfbstats shows no stats for him in Oregon's regular-season finale. He is the receiving half of Oregon's committee. He moves up from 26 to 21 but is unlikely to be a true bell cow in college (KTC RB27).",
     "sources": [
      2,
      3,
      4,
      7,
      46,
+     190,
      226,
-     190
+     301,
+     341
     ]
    },
    {
@@ -1847,11 +1960,11 @@
     "height": "5-9",
     "weight": 197,
     "hs_rank": "4-star; about 25th WR in the composite (per Approaching the Pros)",
-    "stats_2026": "11 g (cfbstats, through Wk 12): 39 rec, 597 yds, 4 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 42 rec, 641 yds, 4 TD; 4 rush, 6 yds",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He is a dynamic slot receiver with a big-play rate (15.3 yds per catch), and he scored 3 TD in Alabama's last two games after scoring just 1 in the first nine. His small frame caps his NFL ceiling. He is useful but limited (KTC WR36).",
+    "notes": "He is a dynamic slot receiver with a big-play rate (15.3 yds per catch), and he scored 3 TD in a two-game stretch in November after scoring just 1 in the first nine. His small frame caps his NFL ceiling. He is useful but limited (KTC WR36).",
     "sources": [
      0,
      3,
@@ -1860,8 +1973,10 @@
      6,
      27,
      40,
+     189,
      227,
-     189
+     339,
+     340
     ]
    },
    {
@@ -1874,17 +1989,18 @@
     "height": "5-11",
     "weight": 190,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Wk 11): 62 rec, 565 yds, 4 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 81 rec, 728 yds, 5 TD",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He gets high-volume targets (about 6 catches per game) but averages only about 9 yds per catch, and his production faded in November. He has a slot-type frame. The volume is real, but his NFL size and ceiling are questions (KTC WR41).",
+    "notes": "He gets high-volume targets (about 7 catches per game, 19 catches in Washington's last two games) but averages only 9.0 yds per catch. He has a slot-type frame. The volume is real, but his NFL size and ceiling are questions (KTC WR41).",
     "sources": [
      1,
      2,
      47,
+     189,
      228,
-     189
+     357
     ]
    },
    {
@@ -1897,11 +2013,11 @@
     "height": "6-0",
     "weight": 200,
     "hs_rank": null,
-    "stats_2026": "9 g (cfbstats, through Wk 12): 109 rush, 544 yds, 5 TD; 5 rec, 10 yds",
+    "stats_2026": "10 g (cfbstats, through Wk 13, Nov. 28): 114 rush, 547 yds, 5 TD; 6 rec, 14 yds",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He is Clemson's lead back with solid efficiency (5.0 YPC), but he has almost no receiving role and missed the 11/7 Syracuse game. He has not had a 100-yard game since September. He is a mid-tier RB (KTC RB40).",
+    "notes": "He is Clemson's lead back, but his efficiency has slipped (4.8 YPC), he has almost no receiving role, and he missed two games, including the 11/7 Syracuse game. He has not had a 100-yard game since September and managed just 3 yds on 5 carries in the finale. He is a mid-tier RB (KTC RB40).",
     "sources": [
      2,
      3,
@@ -1909,9 +2025,11 @@
      5,
      6,
      66,
+     190,
      229,
      230,
-     190
+     334,
+     358
     ]
    },
    {
@@ -1924,19 +2042,20 @@
     "height": "6-5",
     "weight": 242,
     "hs_rank": "Elite TE recruit (Approaching the Pros: second-highest TE recruit score in its model)",
-    "stats_2026": "11 g (cfbstats, through Wk 12): 20 rec, 211 yds, 1 TD",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 22 rec, 227 yds, 1 TD",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has played every game but has only modest production (about 2 catches per game). He is still the best TE in the class on pedigree and frame. He is a premium hold in TE-premium leagues only (KTC TE9).",
+    "notes": "He has played every game but has only modest production (under 2 catches per game). He is still the best TE in the class on pedigree and frame. He is a premium hold in TE-premium leagues only (KTC TE9).",
     "sources": [
      2,
      3,
      4,
      6,
      43,
+     191,
      231,
-     191
+     359
     ]
    },
    {
@@ -1949,11 +2068,11 @@
     "height": "5-11",
     "weight": 178,
     "hs_rank": "On3 No. 45 overall, No. 9 WR (2025)",
-    "stats_2026": "4 g (cfbstats, through Wk 12): 17 rec, 271 yds, 2 TD. Has not played since 9/26 (knee injury)",
+    "stats_2026": "4 g (cfbstats, through Wk 13, Nov. 28): 17 rec, 271 yds, 2 TD. Has not played since 9/26 (knee injury)",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
-    "notes": "He hurt his knee after Week 4 and has missed seven straight games, even though Florida said in mid-October that he was close to returning. He produced well when healthy (6-117-1 in the opener). His slight frame plus a lost season drop him from 23 to 26 (KTC WR25).",
+    "notes": "He hurt his knee after Week 4 and missed Florida's last eight games, even though Florida said in mid-October that he was close to returning. He produced well when healthy (6-117-1 in the opener). His slight frame plus a lost season drop him from 23 to 26 (KTC WR25).",
     "sources": [
      0,
      2,
@@ -1962,9 +2081,10 @@
      5,
      13,
      41,
+     189,
      232,
      233,
-     189
+     299
     ]
    },
    {
@@ -1977,7 +2097,7 @@
     "height": "6-4",
     "weight": 235,
     "hs_rank": "5-star; 247 No. 4 overall, ESPN No. 10 (2025)",
-    "stats_2026": "2 g (cfbstats, through Wk 12): 5/7, 52 yds, 1 TD, 1 INT; 2 rush, 8 yds. No snaps since 9/19",
+    "stats_2026": "2 g (cfbstats, through Wk 13, Nov. 28): 5/7, 52 yds, 1 TD, 1 INT; 2 rush, 8 yds. No snaps since 9/19",
     "stats_2025": "Redshirted",
     "tier": 5,
     "nfl_comp": null,
@@ -1991,9 +2111,11 @@
      22,
      23,
      49,
+     188,
      234,
      235,
-     188
+     342,
+     344
     ]
    },
    {
@@ -2006,17 +2128,18 @@
     "height": "6-5",
     "weight": 225,
     "hs_rank": null,
-    "stats_2026": "3 g (cfbstats page last updated 10/13): 4/8, 68 yds, 0 TD, 1 INT; 8 rush, 41 yds, 1 TD",
+    "stats_2026": "Passing, 7 g (cfbstats, through Wk 13, Nov. 28): 12/18, 191 yds, 1 TD, 1 INT. Rushing not re-verified (8 rush, 41 yds, 1 TD as of 10/13)",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
-    "notes": "He is a big, athletic QB who has been a seldom-used backup at Ole Miss. The market likes his tools more than his résumé (KTC QB25). He needs to win a starting job in 2027 to matter.",
+    "notes": "He is a big, athletic QB who has been a backup at Ole Miss, though he has seen spot duty in seven games (12/18 for 191 yds). The market likes his tools more than his résumé (KTC QB25). He needs to win a starting job in 2027 to matter.",
     "sources": [
      2,
      6,
      69,
+     188,
      236,
-     188
+     363
     ]
    },
    {
@@ -2029,7 +2152,7 @@
     "height": "5-10",
     "weight": 187,
     "hs_rank": "On3 No. 18 overall (2025)",
-    "stats_2026": "11 g (cfbstats, through Wk 12): 32 rush, 202 yds, 1 TD (no carries since 10/24); receiving: 2 rec, 22 yds through Wk 8 (not re-verified)",
+    "stats_2026": "12 g (cfbstats, through Wk 13, Nov. 28): 32 rush, 202 yds, 1 TD (no carries since 10/24); 2 rec, 22 yds",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
@@ -2041,8 +2164,10 @@
      5,
      11,
      48,
+     190,
      237,
-     190
+     300,
+     360
     ]
    },
    {
@@ -2079,7 +2204,7 @@
     "height": "6-2",
     "weight": 181,
     "hs_rank": "On3 No. 30 overall, No. 6 WR (2025); Rivals No. 19",
-    "stats_2026": "2 g (cfbstats, through Wk 12): 1 rec, -3 yds. Has not played since 9/19",
+    "stats_2026": "2 g (cfbstats, through Wk 13, Nov. 28): 1 rec, -3 yds. Has not played since 9/19",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
@@ -2091,7 +2216,8 @@
      13,
      20,
      67,
-     241
+     241,
+     291
     ]
    },
    {
@@ -2104,7 +2230,7 @@
     "height": "6-4",
     "weight": 215,
     "hs_rank": "On3 No. 41 overall, No. 8 WR (2025)",
-    "stats_2026": null,
+    "stats_2026": "No recorded 2026 stats (cfbstats, through Wk 13, Nov. 28; not listed in Notre Dame's receiving table)",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
@@ -2114,7 +2240,8 @@
      5,
      13,
      85,
-     242
+     242,
+     362
     ]
    }
   ],
@@ -2129,11 +2256,11 @@
     "height": "5-11",
     "weight": 170,
     "hs_rank": "3-star; 247 Composite No. 1,713 nationally",
-    "stats_2026": "11 g (Ourlads, through Wk 13, Nov 21): 78 rec, 1,418 yds, 15 TD (18.2 yds per catch)",
+    "stats_2026": "12 g (FOX Sports, through Wk 14, Nov 28): 88 rec, 1,541 yds, 16 TD (17.5 yds per catch)",
     "stats_2025": null,
     "tier": 1,
     "nfl_comp": null,
-    "notes": "He finished the regular season with 78 catches, 1,418 yds and 15 TD, and ESPN ranked him the No. 1 freshman in the country on Nov 6. His pace slowed after mid-October (one 100-yard game in his last four), but the season is historic and he has re-signed with Oregon State for 2027. KTC now ranks him above Chris Henry Jr. (No. 16 overall, WR8 on its devy board). His low recruiting profile and 170-lb frame are the remaining risks.",
+    "notes": "He finished the regular season with 88 catches, 1,541 yds and 16 TD, closing with 10 catches for 123 yds and a TD in a 38-10 win over Fresno State on Nov 28. ESPN ranked him the No. 1 freshman in the country on Nov 6, and he has said he will return to Oregon State in 2027, with a bowl game still to come. KTC ranks him above Chris Henry Jr. (No. 16 overall, WR8 on its devy board). His low recruiting profile and 170-lb frame are the remaining risks.",
     "sources": [
      1,
      9,
@@ -2157,11 +2284,11 @@
     "height": null,
     "weight": null,
     "hs_rank": "5-star; ESPN No. 7 overall, top-ranked WR in 2026 class (247 No. 32, On3 No. 31)",
-    "stats_2026": "8 g logged (Ourlads, through Wk 12, Nov 14): 11 rec, 283 yds, 2 TD (25.7 yds per catch); no line listed for Nov 21 at Nebraska",
+    "stats_2026": "Season (FOX Sports, through Wk 14, Nov 28): 11 rec, 283 yds, 2 TD (25.7 yds per catch); 0 catches vs Michigan on Nov 28 and vs Northwestern on Nov 14",
     "stats_2025": null,
     "tier": 1,
     "nfl_comp": null,
-    "notes": "His role stayed small behind Ohio State's veteran receivers, with 11 catches and no game above 3 catches. His per-catch explosiveness and top-WR pedigree are unchanged, and he projects as a starter in 2027-28. KTC still has him as a top-25 devy asset (No. 22, WR10), but Legree's season has moved ahead of him in market value.",
+    "notes": "His role stayed small behind Ohio State's veteran receivers, with 11 catches, no game above 3 catches, and no catches in the last two games logged, including the Michigan win. His per-catch explosiveness and top-WR pedigree are unchanged, and he projects as a starter in 2027-28. KTC still has him as a top-25 devy asset (No. 22, WR10), but Legree's season has moved ahead of him in market value.",
     "sources": [
      0,
      1,
@@ -2171,7 +2298,8 @@
      12,
      51,
      244,
-     283
+     283,
+     367
     ]
    },
    {
@@ -2184,11 +2312,11 @@
     "height": null,
     "weight": null,
     "hs_rank": "247 No. 3, ESPN No. 5, On3 No. 2 (2026); Vanderbilt's highest-rated signee ever",
-    "stats_2026": "10 g (cfbstats, through Nov 24): 182/289 (63.0%), 2,080 yds, 10 TD, 8 INT; 97 rush, 159 yds, 2 TD (rushing includes sacks)",
+    "stats_2026": "11 g (cfbstats through Nov 24 plus FOX Sports/theScore for Nov 28 vs Tennessee): 199/325 (61.2%), 2,251 yds, 10 TD, 8 INT; rushing through Nov 24: 97 rush, 159 yds, 2 TD (rushing includes sacks)",
     "stats_2025": null,
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He has started all season for Vanderbilt in the SEC and passed 2,000 yards, and ESPN ranked him the No. 15 freshman on Nov 6. Turnovers (8 INT) remain the main concern. A full season of SEC starts with elite pedigree now makes him the safest QB in the class.",
+    "notes": "He started all season for Vanderbilt in the SEC and finished the regular season with 2,251 passing yards, but went 17 of 36 for 171 yds with no TD in a 26-12 loss to Tennessee on Nov 28, and Vanderbilt lost its last three games. ESPN ranked him the No. 15 freshman on Nov 6. Turnovers (8 INT) and a thin TD total (10) remain the concerns. A full season of SEC starts with elite pedigree still makes him the safest QB in the class.",
     "sources": [
      2,
      5,
@@ -2197,7 +2325,10 @@
      12,
      54,
      249,
-     285
+     285,
+     368,
+     370,
+     371
     ]
    },
    {
@@ -2214,7 +2345,7 @@
     "stats_2025": null,
     "tier": 2,
     "nfl_comp": null,
-    "notes": "A right shoulder injury from the Texas game cost him the job after five starts, and George MacIntyre started from mid-October. He returned as a change-of-pace runner and started vs LSU on Nov 21 with MacIntyre hurt, running for 112 yds and 2 TD, the first 100-yard rushing game by a true-freshman QB in Tennessee history. He drops one spot because Curtis started all year, but his pedigree and rushing upside keep him in the top tier of superflex QBs.",
+    "notes": "A right shoulder injury from the Texas game cost him the job after five starts, and George MacIntyre started from mid-October. He started vs LSU on Nov 21 with MacIntyre hurt and ran for 112 yds and 2 TD, but MacIntyre was back for the Nov 28 win at Vanderbilt (19 of 29, 165 yds, 2 TD), and Brandon threw no passes. His pedigree and rushing upside keep him in the top tier of superflex QBs, but the 2027 job is not settled.",
     "sources": [
      2,
      9,
@@ -2223,7 +2354,10 @@
      53,
      247,
      248,
-     287
+     287,
+     369,
+     370,
+     371
     ]
    },
    {
@@ -2236,11 +2370,11 @@
     "height": null,
     "weight": null,
     "hs_rank": "247 No. 1 overall, ESPN No. 4, On3 No. 4 (2026)",
-    "stats_2026": "3 g known: 24/36, 351 yds, 3 TD, 0 INT; 15 rush, 93 yds, 1 TD (Wk 1-2 per Heavy; Wk 13 at West Virginia, Nov 21, per SI). Appearances between Wk 3 and Wk 12 not verified.",
+    "stats_2026": "4 g with pass attempts (FOX Sports game log, through Wk 14, Nov 28): 44/66, 616 yds, 4 TD, 1 INT. Rushing through Nov 21 only: 15 rush, 93 yds, 1 TD (Nov 28 rushing not verified).",
     "stats_2025": null,
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He made his first career start at West Virginia on Nov 21 with Conner Weigman injured, going 18 of 28 for 268 yds and a TD with no interceptions in a 34-31 win. He had not played for about two months before that. The start supports his path to Houston's 2027 starting job.",
+    "notes": "He made his first two career starts to close the regular season with Conner Weigman injured: 18 of 28 for 268 yds and a TD in a 34-31 win at West Virginia on Nov 21, then 20 of 30 for 265 yds, a TD and an interception in a win over Baylor on Nov 28. Houston won both. The starts support his path to Houston's 2027 starting job.",
     "sources": [
      2,
      5,
@@ -2249,7 +2383,8 @@
      55,
      250,
      251,
-     252
+     252,
+     372
     ]
    },
    {
@@ -2262,11 +2397,11 @@
     "height": null,
     "weight": null,
     "hs_rank": "No. 1 RB in 2026 class; 247 No. 18, On3 No. 8 overall",
-    "stats_2026": "Through Wk 5 (old line): 46 rush, 145 yds, 2 TD; 5 rec, 59 yds. Wk 12 at Oregon (Nov 14): 13 rush, 107 yds, 1 TD. Wk 13 vs UCLA (Nov 21): 26 rush, 104 yds. 4 rush TD on the season per Michigan (Nov 16). Full-season line not verified.",
+    "stats_2026": "Season (FOX Sports, through Wk 14, Nov 28): 152 rush, 594 yds, 4 TD (3.9 YPC); rec line not verified. Last three games: 107, 104 and 52 rush yds.",
     "stats_2025": null,
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He broke out late with back-to-back 100-yard games, becoming the first Michigan freshman since Mike Hart to do it, and carried 26 times vs UCLA as the lead back with Jordan Marshall injured. The early-season inefficiency is less of a worry now. KTC has him No. 47 overall (RB13).",
+    "notes": "He broke out late with back-to-back 100-yard games vs Oregon and UCLA, becoming the first Michigan freshman since Mike Hart to do it, and stayed the lead back at Ohio State on Nov 28 (20 carries for 52 yds in a loss). His season efficiency is modest (3.9 YPC), but the late workload is the key signal. KTC has him No. 47 overall (RB13).",
     "sources": [
      0,
      2,
@@ -2276,7 +2411,8 @@
      52,
      253,
      254,
-     283
+     283,
+     373
     ]
    },
    {
@@ -2289,11 +2425,11 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "8 g (Ourlads, through Wk 13, Nov 21): 49 rec, 720 yds, 8 TD (14.7 yds per catch)",
+    "stats_2026": "9 g (FOX Sports, through Wk 14, Nov 28): 51 rec, 758 yds, 8 TD (14.9 yds per catch)",
     "stats_2025": null,
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He has five 100-yard games in eight appearances, including 130 yds at Indiana, and was a midseason true-freshman All-American. The knee injury that cost him three games is the only blemish. KTC added him to its devy top 50 (No. 50, WR19), and he has become USC's best freshman receiver.",
+    "notes": "He has five 100-yard games in nine appearances, including 130 yds at Indiana, and was a midseason true-freshman All-American; he was quiet at UCLA on Nov 28 (2 catches, 38 yds). The knee injury that cost him three games is the only blemish. KTC added him to its devy top 50 (No. 50, WR19), and he has become USC's best freshman receiver.",
     "sources": [
      1,
      2,
@@ -2302,7 +2438,8 @@
      257,
      260,
      283,
-     285
+     285,
+     374
     ]
    },
    {
@@ -2315,16 +2452,17 @@
     "height": null,
     "weight": null,
     "hs_rank": "4-star (2026)",
-    "stats_2026": "11 g (Ourlads, through Wk 13, Nov 21): 94 rush, 624 yds, 9 TD (6.6 YPC); 11 rec, 147 yds, 1 TD",
+    "stats_2026": "12 g (Ourlads through Wk 13 plus FOX Sports for Nov 28; FOX season header matches): 98 rush, 631 yds, 10 TD (6.4 YPC); rec through Nov 21: 11 rec, 147 yds, 1 TD (Nov 28 receiving not verified)",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has been an efficient change-up to senior Mark Fletcher Jr. for a 10-1 Miami team, with 9 rushing TD and big games vs Florida A&M (142 yds) and Florida State (108 yds, 2 TD). ESPN ranked him the No. 4 freshman in the country on Nov 6. He projects as Miami's lead back in 2027.",
+    "notes": "He has been an efficient change-up to senior Mark Fletcher Jr. for an 11-1 Miami team, with 10 rushing TD, including a short TD vs Boston College on Nov 28, and big games vs Florida A&M (142 yds) and Florida State (108 yds, 2 TD). ESPN ranked him the No. 4 freshman in the country on Nov 6. He projects as Miami's lead back in 2027.",
     "sources": [
      271,
      272,
      273,
-     285
+     285,
+     377
     ]
    },
    {
@@ -2337,14 +2475,15 @@
     "height": null,
     "weight": null,
     "hs_rank": "4-star (2026)",
-    "stats_2026": "9 g (Ourlads, through Wk 12, Nov 14): 94 rush, 655 yds, 5 TD (7.0 YPC); 9 rec, 101 yds",
+    "stats_2026": "9 g (FOX Sports, checked Dec 1; last game logged Nov 14): 94 rush, 655 yds, 5 TD (7.0 YPC); rec (Ourlads, through Nov 14): 9 rec, 101 yds",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has run for 7.0 yards per carry, with 181 yds vs Stanford and 141 vs Boston College, and ESPN ranked him the No. 5 freshman on Nov 6. He projects as Notre Dame's lead back once the current starters move on. Ourlads did not list a Nov 21 game.",
+    "notes": "He has run for 7.0 yards per carry, with 181 yds vs Stanford and 141 vs Boston College, and ESPN ranked him the No. 5 freshman on Nov 6. He has no stats logged for Notre Dame's last two games (Nov 21 and Nov 28 vs Syracuse), and I could not confirm why. He projects as Notre Dame's lead back once the current starters move on.",
     "sources": [
      274,
-     285
+     285,
+     378
     ]
    },
    {
@@ -2357,11 +2496,11 @@
     "height": null,
     "weight": 220,
     "hs_rank": "5-star; On3 No. 19 overall (2026)",
-    "stats_2026": "7 g (FOX Sports header, mid-Nov): 38 rush, 237 yds, 4 TD (6.2 YPC); rec line not verified",
+    "stats_2026": "Season (FOX Sports, through Wk 14, Nov 28): 40 rush, 247 yds, 4 TD (6.2 YPC); rec line not verified. Since returning: 2 rush for 4 yds (Nov 14), 4 for 17 (Nov 21), 2 for 10 vs Auburn (Nov 28).",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He was efficient when healthy but suffered a lower-leg injury vs Tennessee on Oct 17 and missed at least two games before being cleared on Nov 14. Three-star freshman Trae'shawn Brown has taken carries (5 rush TD through Week 9, per ESPN). KTC lists him among its 30-day devy fallers, so he drops three spots and a tier.",
+    "notes": "He was efficient early but suffered a lower-leg injury vs Tennessee on Oct 17 and missed games before being cleared on Nov 14. Since returning he has had only 2-4 carries a game, including 2 for 10 yds in the Iron Bowl loss to Auburn. Three-star freshman Trae'shawn Brown has taken carries. KTC lists him among its 30-day devy fallers.",
     "sources": [
      0,
      2,
@@ -2372,7 +2511,8 @@
      78,
      255,
      283,
-     285
+     285,
+     382
     ]
    },
    {
@@ -2385,11 +2525,11 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "7 g logged (Ourlads, through Wk 12, Nov 14): 30 rec, 330 yds, 2 TD; no line listed for Nov 21 vs Maryland",
+    "stats_2026": "Season (FOX Sports, through Wk 14, Nov 28): 34 rec, 392 yds, 3 TD; 0 catches vs Maryland on Nov 21, 4 for 62 and a TD at UCLA on Nov 28",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has caught passes in every game logged and was a midseason true-freshman All-American as a reclassified 17/18-year-old. ESPN ranked him the No. 24 freshman on Nov 6. He remains the best TE in the class.",
+    "notes": "He has been a steady target all year and was a midseason true-freshman All-American as a reclassified 17/18-year-old; he closed the regular season with 4 catches for 62 yds and a TD at UCLA after being held without a catch vs Maryland. ESPN ranked him the No. 24 freshman on Nov 6. He remains the best TE in the class.",
     "sources": [
      2,
      9,
@@ -2397,7 +2537,8 @@
      63,
      259,
      260,
-     285
+     285,
+     379
     ]
    },
    {
@@ -2410,11 +2551,11 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "10 g (Ourlads, through Wk 13, Nov 21): 35 rec, 534 yds, 4 TD",
+    "stats_2026": "11 g (FOX Sports, through Wk 14, Nov 28): 39 rec, 576 yds, 4 TD",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He had 100-yard games vs Fresno State and Oregon but cooled in the second half (no game over 5 catches after September). Mosley has passed him as USC's top freshman receiver. ESPN ranked him the No. 14 freshman on Nov 6.",
+    "notes": "He had 100-yard games vs Fresno State and Oregon but cooled in the second half (no game over 5 catches after September; 4 for 42 at UCLA on Nov 28). Mosley has passed him as USC's top freshman receiver. ESPN ranked him the No. 14 freshman on Nov 6.",
     "sources": [
      1,
      2,
@@ -2422,11 +2563,35 @@
      61,
      258,
      260,
-     285
+     285,
+     380
     ]
    },
    {
     "rank": 13,
+    "name": "Legend Glasker",
+    "pos": "WR",
+    "school": "BYU",
+    "class_year": "Fr.",
+    "class_note": null,
+    "height": null,
+    "weight": null,
+    "hs_rank": null,
+    "stats_2026": "12 g (FOX Sports, through Wk 14, Nov 28): 55 rec, 896 yds, 7 TD (16.3 yds per catch)",
+    "stats_2025": null,
+    "tier": 3,
+    "nfl_comp": null,
+    "notes": "He closed the regular season with 8 catches for 161 yds and 2 TD vs Cincinnati on Nov 28, pushing him to 896 yds and 7 TD, with earlier big games at Colorado State (131) and vs Utah (118). ESPN ranked him the No. 6 freshman on Nov 6. He is a three-star recruit, but his production now ranks with the best freshman receivers in the class.",
+    "sources": [
+     9,
+     81,
+     265,
+     285,
+     383
+    ]
+   },
+   {
+    "rank": 14,
     "name": "Tait Reynolds",
     "pos": "QB",
     "school": "Clemson",
@@ -2435,11 +2600,11 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "Season (Ourlads, checked Nov 25): 156/241 (64.7%), 1,449 yds, 3 TD, 4 INT; 110 rush, 334 yds, 2 TD (games not listed)",
+    "stats_2026": "Final season (Ourlads, checked Nov 25; out since the Nov 14 injury, totals consistent with Live 5's 'over 1,400 yds, 3 TD, 4 INT'): 156/241 (64.7%), 1,449 yds, 3 TD, 4 INT; 110 rush, 334 yds, 2 TD",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has kept Clemson's starting job since September, and Clemson was 6-2 in his starts as of Nov 11, including a record 79-yard TD run at Florida State. His passing production is still thin (3 TD), and he was sacked 24 times in 8 games per ESPN. Starter reps keep his superflex value.",
+    "notes": "He was hurt in the Nov 14 loss to Georgia Tech, had left-knee surgery on Nov 15 and will miss the rest of the season (Live 5 reported a torn meniscus; a FOX Carolina report said a torn ligament). Before that he had kept Clemson's starting job since September, including a record 79-yard TD run at Florida State. His passing production was thin (3 TD), and the surgery adds some risk to his spring and 2027 starting outlook.",
     "sources": [
      2,
      9,
@@ -2448,11 +2613,13 @@
      261,
      262,
      263,
-     285
+     285,
+     375,
+     376
     ]
    },
    {
-    "rank": 14,
+    "rank": 15,
     "name": "Tristen Keys",
     "pos": "WR",
     "school": "Tennessee",
@@ -2474,28 +2641,6 @@
      12,
      56,
      256
-    ]
-   },
-   {
-    "rank": 15,
-    "name": "Legend Glasker",
-    "pos": "WR",
-    "school": "BYU",
-    "class_year": "Fr.",
-    "class_note": null,
-    "height": null,
-    "weight": null,
-    "hs_rank": null,
-    "stats_2026": "11 g (Ourlads, through Wk 13, Nov 21): 47 rec, 735 yds, 5 TD (15.6 yds per catch)",
-    "stats_2025": null,
-    "tier": 3,
-    "nfl_comp": null,
-    "notes": "He has 735 yds, including 131 at Colorado State and 118 at Utah, and ESPN ranked him the No. 6 freshman on Nov 6. He is a three-star recruit. His production moves him up a tier.",
-    "sources": [
-     9,
-     81,
-     265,
-     285
     ]
    },
    {
@@ -2529,17 +2674,18 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "10 g (Ourlads, through Wk 13, Nov 21): 133 rush, 705 yds, 5 TD (5.3 YPC); 11 rec, 124 yds, 1 TD",
+    "stats_2026": "11 g (FOX Sports, through Wk 14, Nov 27): 151 rush, 811 yds, 6 TD (5.4 YPC); rec through Nov 21 (Ourlads): 11 rec, 124 yds, 1 TD",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has passed 700 rushing yards with 103 yds at Rutgers and 23 carries vs Ohio State, but has not scored since September and his efficiency fell from 6.8 to 5.3 YPC. He is a three-star with a clear role at Nebraska.",
+    "notes": "He passed 800 rushing yards, with 103 yds at Rutgers, 23 carries in the win over Ohio State and 106 yds with his first TD since September at Iowa on Nov 27. His efficiency fell from 6.8 YPC early to 5.4 for the season. He is a three-star with a clear role at Nebraska.",
     "sources": [
      2,
      9,
      62,
      264,
-     285
+     285,
+     384
     ]
    },
    {
@@ -2552,16 +2698,17 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "10 g (cfbstats, through Nov 20): 49 rec, 601 yds, 3 TD",
+    "stats_2026": "12 g (FOX Sports, through Wk 14, Nov 28): 61 rec, 783 yds, 3 TD",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has steady SEC volume and passed 600 yds, and ESPN ranked him the No. 8 freshman on Nov 6. He is a four-star recruit per ESPN.",
+    "notes": "He has steady SEC volume, finishing the regular season with 8 catches for 110 yds at Missouri and 4 for 72 in the win over Louisville to reach 783 yds. ESPN ranked him the No. 8 freshman on Nov 6. He is a four-star recruit per ESPN.",
     "sources": [
      9,
      65,
      266,
-     285
+     285,
+     385
     ]
    },
    {
@@ -2574,11 +2721,11 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "7 g (Ourlads, Wk 6-13, through Nov 21): 49 rec, 518 yds, 3 TD",
+    "stats_2026": "8 g (FOX Sports, Wk 6-14, through Nov 28): 55 rec, 648 yds, 3 TD",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He missed the early season with an injury, then took on heavy volume, including 17 catches for 137 yds at NC State and 8 for 107 at Boston College. On Nov 17 he said he will return to Syracuse in 2027. ESPN calls him the No. 4 receiver in the 2026 class, which confirms his 2029 eligibility.",
+    "notes": "He missed the early season with an injury, then took on heavy volume, including 17 catches for 137 yds at NC State, 8 for 107 at Boston College and 6 for 130 vs Notre Dame on Nov 28. On Nov 17 he said he will return to Syracuse in 2027. ESPN calls him the No. 4 receiver in the 2026 class, which confirms his 2029 eligibility.",
     "sources": [
      1,
      2,
@@ -2586,7 +2733,8 @@
      72,
      268,
      269,
-     285
+     285,
+     386
     ]
    },
    {
@@ -2599,17 +2747,18 @@
     "height": null,
     "weight": null,
     "hs_rank": "On3 No. 16 overall (2026)",
-    "stats_2026": "6 g (Ourlads, through Wk 13, Nov 20): 13 rec, 154 yds, 0 TD",
+    "stats_2026": "7 g (FOX Sports, through Wk 14, Nov 28): 15 rec, 171 yds, 0 TD",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has a minor role in Oregon's receiver room, with no game above 3 catches. His five-star pedigree is the only case for him. He drops from 13th to 20th.",
+    "notes": "He has a minor role in Oregon's receiver room, with no game above 3 catches (2 for 17 vs Washington on Nov 28). His five-star pedigree is the only case for him.",
     "sources": [
      1,
      5,
      12,
      59,
-     275
+     275,
+     387
     ]
    },
    {
@@ -2622,17 +2771,18 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "9 g (Ourlads, through Wk 10, Oct 31): 123 rush, 662 yds, 6 TD (5.4 YPC); 18 rec, 113 yds, 1 TD. No games logged after Oct 31.",
+    "stats_2026": "11 g (FOX Sports, through Nov 28; last game logged Nov 21 vs Louisville): 141 rush, 740 yds, 6 TD (5.2 YPC); rec through Oct 31 (Ourlads): 18 rec, 113 yds, 1 TD",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He ran for 185 yds and 2 TD vs Georgia Tech on Oct 31, and ESPN ranked him the No. 12 freshman on Nov 6. Ourlads shows no games for him since then, and I could not confirm why.",
+    "notes": "He ran for 185 yds and 2 TD vs Georgia Tech on Oct 31, and ESPN ranked him the No. 12 freshman on Nov 6. FOX Sports shows he did play after that, but in a reduced role: 7 carries for 32 yds vs Florida State on Nov 13 and 11 for 46 vs Louisville on Nov 21, with no game logged for Nov 28. Ourlads had simply not logged those games.",
     "sources": [
      9,
      10,
      80,
      267,
-     285
+     285,
+     381
     ]
    },
    {
@@ -2645,16 +2795,17 @@
     "height": null,
     "weight": null,
     "hs_rank": "ESPN No. 11 overall (2026)",
-    "stats_2026": "8 g (Ourlads, through Wk 12, Nov 14): 32 rush, 114 yds, 1 TD (3.6 YPC); 3 rec, 37 yds, 1 TD",
+    "stats_2026": "10 g (FOX Sports, through Wk 14, Nov 27): 40 rush, 142 yds, 2 TD (3.6 YPC); rec through Nov 14 (Ourlads): 3 rec, 37 yds, 1 TD",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "His role shrank to 1-2 carries a game in November, and his efficiency is poor. He keeps his pedigree, but he drops from 15th to 22nd.",
+    "notes": "His role has been 1-2 carries a game in November apart from 7 carries and a TD vs Arkansas on Nov 21, and his efficiency is poor. He keeps his pedigree, but he is a stash for now.",
     "sources": [
      2,
      12,
      57,
-     276
+     276,
+     389
     ]
    },
    {
@@ -2671,12 +2822,13 @@
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has a big-play profile at Georgia but an inconsistent role (0 catches at Ole Miss). ESPN ranked him the No. 27 freshman on Nov 6.",
+    "notes": "He has a big-play profile at Georgia but an inconsistent role (0 catches at Ole Miss). ESPN ranked him the No. 27 freshman on Nov 6. FOX Sports logs only 9 catches for 177 yds through Oct 3, which conflicts with Ourlads, so his line was not updated.",
     "sources": [
      9,
      82,
      270,
-     285
+     285,
+     388
     ]
    },
    {
@@ -2689,17 +2841,18 @@
     "height": null,
     "weight": null,
     "hs_rank": "ESPN No. 14 overall (2026)",
-    "stats_2026": "3 g (Ourlads, through Nov 20): 5 rec, 55 yds, 1 TD",
+    "stats_2026": "4 g logged (FOX Sports, through Wk 14, Nov 28): 6 rec, 65 yds, 2 TD (one 0-catch game)",
     "stats_2025": null,
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has appeared in only 3 games, so a redshirt is possible. He is a TE-premium stash on pedigree.",
+    "notes": "He has appeared in only 4 logged games, scoring on a 10-yd catch vs Washington on Nov 28, so a redshirt is still possible. He is a TE-premium stash on pedigree.",
     "sources": [
      2,
      10,
      12,
      58,
-     278
+     278,
+     391
     ]
    },
    {
@@ -2712,17 +2865,18 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "9 g (Ourlads, through Wk 12, Nov 14): 11 rec, 101 yds, 0 TD",
+    "stats_2026": "Season (FOX Sports, checked Dec 1): 11 rec, 101 yds, 0 TD; no catches logged after Nov 14",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
-    "notes": "He is fourth among USC's freshman receivers, with no game above 3 catches. He is a hold on pedigree only.",
+    "notes": "He is fourth among USC's freshman receivers, with no game above 3 catches and no catches logged in the last two games. He is a hold on pedigree only.",
     "sources": [
      1,
      2,
      5,
      73,
-     281
+     281,
+     390
     ]
    },
    {
@@ -2735,16 +2889,17 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "3 g (Ourlads, through Wk 13, Nov 21): 4 rec, 81 yds, 2 TD",
+    "stats_2026": "Season (FOX Sports, through Wk 14, Nov 28): 5 rec, 89 yds, 2 TD",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
-    "notes": "He has scored twice on 4 catches but has almost no role. He is a stash.",
+    "notes": "He has scored twice on 5 catches but has almost no role (1 catch for 8 yds vs Auburn on Nov 28). He is a stash.",
     "sources": [
      1,
      2,
      74,
-     279
+     279,
+     393
     ]
    },
    {
@@ -2757,18 +2912,19 @@
     "height": null,
     "weight": null,
     "hs_rank": null,
-    "stats_2026": "Season (Ourlads, checked Nov 25): 19 rush, 80 yds; 5 rec, 56 yds, 1 TD (games not listed)",
+    "stats_2026": "Season (FOX Sports, checked Dec 1): 19 rush, 80 yds, 0 TD; rec (Ourlads, Nov 25): 5 rec, 56 yds, 1 TD; no carries logged after Nov 14",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
-    "notes": "He exited the Kent State game on Sept 19 with an injury and has had a small role behind Bo Jackson. He has elite speed and a long-term path if Jackson declares.",
+    "notes": "He exited the Kent State game on Sept 19 with an injury and has had a small role behind Bo Jackson, with no carries logged after Nov 14. He has elite speed and a long-term path if Jackson declares.",
     "sources": [
      2,
      10,
      22,
      79,
      280,
-     286
+     286,
+     392
     ]
    },
    {
@@ -2781,17 +2937,18 @@
     "height": null,
     "weight": null,
     "hs_rank": "ESPN No. 20 overall (2026)",
-    "stats_2026": "1 g (Ourlads, Wk 1, Sept 5): 1 rec, 16 yds, 1 TD",
+    "stats_2026": "3 g logged (FOX Sports, through Wk 14, Nov 28): 2 rec, 22 yds, 1 TD",
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
-    "notes": "He has appeared in only one game, so a redshirt is likely. He is a TE-premium stash on pedigree.",
+    "notes": "He has appeared in only three logged games (Sept 5, Sept 12 and Nov 28 vs Georgia Tech, with 1 catch for 6 yds), so a redshirt is still likely. He is a TE-premium stash on pedigree.",
     "sources": [
      2,
      10,
      12,
      83,
-     282
+     282,
+     394
     ]
    }
   ]
@@ -4236,11 +4393,546 @@
    "title": "Newsweek: Tennessee makes QB decision for Alabama game amid Faizon Brandon injury",
    "url": "https://www.newsweek.com/sports/ncaa/tennessee-makes-qb-decision-for-alabama-game-amid-faizon-brandon-injury-12573803",
    "date": "2026-10 (week of Oct. 17 game)"
+  },
+  {
+   "title": "cfbstats 2026 National Leaders Receiving through 11/28/2026",
+   "url": "https://cfbstats.com/2026/leader/national/player/split01/category03/sort01.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 National Leaders Passing through 11/28/2026",
+   "url": "https://cfbstats.com/2026/leader/national/player/split01/category02/sort01.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 National Leaders Rushing through 11/28/2026",
+   "url": "https://cfbstats.com/2026/leader/national/player/split01/category01/sort01.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Texas Receiving",
+   "url": "https://cfbstats.com/2026/team/703/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Texas Rushing",
+   "url": "https://cfbstats.com/2026/team/703/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Oklahoma State Rushing",
+   "url": "https://cfbstats.com/2026/team/521/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Miami (FL) Rushing",
+   "url": "https://cfbstats.com/2026/team/415/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Notre Dame Rushing",
+   "url": "https://cfbstats.com/2026/team/513/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Ole Miss Rushing",
+   "url": "https://cfbstats.com/2026/team/433/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 USC Rushing",
+   "url": "https://cfbstats.com/2026/team/657/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Oregon Passing",
+   "url": "https://cfbstats.com/2026/team/529/passing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Florida Receiving",
+   "url": "https://cfbstats.com/2026/team/235/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 LSU Receiving",
+   "url": "https://cfbstats.com/2026/team/365/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Oregon Receiving",
+   "url": "https://cfbstats.com/2026/team/529/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Tennessee Receiving",
+   "url": "https://cfbstats.com/2026/team/694/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Louisville Receiving",
+   "url": "https://cfbstats.com/2026/team/367/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Missouri Receiving",
+   "url": "https://cfbstats.com/2026/team/434/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Rutgers Receiving",
+   "url": "https://cfbstats.com/2026/team/587/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Ole Miss Receiving",
+   "url": "https://cfbstats.com/2026/team/433/receiving/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Louisville Rushing",
+   "url": "https://cfbstats.com/2026/team/367/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Tennessee Rushing",
+   "url": "https://cfbstats.com/2026/team/694/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 South Carolina Rushing",
+   "url": "https://cfbstats.com/2026/team/648/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Florida Rushing",
+   "url": "https://cfbstats.com/2026/team/235/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "cfbstats 2026 Missouri Rushing",
+   "url": "https://cfbstats.com/2026/team/434/rushing/index.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "Yahoo Sports: Louisville running back Isaac Brown ruled out against Kentucky after opening kickoff injury",
+   "url": "https://sports.yahoo.com/college-football/articles/louisville-running-back-isaac-brown-192528870.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "Yahoo Sports: DeSean Bishop landed a prestigious title without playing a single snap in Tennessee's win over Vanderbilt",
+   "url": "https://sports.yahoo.com/college-football/articles/desean-bishop-landed-prestigious-title-205712305.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Rocky Top Insider: DeSean Bishop remains a game-time decision at Vanderbilt",
+   "url": "https://www.rockytopinsider.com/2026/11/28/tennessee-football-running-back-desean-bishop-remains-a-game-time-decision-at-vanderbilt/",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "Yahoo Sports: Missouri RB Jamal Roberts ruled out for remainder of OU game",
+   "url": "https://sports.yahoo.com/college-football/articles/missouri-football-rb-jamal-roberts-231305836.html",
+   "date": "2026-11-28"
+  },
+  {
+   "title": "2026 Miami (FL) Hurricanes Mark Fletcher Jr. player page (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/player/415/2000887/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Boise State Rushing (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/66/rushing/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Boise State Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/66/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Oklahoma State Receiving (cfbstats, through 11/26/2026)",
+   "url": "https://cfbstats.com/2026/team/521/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Rutgers Antwan Raymond rushing split (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/player/587/50304624/rushing/split.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 West Virginia Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/768/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 BYU Rushing (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/77/rushing/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 BYU Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/77/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Missouri Austin Simmons player page (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/player/434/1211842/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Oklahoma Passing (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/522/passing/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Oklahoma Rushing (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/522/rushing/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Oklahoma Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/522/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Virginia Tech Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/742/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Georgia Rushing (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/257/rushing/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Georgia Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/257/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Georgia Tech Rushing (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/255/rushing/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Georgia Tech Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/255/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Texas A&M Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/697/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Clemson Receiving (cfbstats, through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/147/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Arizona State Receiving (cfbstats, page dated 11/27/2026, not yet updated for 11/28 game)",
+   "url": "https://cfbstats.com/2026/team/28/receiving/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "2026 Arizona State team schedule/results (cfbstats)",
+   "url": "https://cfbstats.com/2026/team/28/index.html",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "cfbstats.com: 2026 Miami (FL) Receiving (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/415/receiving/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Alabama Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/8/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Alabama Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/8/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Alabama Receiving (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/8/receiving/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Oregon Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/529/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Ohio State Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/518/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Ohio State Receiving (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/518/receiving/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Ohio State Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/518/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Duke Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/193/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Duke Receiving (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/193/receiving/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 California Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/107/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 California Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/107/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 BYU Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/77/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Oregon State Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/528/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Oregon State Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/528/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Michigan Receiving (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/418/receiving/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Michigan Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/418/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Michigan Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/418/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Maryland Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/392/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Maryland Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/392/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Washington Receiving (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/756/receiving/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Clemson Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/147/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Kansas State Receiving (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/327/receiving/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 LSU Rushing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/365/rushing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Mississippi State Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/430/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Notre Dame Receiving (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/513/receiving/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "cfbstats.com: 2026 Ole Miss Passing (through 11/28/2026)",
+   "url": "https://cfbstats.com/2026/team/433/passing/index.html",
+   "date": "2026-11-30"
+  },
+  {
+   "title": "RotoBaller: JJ Buchanan Expected to Miss Remainder of Season with Shoulder Injury (headline only; article could not be opened)",
+   "url": "https://www.rotoballer.com/?p=1995375",
+   "date": "2026-11"
+  },
+  {
+   "title": "Karlobag: JJ Buchanan likely out for season with shoulder injury (headline only)",
+   "url": "https://karlobag.eu/en/sports/jj-buchanan-likely-out-for-season-with-shoulder-injury-another-blow-to-michigan-0uepr/",
+   "date": "2026-11"
+  },
+  {
+   "title": "NBC Sports: No. 1 Miami rolls past Pitt 52-23 behind Toney's historic performance (game of 10/24/2026)",
+   "url": "https://www.nbcsports.com/college-football/news/no-1-miami-rolls-past-pitt-52-23-behind-toneys-historic-performance",
+   "date": "2026-10-24"
+  },
+  {
+   "title": "Chris Henry Jr. game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/chris-henry-jr-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Jared Curtis game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/jared-curtis-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Faizon Brandon game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/faizon-brandon-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Tennessee vs Vanderbilt box score, Nov 28 2026 (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/tennessee-volunteers-vs-vanderbilt-commodores-nov-28-2026-game-boxscore-44428",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Tennessee at Vanderbilt game page (theScore)",
+   "url": "https://www.thescore.com/ncaaf/event/140176",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Keisean Henderson game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/keisean-henderson-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Savion Hiter game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/savion-hiter-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Trent Mosley game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/trent-mosley-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Clemson QB Tait Reynolds to miss rest of the season (Live 5 News)",
+   "url": "https://www.live5news.com/2026/11/15/clemson-qb-tait-reynolds-miss-rest-season/?outputType=amp",
+   "date": "2026-11-15"
+  },
+  {
+   "title": "REPORT: Clemson QB Tait Reynolds tears ligament in left knee, will require surgery (FOX Carolina)",
+   "url": "https://www.foxcarolina.com/2026/11/15/report-clemson-qb-tait-reynolds-tears-ligament-left-knee-will-require-surgery/",
+   "date": "2026-11-15"
+  },
+  {
+   "title": "Javian Mallory game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/javian-mallory-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Jonaz Walton game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/jonaz-walton-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Mark Bowman game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/mark-bowman-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Kayden Dixon-Wyatt game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/kayden-dixon-wyatt-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Damon Ferguson Jr. game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/damon-ferguson-jr-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "EJ Crowell game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/ej-crowell-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Legend Glasker game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/legend-glasker-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Jamal Rule game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/jamal-rule-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Kenny Darby game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/kenny-darby-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Calvin Russell III game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/calvin-russell-iii-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Jalen Lott game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/jalen-lott-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Craig Dandridge game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/craig-dandridge-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Derrek Cooper game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/derrek-cooper-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Ethan Feaster game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/ethan-feaster-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Kendre' Harrison game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/kendre-harrison-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Legend Bey game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/legend-bey-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Cederian Morgan game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/cederian-morgan-player-game-log",
+   "date": "2026-11-29"
+  },
+  {
+   "title": "Kaiden Prothro game log (FOX Sports)",
+   "url": "https://www.foxsports.com/college-football/kaiden-prothro-player-game-log",
+   "date": "2026-11-29"
   }
  ],
  "method_by_year": {
-  "2027": "The 2027 class is players who will be draft eligible for the April 2027 NFL draft: mainly 2024 HS grads (true juniors and redshirt sophomores in 2026) plus older players who returned after the 2026 draft or transferred, with anyone drafted in April 2026 excluded. We started from Draft Sharks' superflex rookie board (Oct. 1), The Big Board superflex rankings (Oct. 26), KeepTradeCut devy values, TWSN's August superflex list, and NFL big boards from Mel Kiper (Oct. 15) and The Game Haus (Oct. 28). We moved players off consensus only when the 2026 season clearly changed the picture: injuries (Moore, Sayin, Hardy, Lacy, Coleman-Williams), a jump in NFL draft stock (Mestemaker, Mensah, Simmons), or a big production gain or drop. QBs who project as first- or second-round picks get a superflex bump, and players likely to return to school are marked down and flagged in class_note. 2026 stats come from cfbstats.com team pages (through Oct. 23-29), with StatSniper used for some QB rushing lines. Nov. 25 refresh: 2026 stat lines were refreshed from cfbstats.com team and national leader pages covering games through Saturday, Nov. 21, 2026 (Week 12), pulled Nov. 24-25, 2026. Ranks, tiers and notes use Kiper's Nov. 19 big board, PFN's Nov. 21 seven-round mock, Draft Sharks' Nov. 4 superflex rookie rankings, and injury and return-to-school reports from Oct. 28 to Nov. 17, 2026.",
-  "2028": " Nov. 25 refresh: Stats were refreshed on 2026-11-25 from cfbstats.com player game logs and season pages (most lines run through Week 12, 11/21/2026; where a page lagged, the line says which week it runs through), with injury and depth-chart news from Oct 3 to Nov 19, 2026 reports. Rankings were checked against KeepTradeCut's live superflex devy rankings (Week 12, 2026). Aneyas Williams was dropped because he is a 2024 recruit (2027 draft eligible). Jesse Legree, Tristen Keys and Keisean Henderson were not added because they are 2026 enrollees (2029 class).",
-  "2029": " Nov. 25 refresh: Refreshed Nov 25, 2026 from Ourlads and cfbstats game logs (most through Nov 21, Week 13), FOX Sports/StatMuse player pages, team and news reports from Nov 2026, ESPN's Nov 6 top-40 freshmen list, and KeepTradeCut's live devy board. I could not find October-November 2026 updates from FantasyPros, Draft Sharks or FantraxHQ, so their older ranks in the notes are from the prior refresh."
+  "2027": "The 2027 class is players who will be draft eligible for the April 2027 NFL draft: mainly 2024 HS grads (true juniors and redshirt sophomores in 2026) plus older players who returned after the 2026 draft or transferred, with anyone drafted in April 2026 excluded. We started from Draft Sharks' superflex rookie board (Oct. 1), The Big Board superflex rankings (Oct. 26), KeepTradeCut devy values, TWSN's August superflex list, and NFL big boards from Mel Kiper (Oct. 15) and The Game Haus (Oct. 28). We moved players off consensus only when the 2026 season clearly changed the picture: injuries (Moore, Sayin, Hardy, Lacy, Coleman-Williams), a jump in NFL draft stock (Mestemaker, Mensah, Simmons), or a big production gain or drop. QBs who project as first- or second-round picks get a superflex bump, and players likely to return to school are marked down and flagged in class_note. 2026 stats come from cfbstats.com team pages (through Oct. 23-29), with StatSniper used for some QB rushing lines. Nov. 25 refresh: 2026 stat lines were refreshed from cfbstats.com team and national leader pages covering games through Saturday, Nov. 21, 2026 (Week 12), pulled Nov. 24-25, 2026. Ranks, tiers and notes use Kiper's Nov. 19 big board, PFN's Nov. 21 seven-round mock, Draft Sharks' Nov. 4 superflex rookie rankings, and injury and return-to-school reports from Oct. 28 to Nov. 17, 2026. Dec. 1 refresh: 2026 stat lines were refreshed from cfbstats.com team, player and national leader pages covering games through rivalry week (Sat., Nov. 28, 2026, Week 13), with StatSniper used to fill one lagging line; notes use Kiper's updated Nov. 27 big board and injury reports from Nov. 28-30 (Isaac Brown, Jamal Roberts, DeSean Bishop). No ranks or tiers changed because none of the new injuries has a known severity yet. Two lines (Wyatt Young, Omarion Miller) keep their Week 12 numbers because their pages had not posted the Nov. 28 games.",
+  "2028": " Nov. 25 refresh: Stats were refreshed on 2026-11-25 from cfbstats.com player game logs and season pages (most lines run through Week 12, 11/21/2026; where a page lagged, the line says which week it runs through), with injury and depth-chart news from Oct 3 to Nov 19, 2026 reports. Rankings were checked against KeepTradeCut's live superflex devy rankings (Week 12, 2026). Aneyas Williams was dropped because he is a 2024 recruit (2027 draft eligible). Jesse Legree, Tristen Keys and Keisean Henderson were not added because they are 2026 enrollees (2029 class). Dec. 1 refresh: Stats were refreshed from cfbstats.com team pages updated through Nov. 28, 2026 (Week 13); single-game finale numbers in notes were found by subtracting the Nov. 25 line where exactly one game was added. Julian Lewis, Mason Heintschel and Ousmane Kromah keep their Nov. 25 lines (not re-verified; Heintschel and Kromah are out for the season). No ranks or tiers changed.",
+  "2029": " Nov. 25 refresh: Refreshed Nov 25, 2026 from Ourlads and cfbstats game logs (most through Nov 21, Week 13), FOX Sports/StatMuse player pages, team and news reports from Nov 2026, ESPN's Nov 6 top-40 freshmen list, and KeepTradeCut's live devy board. I could not find October-November 2026 updates from FantasyPros, Draft Sharks or FantraxHQ, so their older ranks in the notes are from the prior refresh. Dec. 1 refresh: Stats were refreshed from Ourlads, cfbstats and FOX Sports game-log and season pages through Nov. 28, 2026; where only one stat group could be updated, the line says which date each part runs through. Tait Reynolds' season-ending left-knee surgery (after Nov. 14) moved him down one spot, and Legend Glasker moved up to No. 13 after a 161-yard, two-TD finale. Faizon Brandon, Tristen Keys, Dia Bell and Craig Dandridge keep their prior lines because newer numbers could not be verified."
  }
 }
