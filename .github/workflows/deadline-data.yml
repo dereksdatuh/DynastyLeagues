@@ -28,6 +28,9 @@ jobs:
             for w in 10 11 12 13; do curl -sS $B/league/$id/transactions/$w -o scratch/$id/tx$w.json; done
             for w in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do curl -sS $B/league/$id/matchups/$w -o scratch/$id/m$w.json; done
           done
+          W=$(python -c "import json;print(json.load(open('scratch/nflstate.json'))['week'])")
+          curl -sS "https://api.sleeper.app/projections/nfl/2026/$W?season_type=regular&position[]=WR" -o scratch/proj_wr.json
+          curl -sS "https://api.sleeper.app/stats/nfl/2026?season_type=regular&position[]=WR" -o scratch/stats_wr.json
           curl -sS $B/players/nfl -o /tmp/players.json
           python - <<'PY'
           import json
