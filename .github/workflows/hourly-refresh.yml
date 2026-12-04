@@ -3,7 +3,11 @@ name: Hourly refresh
 # GitHub runs scheduled workflows late or skips them when it is busy; build-values'
 # hourly cron has been firing only every 4 to 6 hours. This job stays up for almost
 # the 6-hour job limit and starts a build every hour itself. Its own schedule only has
-# to fire once every few hours to keep the chain going; a newer run replaces an older one.
+# to fire once every few hours to keep the chain going... but it has been firing only
+# about once a day, so builds stopped for ~18 hours at a time. Now each run starts the
+# next one just before it ends, so the chain doesn't depend on GitHub's schedule at all;
+# the schedule only restarts it if a run ever dies. A second run waits for the one
+# running (no cancelling), so there's always exactly one ticker.
 on:
   schedule:
     - cron: "41 */3 * * *"
@@ -13,7 +17,7 @@ on:
 
 concurrency:
   group: hourly-refresh
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   actions: write
@@ -36,3 +40,10 @@ jobs:
             left=$(( end - $(date +%s) ))
             sleep $(( left < 3600 ? (left > 0 ? left : 0) : 3600 ))
           done
+      - name: Start the next ticker
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run hourly-refresh.yml --repo "$REPO" --ref "$BRANCH"
