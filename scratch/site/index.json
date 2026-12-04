@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-03T22:55:06+00:00",
- "build": "0141522",
+ "generated_at": "2026-12-04T00:16:40+00:00",
+ "build": "a5a7905",
  "leagues": [
   {
    "id": "league-1",
@@ -74,7 +74,7 @@
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-03T22:54:24+00:00"
+   "generated_at": "2026-12-04T00:15:57+00:00"
   },
   {
    "id": "league-2",
@@ -136,7 +136,7 @@
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-03T22:54:39+00:00"
+   "generated_at": "2026-12-04T00:16:12+00:00"
   },
   {
    "id": "league-3",
@@ -198,7 +198,7 @@
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-03T22:54:43+00:00"
+   "generated_at": "2026-12-04T00:16:16+00:00"
   },
   {
    "id": "league-4",
@@ -260,7 +260,7 @@
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-03T22:54:52+00:00"
+   "generated_at": "2026-12-04T00:16:25+00:00"
   },
   {
    "id": "league-5",
@@ -321,7 +321,7 @@
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-03T22:54:57+00:00"
+   "generated_at": "2026-12-04T00:16:30+00:00"
   },
   {
    "id": "league-6",
@@ -383,7 +383,7 @@
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-03T22:55:02+00:00"
+   "generated_at": "2026-12-04T00:16:35+00:00"
   },
   {
    "id": "league-7",
@@ -445,7 +445,7 @@
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-03T22:55:06+00:00"
+   "generated_at": "2026-12-04T00:16:40+00:00"
   }
  ]
 }
