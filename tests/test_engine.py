@@ -879,3 +879,25 @@ def test_in_season_games_outweigh_preseason_projection_and_rookie_year():
     assert 12 < vet < soph < 15
     # Before any games the projection still carries full weight.
     assert model.estimate_ppg("x", "WR", fmt, proj, {}, {})["ppg"] == 9.0
+
+
+def test_landing_sim_drops_old_bench_gap_when_the_bench_is_empty():
+    """A gutted roster (Sam/FFBros in UD, 12-04) must not keep its old bench gap:
+    FFBros' 16-a-week history made it look 30 points 'ahead' in max PF."""
+    from engine import landing
+    teams = [{"roster_id": r, "ros_ppg": 150, "bench_ppg": 40, "record": {"wins": 9, "losses": 3, "ties": 0,
+                                                                           "fpts": 1800, "max_pf": 2100}} for r in range(3, 13)]
+    # Team 1: lower max PF so far, but a big historical bench gap and nobody left to bench.
+    teams.append({"roster_id": 1, "ros_ppg": 10, "bench_ppg": 0.5,
+                  "record": {"wins": 0, "losses": 12, "ties": 0, "fpts": 765, "max_pf": 956}})
+    # Team 2: a bit higher so far, small gap, a bit more scoring left.
+    teams.append({"roster_id": 2, "ros_ppg": 20, "bench_ppg": 1,
+                  "record": {"wins": 1, "losses": 11, "ties": 0, "fpts": 900, "max_pf": 945}})
+    schedule = {w: [[1, 2]] + [[r, r + 1] for r in range(3, 13, 2)] for w in (13, 14)}
+    counts = landing.simulate(teams, schedule, False, 5, "max_pf", 6, None, {}, sims=2000)
+    # 956 + 2x10 vs 945 + 2x20: team 2 finishes higher, so team 1 should usually pick first.
+    assert landing.odds(counts[1])["dist"][0] > 0.5
+    for t in teams:
+        t.pop("bench_ppg")
+    old = landing.simulate(teams, schedule, False, 5, "max_pf", 6, None, {}, sims=2000)
+    assert landing.odds(old[1])["dist"][0] < landing.odds(counts[1])["dist"][0]
