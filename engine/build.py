@@ -366,6 +366,10 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
         t["starter_value"] = round(sum(x["value"] for x in t["lineup"]))
         t["proj_week_points"] = round(sum(x["proj_week"] for x in t["week_lineup"]), 2)
         t["ros_ppg"] = round(sum(x["ros_ppg"] for x in t["ros_lineup"]), 2)
+        # What the bench can still add to max PF: a team with nobody left to bench
+        # (a tank job, a gutted roster) can't keep its old bench gap.
+        held = set(t["taxi"]) | set(t["reserve"]) | {x["id"] for x in t["ros_lineup"]}
+        t["bench_ppg"] = round(sum(by_id[pid].get("ros_ppg") or 0 for pid in t["players"] if pid in by_id and pid not in held), 2)
         starters = [by_id[x["id"]] for x in t["lineup"]]
         ages = [(p["age"], p["value"]) for p in starters if p.get("age")]
         t["starter_age"] = round(sum(a * v for a, v in ages) / sum(v for _, v in ages), 1) if ages else None

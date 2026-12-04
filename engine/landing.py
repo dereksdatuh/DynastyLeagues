@@ -86,7 +86,11 @@ def simulate(teams: list, schedule: dict, median_game: bool, sigma: float, rule:
     rec = {t["roster_id"]: t["record"] for t in teams}
     played = {rid: max((r.get("wins") or 0) + (r.get("losses") or 0) + (r.get("ties") or 0), 1) for rid, r in rec.items()}
     # Each week's max PF runs ahead of points scored by the team's usual bench gap.
+    # Capped by what the current bench projects, so a roster stripped of scorers (a
+    # tank) stops getting credit for points its old bench used to leave there.
+    bench = {t["roster_id"]: t.get("bench_ppg") for t in teams}
     gap = {rid: max(((r.get("max_pf") or 0) - (r.get("fpts") or 0)) / played[rid], 0) for rid, r in rec.items()}
+    gap = {rid: g if bench.get(rid) is None else min(g, bench[rid]) for rid, g in gap.items()}
     counts = {rid: [0] * n for rid in ppg}
     use_slots = draft.valid_playoff_slots(playoff_slots, n, playoff_teams)
     for _ in range(sims):

@@ -119,10 +119,14 @@ PROJ_FLOOR = 0.25
 # A rookie season says less about a player's next years than a veteran season does,
 # so for a second-year player last season counts at this share.
 ROOKIE_SEASON_WEIGHT = 0.5
+# After a real change of job (engine/role.py `role_change`), the preseason projection
+# and past seasons describe the old job, so they count at this share. Not backtested.
+STALE_AFTER_ROLE_CHANGE = 0.35
 
 
 def estimate_ppg(pid: str, group: str, fmt: LeagueFormat, proj: dict, cur: dict, last: dict,
-                 two_ago: dict | None = None, role: float = 1.0, years_exp: int | None = None):
+                 two_ago: dict | None = None, role: float = 1.0, years_exp: int | None = None,
+                 role_change: str | None = None):
     """Blend season projection, this season's results, and the last two seasons' results.
 
     Two seasons ago counts `two_ago` as much as last season (backtested), and
@@ -137,6 +141,10 @@ def estimate_ppg(pid: str, group: str, fmt: LeagueFormat, proj: dict, cur: dict,
     _, cur_gp = _per_game(cur.get(pid), fmt.scoring, group)
     proj_w = max(PROJ_FLOOR, 1.0 - cur_gp / GAMES)
     last_w = 0.5 * (ROOKIE_SEASON_WEIGHT if years_exp == 1 else 1.0)
+    if role_change and cur_gp:
+        proj_w *= STALE_AFTER_ROLE_CHANGE
+        last_w *= STALE_AFTER_ROLE_CHANGE
+        w2 *= STALE_AFTER_ROLE_CHANGE
     for src, w_fn, scale in (
         (proj, lambda gp: proj_w, 1.0),
         (cur, lambda gp: min(gp / 8, 1.0), role),
