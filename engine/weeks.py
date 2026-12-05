@@ -98,6 +98,15 @@ def player_weeks(p: dict, weeks: list[int], now: int, base: float, upcoming: dic
     return out
 
 
+def lock_played(wk: dict, week: int, scored: float, game: dict | None) -> None:
+    """Once his game has kicked off, the current week is what he has already scored
+    plus his projection for the share of the game still to play (in place)."""
+    if week not in wk or not game or game.get("state", "pre") == "pre":
+        return
+    left = float(game.get("left", 0.0) or 0.0)
+    wk[week] = round(max(scored or 0.0, 0.0) + left * wk[week], 2)
+
+
 def cv_of(p: dict) -> float:
     """Weekly swing as a share of his points, from his game log."""
     g = p.get("games") or {}
