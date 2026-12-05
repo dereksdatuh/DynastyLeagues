@@ -389,11 +389,17 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
     byes = shared.byes() if sim_weeks else {}
     now_week = tables["week"] or (sim_weeks[0] if sim_weeks else 0)
     upcoming = {now_week + i: tbl for i, tbl in enumerate(tables["upcoming"])}
+    # Games already played this week count what was scored, not the projection, so
+    # the pick odds match the live site (a TE who scored 9 on Thursday is 9, not 0.1).
+    games_now = (shared.optional(lambda: weekly.game_status(shared.espn("scoreboard", tables["season"], now_week)))
+                 if sim_weeks and now_week else None) or {}
+    scored_now = {pid: pts for r in current_rows for pid, pts in (r.get("players_points") or {}).items()}
     wk_of = {}
     for p in players:
         base = record.blend_ppg(p.get("ppg"), p.get("proj_next"))
-        if sim_weeks and (base or 0) > 0:
-            wk_of[p["id"]] = week_sim.player_weeks(p, sim_weeks, now_week, base, upcoming, fmt.scoring, byes)
+        if sim_weeks and ((base or 0) > 0 or scored_now.get(p["id"])):
+            wk_of[p["id"]] = week_sim.player_weeks(p, sim_weeks, now_week, base or 0, upcoming, fmt.scoring, byes)
+            week_sim.lock_played(wk_of[p["id"]], now_week, scored_now.get(p["id"], 0.0), games_now.get(p.get("team")))
             p["wk"] = [wk_of[p["id"]][w] for w in sim_weeks]
             p["cv"] = week_sim.cv_of(p)
     weekly_by = {}
