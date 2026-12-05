@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-04T18:49:40+00:00",
- "build": "1dd68ad",
+ "generated_at": "2026-12-05T18:28:40+00:00",
+ "build": "5691420",
  "leagues": [
   {
    "id": "league-1",
@@ -53,10 +53,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 396,
-     "matched": 396,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 396,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -70,11 +70,11 @@
      "players": 583,
      "matched": 583,
      "picks": 85,
-     "shared_with_reference": 387,
+     "shared_with_reference": 388,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-04T18:48:47+00:00"
+   "generated_at": "2026-12-05T18:28:06+00:00"
   },
   {
    "id": "league-2",
@@ -115,10 +115,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 396,
-     "matched": 396,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 396,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -132,11 +132,11 @@
      "players": 583,
      "matched": 583,
      "picks": 85,
-     "shared_with_reference": 387,
+     "shared_with_reference": 388,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-04T18:49:03+00:00"
+   "generated_at": "2026-12-05T18:28:17+00:00"
   },
   {
    "id": "league-3",
@@ -177,10 +177,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 396,
-     "matched": 396,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 396,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -194,11 +194,11 @@
      "players": 583,
      "matched": 583,
      "picks": 85,
-     "shared_with_reference": 387,
+     "shared_with_reference": 388,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-04T18:49:08+00:00"
+   "generated_at": "2026-12-05T18:28:21+00:00"
   },
   {
    "id": "league-4",
@@ -239,10 +239,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 396,
-     "matched": 396,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 396,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -256,11 +256,11 @@
      "players": 583,
      "matched": 583,
      "picks": 85,
-     "shared_with_reference": 387,
+     "shared_with_reference": 388,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-04T18:49:22+00:00"
+   "generated_at": "2026-12-05T18:28:28+00:00"
   },
   {
    "id": "league-5",
@@ -300,10 +300,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 396,
-     "matched": 396,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 396,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -317,11 +317,11 @@
      "players": 583,
      "matched": 583,
      "picks": 85,
-     "shared_with_reference": 387,
+     "shared_with_reference": 388,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-04T18:49:28+00:00"
+   "generated_at": "2026-12-05T18:28:32+00:00"
   },
   {
    "id": "league-6",
@@ -362,10 +362,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 396,
-     "matched": 396,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 396,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -379,11 +379,11 @@
      "players": 583,
      "matched": 583,
      "picks": 85,
-     "shared_with_reference": 387,
+     "shared_with_reference": 388,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-04T18:49:34+00:00"
+   "generated_at": "2026-12-05T18:28:37+00:00"
   },
   {
    "id": "league-7",
@@ -424,10 +424,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 396,
-     "matched": 396,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 396,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -441,11 +441,11 @@
      "players": 583,
      "matched": 583,
      "picks": 85,
-     "shared_with_reference": 387,
+     "shared_with_reference": 388,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-04T18:49:40+00:00"
+   "generated_at": "2026-12-05T18:28:40+00:00"
   }
  ]
 }
