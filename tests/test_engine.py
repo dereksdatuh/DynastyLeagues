@@ -901,3 +901,19 @@ def test_landing_sim_drops_old_bench_gap_when_the_bench_is_empty():
         t.pop("bench_ppg")
     old = landing.simulate(teams, schedule, False, 5, "max_pf", 6, None, {}, sims=2000)
     assert landing.odds(old[1])["dist"][0] < landing.odds(counts[1])["dist"][0]
+
+
+def test_current_week_locks_points_already_scored():
+    """Max PF race (UD, 12-05): Sam's TE scored 9.35 Thursday on a 0.11 projection;
+    the pick sim must count the 9.35, as the live site does."""
+    from engine import weeks
+    wk = {13: 0.11, 14: 0.13}
+    weeks.lock_played(wk, 13, 9.35, {"state": "post", "left": 0.0})
+    assert wk == {13: 9.35, 14: 0.13}
+    wk = {13: 10.0}
+    weeks.lock_played(wk, 13, 4.0, {"state": "in", "left": 0.5})
+    assert wk[13] == 9.0
+    wk = {13: 10.0}
+    weeks.lock_played(wk, 13, 0.0, {"state": "pre", "left": 1.0})
+    weeks.lock_played(wk, 13, 0.0, None)
+    assert wk[13] == 10.0
