@@ -123,7 +123,7 @@ def evaluate(side_a, side_b, scale: float = DEFAULT_SCALE, roster_spot: float = 
 
 
 def evaluate_multi(teams: list[dict], scale: float = DEFAULT_SCALE, roster_spot: float = DEFAULT_ROSTER_SPOT) -> dict:
-    """Trades among 2-4 teams. Each team is {"name", "gets": [...], "gives": [...]}.
+    """Trades among 2-6 teams. Each team is {"name", "gets": [...], "gives": [...]}.
 
     A team's net is its adjusted value received against adjusted value sent, as a
     share of the larger. The trade is fair when every team is within FAIR_MARGIN.
