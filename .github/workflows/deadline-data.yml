@@ -26,11 +26,14 @@ jobs:
             curl -sS $B/league/$id/rosters -o scratch/$id/rosters.json
             curl -sS $B/league/$id/traded_picks -o scratch/$id/traded_picks.json
             for w in 12 13 14; do curl -sS $B/league/$id/transactions/$w -o scratch/$id/tx$w.json; done
-            for w in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do curl -sS $B/league/$id/matchups/$w -o scratch/$id/m$w.json; done
+            for w in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do curl -sS $B/league/$id/matchups/$w -o scratch/$id/m$w.json; done
           done
           W=$(python -c "import json;print(json.load(open('scratch/nflstate.json'))['week'])")
           curl -sS "https://api.sleeper.app/projections/nfl/2026/$W?season_type=regular&position[]=WR" -o scratch/proj_wr.json
           curl -sS "https://api.sleeper.app/stats/nfl/2026?season_type=regular&position[]=WR" -o scratch/stats_wr.json
+          for w in $W $((W+1)) $((W+2)) $((W+3)); do curl -sS "https://api.sleeper.app/projections/nfl/2026/$w?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K" -o scratch/proj_all_$w.json; done
+          curl -sS "https://api.sleeper.app/stats/nfl/2026/$W?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K" -o scratch/stats_week_$W.json
+          curl -sS "https://api.sleeper.app/schedule/nfl/regular/2026" -o scratch/nfl_schedule.json || true
           curl -sS $B/players/nfl -o /tmp/players.json
           python - <<'PY'
           import json
