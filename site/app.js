@@ -528,7 +528,10 @@ document.querySelectorAll(".tabs button").forEach((btn) =>
     if (btn.dataset.tab === "trades") refreshTrades();
     if (btn.dataset.tab === "lineups") safely("lineups", renderLab);
     if (btn.dataset.tab === "draft") refreshStartup();
-    if (btn.dataset.tab === "matchups" && L && L.week && (!L.at || Date.now() - L.at > LIVE_MS)) refreshLive();
+    // Odds and picks drawn before this week's live scores came in: draw them again.
+    if (L && L.at && btn.dataset.tab === "odds" && state.data._oddsAt !== L.at) safely("odds", renderOdds);
+    if (L && L.at && btn.dataset.tab === "picks" && state.data._picksAt !== L.at) safely("picks", renderPickProj);
+    if (LIVE_TABS.includes(btn.dataset.tab) && L && L.week && (!L.at || Date.now() - L.at > LIVE_MS)) refreshLive();
   })
 );
 
@@ -1406,7 +1409,13 @@ function playerWeek(p, w) {
   if (team && ((sch.byes || {})[team] || []).includes(w)) return 0;
   return p.ros_ppg || 0;
 }
-// {week: {mean, sd, out}} for one roster; cached per roster (rosters repeat across trade ideas).
+// Points he still has to play in week w: below his week total only in the week under
+// way, once his game has kicked off (players[].wk_left from engine/weeks.py lock_played).
+function playerLeft(p, w, pts) {
+  return p.wk_left && p.wk_left[0] === w ? Math.min(p.wk_left[1], pts) : pts;
+}
+// {week: {mean, sd, share, out}} for one roster; cached per roster (rosters repeat across
+// trade ideas). share = part of the week's points still to play; scored points don't swing.
 function teamWeeks(players) {
   const cache = state.data._tw || (state.data._tw = new Map());
   const key = players.map((p) => p.id).sort().join(",");
@@ -1414,11 +1423,13 @@ function teamWeeks(players) {
   const d = simDefaults(), out = {};
   const usual = new Set(bestLineup(players, "ros_ppg").map((x) => x.p.id));
   for (const w of simWeeks()) {
-    const pool = players.map((p) => ({ id: p.id, pos: p.pos, pts: playerWeek(p, w), cv: p.cv || d.cv }));
+    const pool = players.map((p) => { const pts = playerWeek(p, w); return { id: p.id, pos: p.pos, pts, rest: playerLeft(p, w, pts), cv: p.cv || d.cv }; });
     const lineup = bestLineup(pool, "pts");
     const mean = lineup.reduce((t, x) => t + x.p.pts, 0);
-    const sd = d.sdScale * Math.sqrt(lineup.reduce((t, x) => t + (x.p.pts * x.p.cv) ** 2, 0));
-    out[w] = { mean, sd: Math.max(sd, d.minShare * mean, 1), out: pool.filter((x) => usual.has(x.id) && x.pts <= 0).map((x) => x.id) };
+    const rest = lineup.reduce((t, x) => t + x.p.rest, 0);
+    const sd = d.sdScale * Math.sqrt(lineup.reduce((t, x) => t + (x.p.rest * x.p.cv) ** 2, 0));
+    const floor = rest > 0 ? Math.max(d.minShare * rest, 1) : 0;
+    out[w] = { mean, sd: Math.max(sd, floor), share: mean > 0 ? rest / mean : 1, out: pool.filter((x) => usual.has(x.id) && x.pts <= 0).map((x) => x.id) };
   }
   if (cache.size > 4000) cache.clear();
   cache.set(key, out);
@@ -1435,8 +1446,9 @@ function seasonModel(overrides = {}) {
     bias[t.roster_id] = d.bias * (means.length ? means.reduce((a, b) => a + b, 0) / means.length : ppg[t.roster_id]);
   }
   const ids = Object.keys(wk).map(Number);
-  const week = (rid, w) => wk[rid][w] || { mean: ppg[rid], sd: Math.max(d.minShare * ppg[rid], 1), out: [] };
-  const total = (rid, w) => { const x = week(rid, w); return [x.mean, Math.sqrt(x.sd ** 2 + bias[rid] ** 2)]; };
+  const week = (rid, w) => wk[rid][w] || { mean: ppg[rid], sd: Math.max(d.minShare * ppg[rid], 1), share: 1, out: [] };
+  // Points already scored in a week under way carry no projection error.
+  const total = (rid, w) => { const x = week(rid, w), b = bias[rid] * (x.share ?? 1); return [x.mean, Math.sqrt(x.sd ** 2 + b ** 2)]; };
   const game = (a, b, w) => {
     const [ma, sa] = total(a, w), [mb, sb] = total(b, w), s = Math.sqrt(sa * sa + sb * sb);
     return s > 0 ? 0.5 * (1 + erf((ma - mb) / (s * Math.SQRT2))) : ma === mb ? 0.5 : +(ma > mb);
@@ -1675,9 +1687,30 @@ const pickProj = { year: null };
 const teamAvatar = (t) => (t && t.avatar ? `<img class="face" src="https://sleepercdn.com/avatars/thumbs/${esc(t.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : "");
 const roundWord = (r) => ["", "1st", "2nd", "3rd"][r] || `${r}th`;
 
+// While this week's games are on, the coming draft's first-round slots from the odds
+// sims run on live scores, per original team: {avg, top3, range: [p10, p90]}. Null otherwise.
+function liveSlots(year) {
+  const rd = state.data.rookie_draft || {};
+  if (!state.data.picks || year !== rd.year || (rd.rule && rd.rule.fixed) || !liveWeekModel()) return null;
+  const L = state.live;
+  if (state.data._liveSlots && state.data._liveSlots.at === L.at) return state.data._liveSlots.map;
+  const r = simulateOdds(WHATIF_SIMS), map = new Map();
+  for (const [rid, a] of Object.entries(r.acc)) {
+    const pct = (q) => { let c = 0; for (let i = 1; i < a.slot.length; i++) { c += a.slot[i]; if (c >= q * r.sims) return i; } return a.slot.length - 1; };
+    map.set(Number(rid), { avg: a.slotSum / r.sims, first: a.slot[1] / r.sims, top3: (a.slot[1] + a.slot[2] + a.slot[3]) / r.sims, range: [pct(0.1), pct(0.9)] });
+  }
+  state.data._liveSlots = { at: L.at, map };
+  return map;
+}
+
 function pickYearOrder(year) {
   const n = state.data.teams.length;
   const firsts = state.data.picks.filter((p) => p.year === year && p.round === 1);
+  const live = liveSlots(year);
+  if (live && firsts.length === n && live.size === n) {
+    return { how: "exact", live: true, order: firsts.slice().sort((a, b) => live.get(a.original_roster_id).avg - live.get(b.original_roster_id).avg)
+      .map((p) => ({ rid: p.original_roster_id, exp: live.get(p.original_roster_id).avg })) };
+  }
   if (firsts.length === n && firsts.every((p) => p.slot)) {
     return { how: "exact", order: firsts.slice().sort((a, b) => a.slot - b.slot).map((p) => ({ rid: p.original_roster_id, exp: p.slot })) };
   }
@@ -1717,6 +1750,36 @@ function bracketOrder(size) {
   return order;
 }
 // `picks` {"week:a:b": winner roster id} forces a game's result (the What-if panel).
+// This week while it's being played, from Sleeper's live scores: each team's started
+// lineup (for its game and points for) and its best possible lineup (for max PF), as
+// points already scored plus what's left of each player's projection for the part of his
+// game still to play. Players whose game is over count only what they scored. Null when
+// there are no live scores for a week the sims play (then the week is simulated whole).
+function liveWeekModel(overrides = {}) {
+  const L = state.live, sch = state.data.schedule || {};
+  if (!L || L.source !== "live" || !L.week || !((sch.weeks || {})[L.week]) || Object.keys(overrides).length) return null;
+  if (state.data._live && state.data._live.at === L.at) return state.data._live.model;
+  const d = simDefaults(), sameWeek = L.week === (state.data.week || {}).week, anyGames = Object.keys(L.games || {}).length;
+  const out = {};
+  for (const row of L.matchups) {
+    const started = sideOf(row);
+    const pool = (row.players || []).filter((id) => id && id !== "0").map((id) => {
+      const p = playerOf(id), g = (L.games || {})[p.team] || null, pts = (row.players_points || {})[id] || 0;
+      const full = (sameWeek && p.proj_week != null ? p.proj_week : p.ros_ppg) || 0;
+      const left = g ? g.left : anyGames ? 0 : pts ? 0 : 1;
+      return { id, pos: p.pos, pts: pts + full * left, var: (full * (p.cv || d.cv)) ** 2 * left };
+    });
+    const best = bestLineup(pool, "pts");
+    out[row.roster_id] = {
+      mean: started.proj, sd: started.sd, share: started.full > 0 ? Math.min(1, started.rem / started.full) : 0,
+      maxMean: best.reduce((t, x) => t + x.p.pts, 0), maxSd: d.sdScale * Math.sqrt(best.reduce((t, x) => t + x.p.var, 0)),
+    };
+  }
+  const model = state.data.teams.every((t) => out[t.roster_id]) ? { week: L.week, teams: out } : null;
+  state.data._live = { at: L.at, model };
+  return model;
+}
+
 function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
   const teams = state.data.teams, n = teams.length;
   const sch = state.data.schedule || { weeks: {}, median_game: false };
@@ -1731,7 +1794,15 @@ function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
   const gauss = () => { if (spare != null) { const g = spare; spare = null; return g; } let u = 0, v = 0; while (u === 0) u = rand(); v = rand(); const r = Math.sqrt(-2 * Math.log(u)); spare = r * Math.sin(2 * Math.PI * v); return r * Math.cos(2 * Math.PI * v); };
   // One projection error per team per season, then each week's own swing.
   let err = {};
-  const score = (rid, w) => { const x = m.week(rid, w); return x.mean + err[rid] + x.sd * gauss(); };
+  const live = liveWeekModel(overrides);
+  const score = (rid, w) => { const x = m.week(rid, w); return x.mean + err[rid] * (x.share ?? 1) + x.sd * gauss(); };
+  // This week, live: what's scored is fixed; only the part still to play swings, and max PF
+  // follows the best lineup (at least what was started), on the same draw.
+  const liveScore = (rid) => {
+    const x = live.teams[rid], z = gauss();
+    const pts = x.mean + err[rid] * x.share + x.sd * z;
+    return [pts, Math.max(pts, x.maxMean + err[rid] * x.share + x.maxSd * z)];
+  };
   const po = (sch.playoff_weeks || []).filter((w) => !(w in (sch.weeks || {})));
   const lastWeek = Math.max(...Object.keys(sch.weeks || {}).map(Number), 0);
   const ids = teams.map((t) => t.roster_id);
@@ -1745,15 +1816,19 @@ function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
     teams.forEach((t) => (st[t.roster_id] = { wins: t.record.wins || 0, ties: t.record.ties || 0, pf: t.record.fpts || 0, maxPF: t.record.max_pf || 0 }));
     ids.forEach((r) => (err[r] = m.bias[r] * gauss()));
     for (const [w, pairs] of weeks) {
-      const pts = {};
-      ids.forEach((r) => (pts[r] = score(r, w)));
+      const pts = {}, maxAdd = {};
+      if (live && w === live.week) ids.forEach((r) => { [pts[r], maxAdd[r]] = liveScore(r); });
+      else ids.forEach((r) => (pts[r] = score(r, w)));
       // A picked result: the two scores trade places when the pick lost the draw, so
       // points for, max PF and the median game stay consistent with the result.
       for (const [a, b] of pairs) {
         const pick = picks[gameKey(w, a, b)];
-        if (pick != null && pts[pick] < pts[pick === a ? b : a]) [pts[a], pts[b]] = [pts[b], pts[a]];
+        if (pick != null && pts[pick] < pts[pick === a ? b : a]) {
+          [pts[a], pts[b]] = [pts[b], pts[a]];
+          if (maxAdd[a] != null) { maxAdd[a] = Math.max(maxAdd[a], pts[a]); maxAdd[b] = Math.max(maxAdd[b], pts[b]); }
+        }
       }
-      ids.forEach((r) => { st[r].pf += pts[r]; st[r].maxPF += pts[r]; });
+      ids.forEach((r) => { st[r].pf += pts[r]; st[r].maxPF += maxAdd[r] != null ? maxAdd[r] : pts[r]; });
       for (const [a, b] of pairs) { if (pts[a] > pts[b]) st[a].wins++; else st[b].wins++; }
       if (sch.median_game) {
         const sorted = ids.map((r) => pts[r]).sort((x, y) => x - y), h = Math.floor(n / 2);
@@ -1818,7 +1893,7 @@ function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
     }
   }
   const swing = ids.reduce((t, r) => t + (weeks.length ? weeks.reduce((s2, [w]) => s2 + m.total(r, w)[1], 0) / weeks.length : 0), 0) / (ids.length || 1);
-  return { acc, sims, P, sigma: swing, fixed, rule, slotsFor, size, year: rd.year, weeksLeft: weeks.length, playoffWeeks: po };
+  return { acc, sims, P, sigma: swing, fixed, rule, slotsFor, size, year: rd.year, weeksLeft: weeks.length, playoffWeeks: po, live: live ? { week: live.week, at: state.live.at } : null };
 }
 
 function renderOdds() {
@@ -1827,6 +1902,7 @@ function renderOdds() {
   const teams = state.data.teams, n = teams.length;
   if (!teams.some((t) => t.players && t.players.length)) { el.innerHTML = `<p class="muted">Odds start once the league has drafted.</p>`; return; }
   const r = simulateOdds();
+  state.data._oddsAt = state.live && state.live.at;
   const pct = (x) => { const v = (100 * x) / r.sims; return v >= 99.5 && v < 100 ? ">99%" : v > 0 && v < 0.5 ? "<1%" : `${Math.round(v)}%`; };
   const mine = myTeam();
   const rows = teams.map((t) => ({ t, a: r.acc[t.roster_id] })).sort((x, y) => y.a.playoff - x.a.playoff || y.a.title - x.a.title || x.a.slotSum - y.a.slotSum);
@@ -1839,7 +1915,8 @@ function renderOdds() {
     : `${year} first-round order: non-playoff teams ${r.rule === "max_pf" ? "by max PF, lowest first" : "by record, worst first (max PF breaks ties)"}, then playoff teams ${r.slotsFor ? `in the league's slots for each finish (champion ${r.slotsFor[0]}, runner-up ${r.slotsFor[1]})` : "by finish, champion last"}.`;
   const myFirsts = mine ? (state.data.picks || []).filter((p) => p.year === year && p.round === 1 && p.roster_id === mine.roster_id) : [];
   el.innerHTML = `
-    <div class="lab-head"><div><p class="kicker">${fmt(r.sims)} simulated seasons</p><h2>Playoff and draft odds</h2></div></div>
+    <div class="lab-head"><div><p class="kicker">${fmt(r.sims)} simulated seasons${r.live ? ` · live week ${r.live.week} scores from Sleeper ${r.live.at.toLocaleTimeString()}` : ""}</p><h2>Playoff and draft odds</h2></div></div>
+    ${r.live ? `<p class="muted">Week ${r.live.week} is being played: points already scored are locked in, only what's left of each game still swings, and max PF counts each team's best possible lineup so far. This page refreshes every minute while it's open.</p>` : ""}
     <p class="muted">${r.weeksLeft} regular-season weeks left. Each sim plays every remaining game week by week: each team's best lineup that week, with players on bye or still hurt left out and the bench filling in, against its real opponent. Scores swing by each lineup's own game-to-game spread (about ±${r.sigma.toFixed(1)} a week, projection error included). It seeds the ${r.P}-team playoff the league's way${r.size > r.P ? ` with byes for the top ${r.size - r.P}` : ""} and plays it out${r.playoffWeeks.length ? ` in weeks ${r.playoffWeeks.join(", ")}` : ""}. ${ruleText}</p>
     ${myFirsts.length && !r.fixed ? `<div class="my-picks">${myFirsts.map((p) => { const a = r.acc[p.original_roster_id]; return `<div class="my-pick on">${face(p.id)}<div><b>${year} 1st${p.original_roster_id !== p.roster_id ? ` via ${esc(teamOf(p.original_roster_id)?.name || "")}` : " (your own)"}</b><span class="muted">avg slot ${(a.slotSum / r.sims).toFixed(1)} · top ${top}: ${pct(a.slot.slice(1, top + 1).reduce((x, y) => x + y, 0))}</span></div></div>`; }).join("")}</div>` : ""}
     <div class="table-wrap"><table class="odds-table"><thead><tr><th>Team</th><th>Record</th><th class="num">Proj. wins</th><th class="num">Playoffs</th>${r.size > r.P ? '<th class="num">Bye</th>' : ""}<th class="num">Final</th><th class="num">Title</th>${r.fixed ? "" : `<th class="num">Avg ${year} slot</th><th class="num">Top ${top} pick</th><th>Their 1st belongs to</th>`}</tr></thead><tbody>
@@ -3041,7 +3118,9 @@ function renderPickProj() {
   const rd = state.data.rookie_draft || {};
   const rounds = Math.max(...picks.filter((p) => p.year === year).map((p) => p.round));
   const snake = rd.type === "snake";
-  const { how, order } = pickYearOrder(year);
+  const { how, order, live } = pickYearOrder(year);
+  const liveLand = live ? liveSlots(year) : null;
+  state.data._picksAt = state.live && state.live.at;
   const mine = myTeam();
   const projected = projectedPickPlayers();
   const pickOf = (r, rid) => picks.find((p) => p.year === year && p.round === r && p.original_roster_id === rid);
@@ -3051,9 +3130,10 @@ function renderPickProj() {
     const holder = pk ? teamOf(pk.roster_id) : orig;
     const isMine = mine && holder && holder.roster_id === mine.roster_id;
     const moved = pk && pk.roster_id !== pk.original_roster_id;
-    const land = pk && pk.landing;
+    const lv = liveLand && liveLand.get(o.rid);
+    const land = lv ? { range: lv.range, top3: lv.top3, first: lv.first } : pk && pk.landing && { ...pk.landing, first: (pk.landing.dist || [])[0] };
     const range = how === "sim" && r === 1 ? `<span class="muted">avg ${Number(o.exp).toFixed(1)}</span>`
-      : land && land.range ? `<span class="muted" title="Where this pick lands across simulated finishes to the season (10th to 90th percentile); its value is the average over all of them">${[...new Set(land.range.map((x) => (snake && r % 2 === 0 ? n + 1 - x : x)))].sort((a, b) => a - b).map((x) => `${r}.${String(x).padStart(2, "0")}`).join("-")}${r === 1 && land.top3 >= 0.01 ? ` · top 3 ${Math.round(land.top3 * 100)}%` : ""}</span>` : "";
+      : land && land.range ? `<span class="muted" title="Where this pick lands across simulated finishes to the season (10th to 90th percentile); its value is the average over all of them">${[...new Set(land.range.map((x) => (snake && r % 2 === 0 ? n + 1 - x : x)))].sort((a, b) => a - b).map((x) => `${r}.${String(x).padStart(2, "0")}`).join("-")}${r === 1 && land.first >= 0.01 && land.first <= 0.99 ? ` · 1.01 ${Math.round(land.first * 100)}%` : ""}${r === 1 && land.top3 >= 0.01 ? ` · top 3 ${Math.round(land.top3 * 100)}%` : ""}</span>` : "";
     return `<div class="pick-card ${isMine ? "yours" : ""}" style="animation-delay:${(i * 0.025).toFixed(3)}s">
       <div class="pick-slot">${r}.${String(slot).padStart(2, "0")}</div>
       <div class="pick-team">${teamAvatar(orig)}<span><b>${esc(orig ? orig.name : "")}</b>${moved ? `<span class="muted">owned by ${esc(holder.name)}</span>` : managerOf(orig) ? `<span class="muted">${esc(managerOf(orig))}</span>` : ""}</span></div>
@@ -3079,7 +3159,8 @@ function renderPickProj() {
       <div class="chips">${years.map((y) => `<button class="chip ${y === year ? "active" : ""}" data-year="${y}">${y}</button>`).join("")}</div></div>
     ${myRows.length ? `<div class="my-picks">${myRows.map((p) => { const w = where(p); return `<div class="my-pick ${p.year === year ? "on" : ""}">
       ${face(p.id)}<div><b>${p.year} ${w ? w.label : roundWord(p.round)}</b><span class="muted">${w ? `${w.third} ${roundWord(p.round)}` : ""}${p.original_roster_id !== p.roster_id ? ` · via ${esc(teamOf(p.original_roster_id)?.name || "")}` : " · your own"}</span></div><span class="num strong">${fmt(p.value)}</span></div>`; }).join("")}</div>` : ""}
-    <p class="muted">${howText} ${picks.some((p) => p.year === year && p.tier) ? "Values are this league's pick values, which already price in the projected slot." : `${year} picks are still valued as a plain round, the same for every team.`}</p>
+    ${live ? `<p class="kicker">Live: this week's scores from Sleeper ${state.live.at ? state.live.at.toLocaleTimeString() : ""}, refreshed every minute while this tab is open</p>` : ""}
+    <p class="muted">${howText}${live ? " During games the order and ranges re-run on the live scores: points already scored are locked in, only what's left of each game still swings, and max PF counts each team's best possible lineup so far." : ""} ${picks.some((p) => p.year === year && p.tier) ? "Values are this league's pick values, which already price in the projected slot." : `${year} picks are still valued as a plain round, the same for every team.`}</p>
     ${Array.from({ length: rounds }, (_, r) => `<h3>${year} round ${r + 1}${snake ? (r % 2 ? " · snake, order reverses" : "") : ""}</h3>
       <div class="pick-board">${Array.from({ length: n }, (_, i) => card(r + 1, i)).join("")}</div>`).join("")}
     ${projected.byTeam.size ? `<h3>Projected rookies by team</h3>
@@ -3743,6 +3824,7 @@ function renderLeague() {
 // The build ships a snapshot (data.week); while the Matchups tab is open the page
 // refreshes scores from Sleeper and game clocks from ESPN every minute.
 const LIVE_MS = 60000;
+const LIVE_TABS = ["matchups", "odds", "picks"];
 const LEAGUE_GAME = 3600;
 
 function playerOf(id) {
@@ -3778,7 +3860,7 @@ async function refreshLive() {
         .then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     if (state.live !== L) return; // league switched meanwhile
-    L.matchups = rows.map((r) => ({ roster_id: r.roster_id, matchup_id: r.matchup_id, points: r.points, starters: r.starters, players_points: r.players_points }));
+    L.matchups = rows.map((r) => ({ roster_id: r.roster_id, matchup_id: r.matchup_id, points: r.points, starters: r.starters, players: r.players, players_points: r.players_points }));
     L.games = board ? gameStatus(board) : clockFromKickoff(state.data.week.games || {});
     L.at = new Date();
     L.source = "live";
@@ -3789,9 +3871,14 @@ async function refreshLive() {
   renderMatchups();
   renderPlayersOfWeek();
   if (state.live !== L) return; // league switched while this was loading
+  // Odds and pick slots move with this week's scores (liveWeekModel), so redraw them too.
+  if (L.source === "live") {
+    if (!$("#tab-odds").classList.contains("hidden")) safely("odds", renderOdds);
+    if (!$("#tab-picks").classList.contains("hidden")) safely("picks", renderPickProj);
+  }
   clearTimeout(L.timer);
-  // Poll only while the Matchups tab is on screen; check again a minute later otherwise.
-  const tick = () => (!document.hidden && !$("#tab-matchups").classList.contains("hidden") ? refreshLive() : (L.timer = setTimeout(tick, LIVE_MS)));
+  // Poll only while a live tab (Matchups, Playoff Odds, Pick Projections) is on screen; check again a minute later otherwise.
+  const tick = () => (!document.hidden && LIVE_TABS.some((t) => !$(`#tab-${t}`).classList.contains("hidden")) ? refreshLive() : (L.timer = setTimeout(tick, LIVE_MS)));
   L.timer = setTimeout(tick, LIVE_MS);
 }
 
