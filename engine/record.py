@@ -90,10 +90,16 @@ class Weeks:
             return self.ppg[rid], self.sigma
         return w["mean"], w["sd"]
 
+    def share(self, rid, week) -> float:
+        """Share of the week's points still to play (below 1 only in a week under way)."""
+        w = (self.weekly.get(rid) or {}).get(int(week)) if week is not None else None
+        return 1.0 if w is None else w.get("share", 1.0)
+
     def total(self, rid, week) -> tuple[float, float]:
-        """Mean and the full spread a single game sees (weekly swing plus projection error)."""
+        """Mean and the full spread a single game sees (weekly swing plus projection error;
+        points already scored carry no projection error)."""
         mu, sd = self.get(rid, week)
-        b = self.bias.get(rid, 0.0)
+        b = self.bias.get(rid, 0.0) * self.share(rid, week)
         return mu, sqrt(sd * sd + b * b)
 
     def game(self, a, b, week) -> float:

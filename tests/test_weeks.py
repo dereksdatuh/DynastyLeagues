@@ -111,3 +111,51 @@ def test_season_ending_override_zeroes_ros_and_expires_with_the_season(tmp_path)
     assert record.ros_ppg(21, "IR", week=12, out_until=16) == 9
     # Next season the entry no longer applies.
     assert build.apply_injury_overrides({"9493": {"injury_status": None}}, 1, f, season="2027") == []
+
+
+def test_out_player_next_week_counts_only_his_chance_to_play():
+    """Dotson (UD, 12-07): ruled Out for week 13, Sleeper still projects week 14 in full;
+    the pick sims should count week 14 at his odds of playing."""
+    scoring = {"rec": 1, "rec_yd": 0.1}
+    up = {13: {"9": {"stats": {"rec": 5, "rec_yd": 50}}}, 14: {"9": {"stats": {"rec": 5, "rec_yd": 50}}}}
+    wk = weeks.player_weeks(P("9", "WR", "PHI", 10, "Out"), [13, 14], 13, 10, up, scoring, {})
+    assert wk[13] == 0 and wk[14] == pytest.approx(10 * weeks.RETURN["Out"][1])
+    # A healthy player keeps Sleeper's projection.
+    assert weeks.player_weeks(P("9", "WR", "PHI", 10), [13, 14], 13, 10, up, scoring, {})[14] == 10
+
+
+def test_week_under_way_only_swings_on_points_still_to_play():
+    ps = [P("qb", "QB", "KC", 20), P("rb", "RB", "KC", 15), P("wr", "WR", "BUF", 14), P("fx", "WR", "BUF", 12)]
+    for p in ps:
+        p["wk"] = {13: p["ros_ppg"], 14: p["ros_ppg"]}
+    before = weeks.team_weeks(ps, SLOTS, [13, 14])
+    # KC played (final), BUF hasn't: QB scored 25, RB scored 9.
+    assert weeks.lock_played(ps[0]["wk"], 13, 25, {"state": "post", "left": 0.0}) == 0
+    assert weeks.lock_played(ps[1]["wk"], 13, 9, {"state": "post", "left": 0.0}) == 0
+    assert weeks.lock_played(ps[2]["wk"], 13, 0, {"state": "pre", "left": 1.0}) is None
+    ps[0]["wk_left"], ps[1]["wk_left"] = {13: 0.0}, {13: 0.0}
+    tw = weeks.team_weeks(ps, SLOTS, [13, 14])
+    assert tw[13]["mean"] == 25 + 9 + 14 + 12
+    assert tw[13]["share"] == pytest.approx(26 / 60, abs=1e-3)
+    assert tw[13]["sd"] < before[13]["sd"] and tw[14] == before[14]
+    # Every game final: nothing left to swing.
+    ps[2]["wk_left"], ps[3]["wk_left"] = {13: 0.0}, {13: 0.0}
+    done = weeks.team_weeks(ps, SLOTS, [13])
+    assert done[13]["sd"] == 0 and done[13]["share"] == 0
+
+
+def test_landing_sim_adds_no_bench_gap_to_a_best_lineup_week():
+    """Max PF race (UD, 12-07): each simulated week is already the best lineup, so the
+    old bench gap on top counted the bench twice (+3.75 a week for Sam)."""
+    rec = lambda pf, mpf: {"wins": 1, "losses": 12, "ties": 0, "fpts": pf, "max_pf": mpf}
+    # Team 1: 10 behind in max PF, but a 20-a-week bench gap the old sim added on top.
+    teams = [{"roster_id": 1, "ros_ppg": 100, "bench_ppg": 20, "record": rec(600, 1000)},
+             {"roster_id": 2, "ros_ppg": 100, "bench_ppg": 0, "record": rec(1000, 1010)}]
+    teams += [{"roster_id": r, "ros_ppg": 150, "record": {"wins": 9, "losses": 4, "ties": 0, "fpts": 1900,
+                                                            "max_pf": 2100}} for r in range(3, 7)]
+    schedule = {14: [[1, 2], [3, 4], [5, 6]]}
+    weekly = {r: {14: {"mean": t["ros_ppg"], "sd": 1.0}} for r, t in ((t["roster_id"], t) for t in teams)}
+    counts = landing.simulate(teams, schedule, False, 1, "max_pf", 4, None, {}, sims=500, weekly=weekly)
+    # Same week for both and team 1 is 10 behind, so it usually picks first (the
+    # season-long projection error still lets team 2 pass it sometimes).
+    assert landing.odds(counts[1])["dist"][0] > 0.7

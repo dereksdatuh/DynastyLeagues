@@ -82,12 +82,15 @@ def simulate(teams: list, schedule: dict, median_game: bool, sigma: float, rule:
 
     def score(rid, week):
         mu, sd = wk.get(rid, week) if week is not None else (ppg[rid], sigma)
-        return rng.gauss(mu, sd) + bias.get(rid, 0.0)
+        # Points already scored in a week under way carry no projection error.
+        return rng.gauss(mu, sd) + bias.get(rid, 0.0) * wk.share(rid, week)
     rec = {t["roster_id"]: t["record"] for t in teams}
     played = {rid: max((r.get("wins") or 0) + (r.get("losses") or 0) + (r.get("ties") or 0), 1) for rid, r in rec.items()}
-    # Each week's max PF runs ahead of points scored by the team's usual bench gap.
-    # Capped by what the current bench projects, so a roster stripped of scorers (a
-    # tank) stops getting credit for points its old bench used to leave there.
+    # Each week's max PF runs ahead of points scored by the team's usual bench gap, when
+    # a week is simulated from one rest-of-season number. Capped by what the current
+    # bench projects, so a roster stripped of scorers (a tank) stops getting credit for
+    # points its old bench used to leave there. A week drawn around that week's best
+    # lineup (engine/weeks.py) already is the max PF, so it gets no gap on top.
     bench = {t["roster_id"]: t.get("bench_ppg") for t in teams}
     gap = {rid: max(((r.get("max_pf") or 0) - (r.get("fpts") or 0)) / played[rid], 0) for rid, r in rec.items()}
     gap = {rid: g if bench.get(rid) is None else min(g, bench[rid]) for rid, g in gap.items()}
@@ -109,7 +112,8 @@ def simulate(teams: list, schedule: dict, median_game: bool, sigma: float, rule:
                         st[rid]["wins"] += 1
             for rid, sc in scores.items():
                 st[rid]["pf"] += sc
-                st[rid]["max_pf"] += sc + gap[rid]
+                best = (wk.weekly.get(rid) or {}).get(int(week)) is not None
+                st[rid]["max_pf"] += sc + (0.0 if best else gap[rid])
         seeded = record.seed(st, playoff_teams, divisions)
         playoff = seeded[:playoff_teams]
         others = seeded[playoff_teams:]

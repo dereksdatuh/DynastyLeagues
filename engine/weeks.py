@@ -88,9 +88,11 @@ def player_weeks(p: dict, weeks: list[int], now: int, base: float, upcoming: dic
         row = table.get(p["id"]) if table else None
         if row is not None:
             pts = fantasy_points(row.get("stats"), scoring, p["pos"])
-            # Sleeper's projection already prices a questionable or doubtful tag;
-            # a player ruled out, or out for weeks, still comes off.
-            if (p.get("injury") or "") in LONG or avail == 0:
+            # Sleeper's projection for this week already prices a questionable or
+            # doubtful tag; a player ruled out, or out for weeks, still comes off.
+            # Its projections for later weeks don't see the injury at all, so a
+            # player Out this week counts next week only as likely as he is to play.
+            if (p.get("injury") or "") in LONG or avail == 0 or ahead >= 1:
                 pts *= avail
         else:
             pts = (base or 0) * avail
@@ -98,13 +100,17 @@ def player_weeks(p: dict, weeks: list[int], now: int, base: float, upcoming: dic
     return out
 
 
-def lock_played(wk: dict, week: int, scored: float, game: dict | None) -> None:
+def lock_played(wk: dict, week: int, scored: float, game: dict | None) -> float | None:
     """Once his game has kicked off, the current week is what he has already scored
-    plus his projection for the share of the game still to play (in place)."""
+    plus his projection for the share of the game still to play (in place). Returns
+    the points still to play (the only part that can still swing), or None when his
+    game hasn't started."""
     if week not in wk or not game or game.get("state", "pre") == "pre":
-        return
+        return None
     left = float(game.get("left", 0.0) or 0.0)
-    wk[week] = round(max(scored or 0.0, 0.0) + left * wk[week], 2)
+    rest = round(left * wk[week], 2)
+    wk[week] = round(max(scored or 0.0, 0.0) + rest, 2)
+    return rest
 
 
 def cv_of(p: dict) -> float:
@@ -118,7 +124,7 @@ def cv_of(p: dict) -> float:
 
 
 def best_lineup(pool: list[tuple], slots: list[str]) -> list[tuple]:
-    """Greedy best lineup over (id, pos, pts, cv) tuples, most restrictive slots first."""
+    """Greedy best lineup over (id, pos, pts, cv, ...) tuples, most restrictive slots first."""
     pool = sorted((x for x in pool if x[2] > 0), key=lambda x: -x[2])
     used, lineup = set(), []
     for slot in sorted(slots, key=lambda s: len(SLOT_ELIGIBILITY[s])):
@@ -131,18 +137,27 @@ def best_lineup(pool: list[tuple], slots: list[str]) -> list[tuple]:
 
 
 def team_weeks(players: list[dict], slots: list[str], weeks: list[int]) -> dict:
-    """{week: {"mean", "sd", "out"}}: best lineup that week, its spread, and the
-    starters of the team's usual lineup who are out that week (bye or injury)."""
+    """{week: {"mean", "sd", "share", "out"}}: best lineup that week, its spread, the
+    share of its points still to be played (1 except in a week under way: points
+    already scored are fixed and don't swing), and the starters of the team's usual
+    lineup who are out that week (bye or injury). `players[].wk_left` {week: points
+    still to play} comes from `lock_played`."""
     usual = {x[0] for x in best_lineup([(p["id"], p["pos"], p.get("ros_ppg") or 0, 0) for p in players], slots)}
     out = {}
     for w in weeks:
-        pool = [(p["id"], p["pos"], (p.get("wk") or {}).get(w, p.get("ros_ppg") or 0), p.get("cv") or DEFAULT_CV)
-                for p in players]
+        pool = []
+        for p in players:
+            pts = (p.get("wk") or {}).get(w, p.get("ros_ppg") or 0)
+            left = (p.get("wk_left") or {}).get(w)
+            pool.append((p["id"], p["pos"], pts, p.get("cv") or DEFAULT_CV, pts if left is None else min(left, pts)))
         lineup = best_lineup(pool, slots)
         mean = sum(x[2] for x in lineup)
-        sd = SD_SCALE * sqrt(sum((x[2] * x[3]) ** 2 for x in lineup))
+        rest = sum(x[4] for x in lineup)
+        sd = SD_SCALE * sqrt(sum((x[4] * x[3]) ** 2 for x in lineup))
+        floor = max(MIN_SHARE * rest, 1.0) if rest > 0 else 0.0
         missing = [x[0] for x in pool if x[0] in usual and x[2] <= 0]
-        out[w] = {"mean": round(mean, 2), "sd": round(max(sd, MIN_SHARE * mean, 1.0), 2), "out": missing}
+        out[w] = {"mean": round(mean, 2), "sd": round(max(sd, floor), 2),
+                  "share": round(rest / mean, 3) if mean > 0 else 1.0, "out": missing}
     return out
 
 

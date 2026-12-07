@@ -394,17 +394,21 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
     games_now = (shared.optional(lambda: weekly.game_status(shared.espn("scoreboard", tables["season"], now_week)))
                  if sim_weeks and now_week else None) or {}
     scored_now = {pid: pts for r in current_rows for pid, pts in (r.get("players_points") or {}).items()}
-    wk_of = {}
+    wk_of, left_of = {}, {}
     for p in players:
         base = record.blend_ppg(p.get("ppg"), p.get("proj_next"))
         if sim_weeks and ((base or 0) > 0 or scored_now.get(p["id"])):
             wk_of[p["id"]] = week_sim.player_weeks(p, sim_weeks, now_week, base or 0, upcoming, fmt.scoring, byes)
-            week_sim.lock_played(wk_of[p["id"]], now_week, scored_now.get(p["id"], 0.0), games_now.get(p.get("team")))
+            rest = week_sim.lock_played(wk_of[p["id"]], now_week, scored_now.get(p["id"], 0.0), games_now.get(p.get("team")))
             p["wk"] = [wk_of[p["id"]][w] for w in sim_weeks]
+            if rest is not None:
+                left_of[p["id"]] = {now_week: rest}
+                p["wk_left"] = [now_week, rest]
             p["cv"] = week_sim.cv_of(p)
     weekly_by = {}
     for t in teams:
-        roster_players = [{**by_id[pid], "wk": wk_of.get(pid)} for pid in t["players"] if pid in by_id]
+        roster_players = [{**by_id[pid], "wk": wk_of.get(pid), "wk_left": left_of.get(pid)}
+                          for pid in t["players"] if pid in by_id]
         weekly_by[t["roster_id"]] = week_sim.team_weeks(roster_players, fmt.slots, sim_weeks) if sim_weeks else {}
         t["weekly"] = [{"week": w, **v} for w, v in weekly_by[t["roster_id"]].items()]
     weekly_by = weekly_by if sim_weeks else None
