@@ -784,7 +784,7 @@ document.addEventListener("click", (e) => {
 // ---------- trade calculator ----------
 // Each side lists what that team receives. An asset is sent by the team that
 // owns it; in a two-team trade with no teams picked, by the other side.
-const LETTERS = "ABCD";
+const LETTERS = "ABCDEF";
 
 // Value adjustment (mirrors engine/trade.py): trading is more than addition.
 // depth: each piece counts at v·(v/T)^e, T the best piece in the trade, e = DEPTH_EXP·T/scale.
@@ -910,7 +910,7 @@ function setupTrade() {
 
 function renderTeamCount() {
   const n = sides().length;
-  $("#team-count").innerHTML = [2, 3, 4].map((k) => `<button class="chip ${k === n ? "active" : ""}" data-n="${k}">${k} teams</button>`).join("");
+  $("#team-count").innerHTML = [2, 3, 4, 5, 6].map((k) => `<button class="chip ${k === n ? "active" : ""}" data-n="${k}">${k} teams</button>`).join("");
   $("#team-count").querySelectorAll("button").forEach((b) =>
     b.addEventListener("click", () => {
       const k = Number(b.dataset.n);
@@ -1226,7 +1226,7 @@ function gradeOffer() {
     if (!byTeam.has(from.roster_id)) byTeam.set(from.roster_id, []);
   }
   if (byTeam.size < 2) { out.innerHTML = `<p class="error">That doesn't look like a trade in ${esc(state.data.league.name)}. Switch to the league the offer is in and try again.</p>`; return; }
-  if (byTeam.size > 4) { out.innerHTML = `<p class="error">The calculator handles up to 4 teams.</p>`; return; }
+  if (byTeam.size > 6) { out.innerHTML = `<p class="error">The calculator handles up to 6 teams.</p>`; return; }
   const mine = myTeam();
   const order = [...byTeam.keys()].sort((a, b) => (mine && b === mine.roster_id) - (mine && a === mine.roster_id));
   state.trade = { sides: order.map((rid) => ({ team: rid, assets: byTeam.get(rid) })) };
