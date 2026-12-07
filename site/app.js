@@ -1409,7 +1409,13 @@ function playerWeek(p, w) {
   if (team && ((sch.byes || {})[team] || []).includes(w)) return 0;
   return p.ros_ppg || 0;
 }
-// {week: {mean, sd, out}} for one roster; cached per roster (rosters repeat across trade ideas).
+// Points he still has to play in week w: below his week total only in the week under
+// way, once his game has kicked off (players[].wk_left from engine/weeks.py lock_played).
+function playerLeft(p, w, pts) {
+  return p.wk_left && p.wk_left[0] === w ? Math.min(p.wk_left[1], pts) : pts;
+}
+// {week: {mean, sd, share, out}} for one roster; cached per roster (rosters repeat across
+// trade ideas). share = part of the week's points still to play; scored points don't swing.
 function teamWeeks(players) {
   const cache = state.data._tw || (state.data._tw = new Map());
   const key = players.map((p) => p.id).sort().join(",");
@@ -1417,11 +1423,13 @@ function teamWeeks(players) {
   const d = simDefaults(), out = {};
   const usual = new Set(bestLineup(players, "ros_ppg").map((x) => x.p.id));
   for (const w of simWeeks()) {
-    const pool = players.map((p) => ({ id: p.id, pos: p.pos, pts: playerWeek(p, w), cv: p.cv || d.cv }));
+    const pool = players.map((p) => { const pts = playerWeek(p, w); return { id: p.id, pos: p.pos, pts, rest: playerLeft(p, w, pts), cv: p.cv || d.cv }; });
     const lineup = bestLineup(pool, "pts");
     const mean = lineup.reduce((t, x) => t + x.p.pts, 0);
-    const sd = d.sdScale * Math.sqrt(lineup.reduce((t, x) => t + (x.p.pts * x.p.cv) ** 2, 0));
-    out[w] = { mean, sd: Math.max(sd, d.minShare * mean, 1), out: pool.filter((x) => usual.has(x.id) && x.pts <= 0).map((x) => x.id) };
+    const rest = lineup.reduce((t, x) => t + x.p.rest, 0);
+    const sd = d.sdScale * Math.sqrt(lineup.reduce((t, x) => t + (x.p.rest * x.p.cv) ** 2, 0));
+    const floor = rest > 0 ? Math.max(d.minShare * rest, 1) : 0;
+    out[w] = { mean, sd: Math.max(sd, floor), share: mean > 0 ? rest / mean : 1, out: pool.filter((x) => usual.has(x.id) && x.pts <= 0).map((x) => x.id) };
   }
   if (cache.size > 4000) cache.clear();
   cache.set(key, out);
@@ -1438,8 +1446,9 @@ function seasonModel(overrides = {}) {
     bias[t.roster_id] = d.bias * (means.length ? means.reduce((a, b) => a + b, 0) / means.length : ppg[t.roster_id]);
   }
   const ids = Object.keys(wk).map(Number);
-  const week = (rid, w) => wk[rid][w] || { mean: ppg[rid], sd: Math.max(d.minShare * ppg[rid], 1), out: [] };
-  const total = (rid, w) => { const x = week(rid, w); return [x.mean, Math.sqrt(x.sd ** 2 + bias[rid] ** 2)]; };
+  const week = (rid, w) => wk[rid][w] || { mean: ppg[rid], sd: Math.max(d.minShare * ppg[rid], 1), share: 1, out: [] };
+  // Points already scored in a week under way carry no projection error.
+  const total = (rid, w) => { const x = week(rid, w), b = bias[rid] * (x.share ?? 1); return [x.mean, Math.sqrt(x.sd ** 2 + b ** 2)]; };
   const game = (a, b, w) => {
     const [ma, sa] = total(a, w), [mb, sb] = total(b, w), s = Math.sqrt(sa * sa + sb * sb);
     return s > 0 ? 0.5 * (1 + erf((ma - mb) / (s * Math.SQRT2))) : ma === mb ? 0.5 : +(ma > mb);
@@ -1786,7 +1795,7 @@ function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
   // One projection error per team per season, then each week's own swing.
   let err = {};
   const live = liveWeekModel(overrides);
-  const score = (rid, w) => { const x = m.week(rid, w); return x.mean + err[rid] + x.sd * gauss(); };
+  const score = (rid, w) => { const x = m.week(rid, w); return x.mean + err[rid] * (x.share ?? 1) + x.sd * gauss(); };
   // This week, live: what's scored is fixed; only the part still to play swings, and max PF
   // follows the best lineup (at least what was started), on the same draw.
   const liveScore = (rid) => {
