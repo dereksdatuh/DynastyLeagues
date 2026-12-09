@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import builds, draft, fetch, formula, future, gamelog, ids, landing, market_learn, model, nflverse, outlook, record, role, sleeper, team_value, valuation, weekly
 from . import weeks as week_sim
+from . import pending
 from . import trades as trade_log
 from .league import SLOT_ELIGIBILITY, format_from_sleeper
 from .market import build_consensus
@@ -679,6 +680,8 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
         # Completed trades this season, newest first; the site values them with today's numbers.
         "trades": season_trades,
         "league_market": league_market,
+        # Deals agreed off Sleeper (data/pending_trades.json) that are still open.
+        "pending_trades": pending.resolve(lid, teams, players, picks),
     }
 
 
