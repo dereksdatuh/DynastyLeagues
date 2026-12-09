@@ -1,0 +1,16 @@
+{
+  "_about": "Deals agreed outside Sleeper (handshakes, conditional deals). The Rookie Mock, Pick Projections and the trade calculator's future lineups treat them as done when their condition holds. Managers are Sleeper display names; pieces are Sleeper player ids or pick ids (pick:<year>:<round>:<original roster id>). if_pick_slot makes a deal depend on that pick's projected slot. An entry stops applying by itself once the trade shows up in Sleeper or a piece moves elsewhere; remove it if the deal falls through.",
+  "deals": [
+    {
+      "league": "1313291882029158400",
+      "title": "Handshake: Bijan for the 1.01",
+      "note": "Agreed in league chat on 12-09, not in Sleeper yet. After week 14, if SamSin123's own 2027 1st lands at 1.01, mattycajun sends Bijan Robinson to SamSin123 for it straight up.",
+      "agreed": "2026-12-09",
+      "if_pick_slot": {"pick": "pick:2027:1:4", "slot": 1},
+      "moves": [
+        {"id": "9509", "from": "mattycajun", "to": "SamSin123"},
+        {"id": "pick:2027:1:4", "from": "SamSin123", "to": "mattycajun"}
+      ]
+    }
+  ]
+}
