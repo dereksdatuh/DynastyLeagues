@@ -3101,7 +3101,8 @@ function projectedPickPlayers() {
     };
     mock.forEach((m) => { if (m.pick_id) out.byPick.set(m.pick_id, m.pick); add(m.roster_id, rd.year, m.label, m.pick); });
     const coming = (rid) => mock.filter((m) => m.roster_id === rid).map((m) => ({ ...m.pick, label: m.label }));
-    const fm = futureMock(rd, (rid) => rosterOf(rid), coming, () => null);
+    const pr = pendingRosters();
+    const fm = futureMock(rd, (rid) => pr[rid] || rosterOf(rid), coming, () => null);
     fm.picks.forEach((o, id) => { if (o.likely) { out.byPick.set(id, o.likely); add(o.drafter, o.pk.year, pickSlotLabel(o.pk.round, o.slot), o.likely); } });
   } catch (e) { console.warn("pick players", e); }
   return out;
@@ -3137,6 +3138,7 @@ function renderPickProj() {
     return `<div class="pick-card ${isMine ? "yours" : ""}" style="animation-delay:${(i * 0.025).toFixed(3)}s">
       <div class="pick-slot">${r}.${String(slot).padStart(2, "0")}</div>
       <div class="pick-team">${teamAvatar(orig)}<span><b>${esc(orig ? orig.name : "")}</b>${moved ? `<span class="muted">owned by ${esc(holder.name)}</span>` : managerOf(orig) ? `<span class="muted">${esc(managerOf(orig))}</span>` : ""}</span></div>
+      ${pk && pendingFor(pk.id) ? (() => { const d = pendingFor(pk.id), m = d.moves.find((x) => x.id === pk.id), odds = pendingOdds(d); return `<div class="muted" title="${esc(d.note)}">Handshake: to ${esc(teamOf(m.to) ? teamOf(m.to).name : "")}${d.if_pick_slot ? ` if it's the ${r}.${String(d.if_pick_slot.slot).padStart(2, "0")}` : ""}${odds != null ? ` (${Math.round(odds * 100)}%)` : ""}</div>`; })() : ""}
       ${pk && projected.byPick.get(pk.id) ? `<div class="pick-player"><span class="pos pos-${projected.byPick.get(pk.id).pos}">${projected.byPick.get(pk.id).pos}</span> ${esc(projected.byPick.get(pk.id).name)}</div>` : ""}
       <div class="pick-foot"><span class="num strong">${pk ? fmt(pk.value) : ""}</span>${range}${isMine ? '<span class="tag new">YOURS</span>' : ""}</div>
     </div>`;
@@ -4857,7 +4859,60 @@ const QB_STARTER_VALUE = 1500; // a QB worth this much is a starter in a superfl
 // an early pick on another one: a rookie QB would sit. Other positions have flex spots
 // to play in, so only the smaller top-third penalty applies to them.
 const QB_COVERED_PENALTY = 0.35;
+// ---------- pending deals: agreed outside Sleeper (data/pending_trades.json) ----------
+// The Rookie Mock, Pick Projections and the calculator's future lineups treat each one as
+// done while its condition holds (a pick projected at the agreed slot).
+function pendingDeals() {
+  const rd = state.data.rookie_draft;
+  return (state.data.pending_trades || []).filter((d) => {
+    const c = d.if_pick_slot;
+    if (!c) return true;
+    const b = rd && (rd.board || []).find((x) => x.pick_id === c.pick);
+    return !!b && b.slot === c.slot;
+  });
+}
+const pendingFor = (id) => (state.data.pending_trades || []).find((d) => d.moves.some((m) => m.id === id));
+const pendingOdds = (d) => {
+  const c = d.if_pick_slot, pk = c && (state.data.picks || []).find((p) => p.id === c.pick);
+  const dist = pk && pk.landing && pk.landing.dist;
+  return dist && dist[c.slot - 1] != null ? dist[c.slot - 1] : null;
+};
+// Pick id -> holder, starting from `base` (default: the board), with pending picks moved
+// when they still sit with the team giving them.
+function pendingHolder(rd, base = null) {
+  const h = base ? new Map(base) : new Map(rd.board.map((b) => [b.pick_id, b.roster_id]));
+  pendingDeals().forEach((d) => d.moves.forEach((m) => { if (h.has(m.id) && h.get(m.id) === m.from) h.set(m.id, m.to); }));
+  return h;
+}
+// Rosters (roster id -> players) with pending players moved, on top of `base` (e.g. the
+// calculator's post-trade rosters). A player is only moved while he's still with the giver.
+function pendingRosters(base = {}) {
+  const deals = pendingDeals();
+  if (!deals.length) return base;
+  const out = { ...base };
+  deals.forEach((d) => d.moves.forEach((m) => {
+    if (m.id.startsWith("pick:")) return;
+    const from = (out[m.from] || rosterOf(m.from)), p = from.find((x) => x.id === m.id);
+    if (!p) return;
+    out[m.from] = from.filter((x) => x.id !== m.id);
+    out[m.to] = (out[m.to] || rosterOf(m.to)).concat([{ ...p, roster_id: m.to }]);
+  }));
+  return out;
+}
+function pendingHtml() {
+  const all = state.data.pending_trades || [];
+  if (!all.length) return "";
+  const on = new Set(pendingDeals());
+  return `<div class="card"><h4>Pending deals</h4><ul>${all.map((d) => {
+    const odds = pendingOdds(d);
+    const moves = d.moves.map((m) => `${esc(assetById(m.id) ? assetById(m.id).name || assetById(m.id).label : m.id)} to ${teamHtml(m.to)}`).join(", ");
+    return `<li><strong>${esc(d.title)}</strong>: ${moves}. <span class="muted">${esc(d.note)}${odds != null ? ` Chance the condition holds: ${Math.round(odds * 100)}%.` : ""} ${on.has(d) ? "Counted here as done, since the condition holds on the projected board." : "Not counted right now: the condition doesn't hold on the projected board."}</span></li>`;
+  }).join("")}</ul></div>`;
+}
+
 function runMock(rd, chosen = null, stopAt = null, overrides = {}, holder = null) {
+  overrides = pendingRosters(overrides);
+  holder = pendingHolder(rd, holder);
   const superflex = !!state.data.league.format.superflex;
   const rosters = {};
   state.data.teams.forEach((t) => (rosters[t.roster_id] = (overrides[t.roster_id] || rosterOf(t.roster_id)).slice()));
@@ -4971,6 +5026,7 @@ function renderRookieMock() {
   const takenAt = new Map(mock.filter((m) => m.pick).map((m) => [m.pick.name, m.label]));
   el.innerHTML = `${modeBar}
     <p class="muted">${orderText} ${rd.type === "snake" ? "Snake" : "Linear"}, ${rd.rounds} rounds. Each ${rd.year} pick is valued at its own projected slot, half from what the market pays for that slot and half from the prospect projected to go there, so a loaded class lifts its picks.${rd.class_weight && rd.class_weight.ktc_devy ? " Prospects are priced half from their slot and half from their own KTC devy value on this league's scale" : ""}${rd.class.some((p) => p.pinned) ? `; pinned: ${rd.class.filter((p) => p.pinned).map((p) => `${esc(p.name)} as ${p.pinned}`).join(", ")}` : ""}. ${evidence} ${srcText}</p>
+    ${pendingHtml()}
     ${standingsTodayHtml(rd)}
     ${myPicks.length ? `<div class="card mine-card"><h4>Your ${rd.year} picks</h4><ul>${myPicks.map((m) => `<li><span><strong>${m.label}</strong>${m.original_roster_id !== m.roster_id ? ` <span class="muted">via ${teamHtml(m.original_roster_id)}</span>` : ""}</span><span>${m.pick ? `${esc(m.pick.name)} <span class="pos pos-${m.pick.pos}">${m.pick.pos}</span>` : ""}</span></li>`).join("")}</ul></div>` : ""}
     ${rounds.map((r) => `<h3>Round ${r}</h3><div class="table-wrap"><table id="mock-r${r}"><thead><tr><th>Pick</th><th title="Where this pick would fall if the season ended today">Today</th><th>Holder</th><th>Original team, projected</th><th>Mock pick</th><th>Pos</th><th>School</th><th class="num" title="Prospect value in this league / what this exact pick slot trades for">Value / slot</th><th>Analysis</th></tr></thead><tbody>${mock.filter((m) => m.round === r).map(row).join("")}</tbody></table></div>`).join("")}
@@ -5229,8 +5285,10 @@ function futureTradeHtml(s, overrides) {
   if (!rd || !rd.class || !rd.class.length || state.data.lite || sdOpen()) return "";
   const teams = s.map((x) => x.team).filter((t) => t != null);
   if (teams.length < 2) return "";
-  const holderBefore = new Map(rd.board.map((b) => [b.pick_id, b.roster_id]));
+  // Pending deals (handshakes) count on both sides of the trade.
+  const holderBefore = pendingHolder(rd);
   const holderAfter = new Map(holderBefore);
+  const rBefore = pendingRosters(), rAfter = pendingRosters(overrides);
   s.forEach((side) => side.assets.map(assetById).filter((a) => a && a.kind === "pick" && holderAfter.has(a.id)).forEach((a) => { if (side.team != null) holderAfter.set(a.id, side.team); }));
   // Two full mocks: today's rosters, and the post-trade rosters with the picks in
   // their new hands, so every team's needs (and every later pick) follow the trade.
@@ -5244,16 +5302,16 @@ function futureTradeHtml(s, overrides) {
   // Every 2028-29 pick, drafted for every team, on today's rosters and after the trade.
   const movedTo = new Map(later.map((x) => [x.id, x.to]));
   const fm = {
-    before: futureMock(rd, (rid) => rosterOf(rid), (rid) => comingOf(rid, "before"), (pid) => null),
-    after: futureMock(rd, (rid) => overrides[rid] || rosterOf(rid), (rid) => comingOf(rid, "after"), (pid) => movedTo.get(pid) ?? null),
+    before: futureMock(rd, (rid) => rBefore[rid] || rosterOf(rid), (rid) => comingOf(rid, "before"), (pid) => null),
+    after: futureMock(rd, (rid) => rAfter[rid] || rosterOf(rid), (rid) => comingOf(rid, "after"), (pid) => movedTo.get(pid) ?? null),
   };
   const outlook = { before: fm.before.picks, after: fm.after.picks };
   const laterRookies = (rid, when) => fm[when].rookies(rid);
   const rookiesOf = (rid, when) => comingOf(rid, when).concat(laterRookies(rid, when));
   const slotName = (x) => SLOT_SHORT[x] || x;
   const cards = teams.map((rid) => {
-    const b = futureLineups(rid, rookiesOf(rid, "before"), rd.year);
-    const a = futureLineups(rid, rookiesOf(rid, "after"), rd.year, overrides[rid] || rosterOf(rid));
+    const b = futureLineups(rid, rookiesOf(rid, "before"), rd.year, rBefore[rid] || rosterOf(rid));
+    const a = futureLineups(rid, rookiesOf(rid, "after"), rd.year, rAfter[rid] || rosterOf(rid));
     // Picks whose player changes because of the trade (this team's needs moved).
     const was = new Map(mocks.before.filter((m) => m.pick).map((m) => [m.pick_id, m.pick.name]));
     const moved = mocks.after.filter((m) => m.pick && m.roster_id === rid && was.get(m.pick_id) !== m.pick.name);
