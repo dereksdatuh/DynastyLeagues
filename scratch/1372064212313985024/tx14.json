@@ -1,1 +1,1 @@
-[]
+[{"status":"complete","type":"trade","metadata":null,"created":1796861374980,"settings":{"is_counter":1},"leg":14,"draft_picks":[{"round":4,"league_id":null,"season":"2027","roster_id":13,"owner_id":10,"previous_owner_id":11}],"creator":"979843519093215232","transaction_id":"1436544362308734976","adds":{"11729":11},"consenter_ids":[10,11],"drops":{"11729":10},"roster_ids":[10,11],"status_updated":1796861383504,"waiver_budget":[]}]
