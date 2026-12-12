@@ -48,4 +48,4 @@ jobs:
           mkdir -p scratch/site && cp site/data/*.json scratch/site/ || true
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add -f scratch/ && git commit -qm "scratch data [skip ci]" && git push -q origin HEAD:claude/deadline-data
-# refresh 2026-12-12T03:01:16
+# refresh 2026-12-12T12:57:30
