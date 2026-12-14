@@ -126,6 +126,10 @@ async function login(name) {
     const nfl = await sleeperGet("state/nfl");
     const season = nfl.league_season || nfl.season;
     const leagues = (await sleeperGet(`user/${user.user_id}/leagues/nfl/${season}`)) || [];
+    // A league made for next season (a startup like The Trading Floor) lives under next year.
+    const ahead = await sleeperGet(`user/${user.user_id}/leagues/nfl/${Number(season) + 1}`).catch(() => null);
+    const seen = new Set(leagues.map((l) => String(l.league_id)));
+    for (const lg of ahead || []) if (!seen.has(String(lg.league_id)) && !(lg.previous_league_id && seen.has(String(lg.previous_league_id)))) leagues.push(lg);
     if (!leagues.length) throw new Error(`${user.display_name || name} isn't in any ${season} leagues on Sleeper.`);
     const built = new Map((state.index.leagues || []).filter((l) => l.sleeper_league_id).map((l) => [String(l.sleeper_league_id), l]));
     state.user = user;
@@ -189,6 +193,7 @@ async function loadLeague(key) {
   const entry = state.leagues.find((l) => l.key === key) || state.leagues[0];
   if (!entry) return;
   localStorageSet(`league.${state.user.user_id}`, entry.key);
+  safely("auction", () => tfOnLeague(entry));
   const forceLite = new URLSearchParams(location.search).has("lite");
   const note = $("#lite-note");
   $("#updated").textContent = "Loading...";
