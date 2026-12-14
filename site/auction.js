@@ -3,13 +3,24 @@
 // on what the viewer logs here (one sale at a time or a pasted batch). The log lives in
 // this browser only; Copy/Import moves it between devices or people.
 //
-// Prices: every player is valued with the engine values of the built league that uses
-// the same scoring (superflex, TE 1.75 per catch, WR 1, RB 0.5 + 0.5 per first down), and
-// each 2027 pick kicker (1.01-4.14) at its slot's rookie value (1.01 = Jeremiah Smith).
-// The league's $7,000 is spread over the 336 assets that will sell (14 x 20 players plus
-// the 56 picks): each gets $1 plus a share of the rest in proportion to its value above
-// the 337th-best asset. Once sales are logged, "Live $" rescales what's left to the money
-// teams still have to spend, so the board shows whether the room is running hot or cold.
+// Prices (revamped 12-14 from The Boneyard's April 2026 startup auction, 12 teams, $500,
+// 372 lots, cross-checked against DynastyProcess values from February and December 2026):
+// - Plan $ is what the room is expected to pay. It is built from market value (the sites
+//   average), because the Boneyard prices tracked market value almost linearly above
+//   replacement (best fit: price ~ (value - replacement)^1.05). Each position gets half of
+//   the over/underpay the Boneyard room showed (QB 0.84, RB 1.17, WR 0.95 of fit), with the
+//   QB discount trimmed for 14-team superflex scarcity (28 starting QBs needed, not 24). TE
+//   gets no market bump: Boneyard's TE overpay was the TE premium, which our values carry.
+//   2nd-4th round picks get 0.9: they went cheap there and outperformed what was paid.
+// - That value curve is blended 65/35 with Boneyard's actual price-by-rank curve, rescaled
+//   to this league's $7,000 over 336 lots, so the shape (how fast prices fall off after the
+//   stars, how many $1-$3 lots there are) comes from a real room, not only a formula.
+// - Fair $ runs the same curve on our engine value for this league's scoring (superflex,
+//   TE 1.75 per catch, WR 1, RB 0.5 + 0.5 per first down, 6 pt pass TD) with no market
+//   adjustments. Edge = Fair $ - Plan $: positive means the room should let it go cheaper
+//   than it is worth here.
+// Each 2027 pick kicker (1.01-4.14) is valued at its slot's rookie value (1.01 = Jeremiah
+// Smith). Once sales are logged, "Live $" rescales what's left to the money teams still have.
 
 const TF = {
   name: "The Trading Floor",
@@ -19,6 +30,13 @@ const TF = {
   store: "tf.auction",
 };
 const TF_SPOTS = TF.regular + TF.kickerSpots;
+// Boneyard startup auction, every winning price high to low ("price x count").
+const TF_BONEYARD = "126,123,120,118,117x2,113x2,110,106,103x2,100,99x2,98,96,92,86,82,81,80,78,75,72,70x2,68,66,61,58,57,56,53x2,52,51x4,49,48,47x2,46x2,45x4,42x2,40x2,39,38,37,36x2,35x3,34x2,33x2,31x3,30x4,29x3,28,27x2,26x2,25,23,21x2,20,19,18x3,17x4,16x3,15x4,14x3,13x4,11x5,10x5,9x6,8x5,7x11,6x6,5x10,4x16,3x16,2x26,1x158"
+  .split(",").flatMap((t) => { const [v, n] = t.split("x"); return Array(Number(n || 1)).fill(Number(v)); });
+const TF_CURVE = { power: 1.05, blend: 0.35, pos: { QB: 0.975, RB: 1.08, WR: 0.97, TE: 1, PICK: 1 }, latePicks: 0.9 };
+// Price tiers by planned cost.
+const TF_TIERS = [[100, "Elite"], [50, "Core"], [20, "Starter"], [5, "Depth"], [0, "Dart"]];
+const tfTier = (p) => TF_TIERS.find(([min]) => p >= min)[1];
 let tfData = null, tfLoading = null;
 // The league on Sleeper, when the viewer has it: its members fill the team names (in
 // roster order, so slot N is always the same team) and the viewer's own team is marked.
@@ -57,7 +75,7 @@ async function tfSyncMembers() {
     Object.assign(tfLeague, { names, me: mine, at: Date.now() });
   } catch (e) { console.error(`trading floor members: ${e.message || e}`); }
 }
-const tfView = { pos: "ALL", q: "", sold: false, msg: "", pasteMsg: "" };
+const tfView = { pos: "ALL", q: "", sold: false, sort: "plan", msg: "", pasteMsg: "" };
 
 function tfLoad() {
   try { return Object.assign({ names: [], mine: null, sales: [], moves: [] }, JSON.parse(localStorageGet(TF.store) || "{}")); }
@@ -71,7 +89,7 @@ const tfMoney = (n) => `$${Math.round(n).toLocaleString()}`;
 // Every asset on the board with its value and planned price.
 function tfAssets(d) {
   const players = d.players.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos) && p.value > 0)
-    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, kind: "player" }));
+    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, kind: "player" }));
   // 2027 picks: stretch the source league's linear slot curve over 56 slots.
   const rd = d.rookie_draft || {};
   const board = (rd.board || []).filter((b) => b.round <= 4).sort((a, b) => a.overall - b.overall);
@@ -88,12 +106,34 @@ function tfAssets(d) {
     return { id: `tf:${label}`, name: `2027 ${label} pick`, pos: "PICK", team: "", age: null, value: Math.round(v), kind: "pick", round: Math.ceil(o / TF.teams), overall: o,
       note: o === 1 && locked ? locked.name : "" };
   });
-  const all = players.concat(picks).sort((a, b) => b.value - a.value);
+  const all = players.concat(picks);
   const n = TF.teams * TF.regular + TF.picks;
-  const repl = all[n] ? all[n].value : 0;
   const pool = TF.teams * TF.budget - n;
-  const over = all.slice(0, n).reduce((t, a) => t + Math.max(0, a.value - repl), 0) || 1;
-  all.forEach((a, i) => { a.rank = i + 1; a.base = i < n ? 1 + (pool * Math.max(0, a.value - repl)) / over : 1; });
+  // Boneyard's price-by-rank curve stretched to n lots and rescaled to this league's money.
+  const B = TF_BONEYARD, bc = Array.from({ length: n }, (_, i) => {
+    const x = (i * (B.length - 1)) / (n - 1), j = Math.floor(x), f = x - j;
+    return B[j] * (1 - f) + B[Math.min(j + 1, B.length - 1)] * f;
+  });
+  const bOver = bc.reduce((t, v) => t + v - 1, 0) || 1;
+  const rankCurve = bc.map((v) => 1 + ((v - 1) * pool) / bOver);
+  // $1 each, plus a share of the rest by (score above the (n+1)th-best)^power, then blended
+  // with the rank curve by where the asset ranks on that score.
+  const price = (key, out) => {
+    const s = all.slice().sort((a, b) => b[key] - a[key]);
+    const repl = s[n] ? s[n][key] : 0;
+    const w = s.map((a, i) => (i < n ? Math.max(0, a[key] - repl) ** TF_CURVE.power : 0));
+    const tot = w.reduce((t, x) => t + x, 0) || 1;
+    s.forEach((a, i) => { a[out] = i < n ? (1 - TF_CURVE.blend) * (1 + (pool * w[i]) / tot) + TF_CURVE.blend * rankCurve[i] : 1; });
+    return repl;
+  };
+  all.forEach((a) => {
+    const m = a.kind === "pick" ? a.value * (a.round > 1 ? TF_CURVE.latePicks : 1) : (a.market || a.value) * (TF_CURVE.pos[a.pos] || 1);
+    a.score = m;
+  });
+  price("score", "base");
+  const repl = price("value", "fair");
+  all.sort((a, b) => b.base - a.base || b.value - a.value);
+  all.forEach((a, i) => { a.rank = i + 1; a.edge = a.fair - a.base; a.tier = tfTier(a.base); });
   return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n };
 }
 
@@ -163,14 +203,15 @@ async function renderAuction() {
   const teamOpts = (sel) => teams.map((t) => `<option value="${t.i}" ${t.i === sel ? "selected" : ""}>${esc(t.name)}</option>`).join("");
   const posChips = ["ALL", "QB", "RB", "WR", "TE", "PICK"].map((p) => `<button class="chip ${tfView.pos === p ? "active" : ""}" data-pos="${p}">${p === "ALL" ? "All" : p === "PICK" ? "Picks" : p}</button>`).join("");
   const q = tfView.q.toLowerCase();
-  const rows = A.all.filter((a) => (tfView.sold || !L.sold.has(a.id)) && (tfView.pos === "ALL" || a.pos === tfView.pos) && (!q || a.name.toLowerCase().includes(q))).slice(0, 400);
+  const rows = A.all.filter((a) => (tfView.sold || !L.sold.has(a.id)) && (tfView.pos === "ALL" || a.pos === tfView.pos) && (!q || a.name.toLowerCase().includes(q))).sort((a, b) => (tfView.sort === "edge" ? b.edge - a.edge : 0) || a.rank - b.rank).slice(0, 400);
   const saleOf = new Map(s.sales.map((x, k) => [x.id, { ...x, k }]));
   const row = (a) => {
     const sold = saleOf.get(a.id), live = L.live.get(a.id);
     const afford = mine && !sold && live != null ? (live <= mine.maxBid ? "" : ` class="down"`) : "";
     return `<tr class="${sold ? "muted" : ""}"><td class="num">${a.rank}</td><td class="name">${esc(a.name)}${a.note ? ` <span class="muted">(${esc(a.note)})</span>` : ""}</td>
       <td><span class="pos pos-${a.pos}">${a.pos}</span></td><td class="muted">${esc(a.team)}</td><td class="num muted">${a.age ? Number(a.age).toFixed(0) : ""}</td>
-      <td class="num">${fmt(a.value)}</td><td class="num">${tfMoney(a.base)}</td>
+      <td class="num">${fmt(a.value)}</td><td class="num" title="${a.tier}">${tfMoney(a.base)}</td><td class="num muted">${tfMoney(a.fair)}</td>
+      <td class="num ${a.edge >= 3 ? "up" : a.edge <= -3 ? "down" : "muted"}">${a.edge >= 0 ? "+" : "−"}${tfMoney(Math.abs(a.edge))}</td>
       <td class="num strong"${afford}>${sold ? `sold ${tfMoney(sold.price)}` : tfMoney(live)}</td>
       <td class="muted">${sold ? esc(tfTeamName(s, sold.team)) : ""}</td></tr>`;
   };
@@ -229,15 +270,23 @@ async function renderAuction() {
 
     ${log ? `<h3>Latest sales</h3><ul class="card">${log}</ul>` : ""}
 
+    <h3>Price tiers</h3>
+    <div class="stats">${TF_TIERS.map(([min, label], k) => {
+      const hi = k ? TF_TIERS[k - 1][0] : Infinity, xs = A.all.filter((a) => a.rank <= A.n && a.base >= min && a.base < hi);
+      const money = xs.reduce((t, a) => t + a.base, 0);
+      return `<div><label>${label} ${k ? `$${min}-${hi - 1}` : `$${min}+`}</label><b>${xs.length} lots</b><span class="muted">${Math.round((100 * money) / (TF.teams * TF.budget))}% of the money</span></div>`;
+    }).join("")}</div>
+    <p class="muted">The Boneyard lesson: stars cost about what the curve says, the overpays came on young TEs and rookie RBs (bought at $40-$120, worth about 60% of that eight months later), and the bargains were prime-age QBs and WRs at $35-$70 and 2nd-4th round picks. ${A.all.filter((a) => a.rank <= A.n && a.base < 5).length} of the ${A.n} lots here should go for under $5, so keep $1 for every open spot and spend the rest on the top ${A.all.filter((a) => a.base >= 20).length} lots.</p>
+
     <h3>Price board</h3>
-    <div class="toolbar"><div class="chips">${posChips}</div>
+    <div class="toolbar"><div class="chips">${posChips}</div><div class="chips"><button class="chip ${tfView.sort === "plan" ? "active" : ""}" data-sort="plan">By price</button><button class="chip ${tfView.sort === "edge" ? "active" : ""}" data-sort="edge">Best edge</button></div>
       <input id="tf-q" type="search" placeholder="Search" value="${esc(tfView.q)}" />
       <label class="muted"><input id="tf-sold" type="checkbox" ${tfView.sold ? "checked" : ""}/> Show sold</label></div>
     <div class="table-wrap"><table id="tf-board"><thead><tr><th class="num">#</th><th>Asset</th><th>Pos</th><th>NFL</th><th class="num">Age</th><th class="num">Value</th>
-      <th class="num" title="Planned price before the auction">Plan $</th><th class="num" title="Planned price rescaled to the money teams have left">Live $</th><th>Winner</th></tr></thead>
+      <th class="num" title="What the room is expected to pay">Plan $</th><th class="num" title="What it is worth in this league by our engine, on the same price curve">Fair $</th><th class="num" title="Fair $ minus Plan $: plus means a likely bargain">Edge</th><th class="num" title="Planned price rescaled to the money teams have left">Live $</th><th>Winner</th></tr></thead>
       <tbody>${rows.map(row).join("")}</tbody></table></div>
     <p class="muted">Value is the engine value for this league's scoring (superflex, TE 1.75 per catch, RB first-down bonus). Each 2027 pick kicker is valued at its slot; 1.01 is Jeremiah Smith.
-      Plan $ spreads the league's ${tfMoney(TF.teams * TF.budget)} over the ${A.n} assets that will sell (${TF.teams} × ${TF.regular} players plus ${TF.picks} picks): $1 each, plus a share of the rest by value above the ${A.n + 1}th-best asset (${fmt(A.repl)}).
+      Plan $ is what the room is expected to pay: market value (sites average) on the price curve The Boneyard's $500 startup auction actually showed, rescaled to ${tfMoney(TF.teams * TF.budget)} over ${A.n} lots, with half of that room's position habits (RBs went about 17% over, QBs 16% under, trimmed here for 14-team superflex). Fair $ is our engine value for this league's scoring on the same curve, and Edge is the gap.
       Live $ rescales what's left to the money still out there${mine ? `; red means it's over your max bid` : ""}. Use it as a guide to where the room is, not a promise of what a player will go for.</p>
     <div class="toolbar"><button id="tf-copy" class="chip">Copy log</button><button id="tf-import" class="chip">Import log</button><button id="tf-reset" class="chip">Clear log</button><span id="tf-io" class="muted"></span></div>
     <textarea id="tf-io-box" rows="3" style="width:100%" class="hidden" placeholder="Paste a copied log here, then press Import log again"></textarea>`;
@@ -285,6 +334,7 @@ async function renderAuction() {
   el.querySelectorAll(".tf-undo").forEach((b) => (b.onclick = () => save((x) => { x.sales.splice(Number(b.dataset.k), 1); })));
   el.querySelectorAll(".tf-unmove").forEach((b) => (b.onclick = () => save((x) => { x.moves.splice(Number(b.dataset.k), 1); })));
   el.querySelectorAll("[data-pos]").forEach((b) => (b.onclick = () => { tfView.pos = b.dataset.pos; redraw(); }));
+  el.querySelectorAll("[data-sort]").forEach((b) => (b.onclick = () => { tfView.sort = b.dataset.sort; redraw(); }));
   $("#tf-q").addEventListener("change", (e) => { tfView.q = e.target.value; redraw(); });
   $("#tf-sold").onchange = (e) => { tfView.sold = e.target.checked; redraw(); };
   $("#tf-copy").onclick = async () => {
