@@ -275,7 +275,7 @@ async function renderAuction() {
     <div class="stats">${TF_TIERS.map(([min, label], k) => {
       const hi = k ? TF_TIERS[k - 1][0] : Infinity, xs = A.all.filter((a) => a.rank <= A.n && a.base >= min && a.base < hi);
       const money = xs.reduce((t, a) => t + a.base, 0);
-      return `<div><label>${label} ${k ? `$${min}-${hi - 1}` : `$${min}+`}</label><b>${xs.length} lots</b><span class="muted">${Math.round((100 * money) / (TF.teams * TF.budget))}% of the money</span></div>`;
+      return `<div><label>${label} ${k ? `$${Math.max(1, min)}-${hi - 1}` : `$${min}+`}</label><b>${xs.length} lots</b><br><span class="muted">${Math.round((100 * money) / (TF.teams * TF.budget))}% of the money</span></div>`;
     }).join("")}</div>
     <p class="muted">The Boneyard lesson: stars cost about what the curve says, the overpays came on young TEs and rookie RBs (bought at $40-$120, worth about 60% of that eight months later), and the bargains were prime-age QBs and WRs at $35-$70 and 2nd-4th round picks. ${A.all.filter((a) => a.rank <= A.n && a.base < 5).length} of the ${A.n} lots here should go for under $5, so keep $1 for every open spot and spend the rest on the top ${A.all.filter((a) => a.base >= 20).length} lots.</p>
 
