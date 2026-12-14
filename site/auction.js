@@ -34,7 +34,19 @@ const TF_SPOTS = TF.regular + TF.kickerSpots;
 // Boneyard startup auction, every winning price high to low ("price x count").
 const TF_BONEYARD = "126,123,120,118,117x2,113x2,110,106,103x2,100,99x2,98,96,92,86,82,81,80,78,75,72,70x2,68,66,61,58,57,56,53x2,52,51x4,49,48,47x2,46x2,45x4,42x2,40x2,39,38,37,36x2,35x3,34x2,33x2,31x3,30x4,29x3,28,27x2,26x2,25,23,21x2,20,19,18x3,17x4,16x3,15x4,14x3,13x4,11x5,10x5,9x6,8x5,7x11,6x6,5x10,4x16,3x16,2x26,1x158"
   .split(",").flatMap((t) => { const [v, n] = t.split("x"); return Array(Number(n || 1)).fill(Number(v)); });
-const TF_CURVE = { power: 1.05, blend: 0.35, pos: { QB: 0.975, RB: 1.08, WR: 0.97, TE: 1.35, PICK: 1 }, latePicks: 0.9 };
+// Room habits from Boneyard at half strength (QB 0.84 -> 0.92, RB 1.17 -> 1.085, WR 0.95 ->
+// 0.975) plus the TE premium; 14-team scarcity is applied on top (tfScarcity).
+const TF_CURVE = { power: 1.05, blend: 0.35, pos: { QB: 0.92, RB: 1.085, WR: 0.975, TE: 1.35, PICK: 1 }, latePicks: 0.9 };
+// Dynasty Mirage's startup (12 teams, same scoring and starters, drafted Oct-Nov 2026) as a
+// second, recent market signal. It was a shotgun start with 2026 still to win, so win-now
+// veterans went early: its weight falls with age (30% at 25 and under, 20% at 26-28,
+// 10% at 29+). Kickers there were 2027 picks (the Nth kicker = pick N of 48).
+const TF_MIRAGE_DRAFT = "1420817566355443712";
+const tfAdpWeight = (a) => (a.kind === "pick" ? 0.25 : (a.age || 30) <= 25 ? 0.3 : a.age <= 28 ? 0.2 : 0.1);
+// Fair $ blend: current engine value (dynasty, multi-year) and 2027 production over a
+// 14-team replacement, mapped by rank onto the value scale.
+const TF_FAIR_2027 = 0.3;
+let tfMirage = null;
 // Price tiers by planned cost.
 const TF_TIERS = [[100, "Elite"], [50, "Core"], [20, "Starter"], [5, "Depth"], [0, "Dart"]];
 const tfTier = (p) => TF_TIERS.find(([min]) => p >= min)[1];
@@ -110,8 +122,8 @@ const tfMoney = (n) => `$${Math.round(n).toLocaleString()}`;
 // 2027 rookies: each pick is the class prospect at that slot by this league's values
 // (1.01 = Jeremiah Smith), projected from our research tier as a rank at his position,
 // with a first-year ramp.
-const TF_AGE_CURVES = { QB: [25, 33, 0.06, 0.08], RB: [22, 26, 0.08, 0.16], WR: [23, 29, 0.08, 0.1], TE: [25, 30, 0.1, 0.1] };
-const TF_YEAR2 = { QB: 1.19, RB: 1.05, WR: 1.11, TE: 1.29 }, TF_YEAR3 = { QB: 1.05, RB: 1, WR: 1, TE: 1.11 };
+const TF_AGE_CURVES = { QB: [25, 33, 0.06, 0.08], RB: [22, 26, 0.08, 0.1], WR: [23, 29, 0.08, 0.1], TE: [25, 30, 0.1, 0.1] };
+const TF_YEAR2 = { QB: 1.19, RB: 1.05, WR: 1.11, TE: 1.29 }, TF_YEAR3 = { QB: 1.05, RB: 1, WR: 1.04, TE: 1.11 };
 const TF_RAMP1 = { QB: 0.6, RB: 0.85, WR: 0.7, TE: 0.5 }, TF_RAMP1_ELITE = { QB: 0.8, RB: 0.95, WR: 0.9, TE: 0.7 };
 const TF_TIER_RANK = [null, 0.5, 1, 1.75, 2.5, 3.5];
 let tfDevy = null;
@@ -130,8 +142,11 @@ function tfOutlook(d) {
     if (top.length) starter[pos] = top[top.length >> 1];
   });
   const levelOf = (p) => {
-    const g = p.games || {}, parts = [[g.ppg, g.games, sw.last ?? 1], [g.ppg_last, g.games_last, sw.two_ago ?? 0.4]]
+    // A 2nd-year player's last season was his rookie year, which says less about him now.
+    const g = p.games || {}, parts = [[g.ppg, g.games, sw.last ?? 1], [g.ppg_last, g.games_last, (sw.two_ago ?? 0.4) * (p.exp === 1 ? 0.35 : 1)]]
       .filter(([v, n]) => v != null && n > 0).map(([v, n, w]) => [v, w * Math.min(17, n)]);
+    // Recent form (last few games) counts like four extra games: where a player is now, going into 2027.
+    if (g.recent != null && g.games >= 4) parts.push([g.recent, (sw.last ?? 1) * 4]);
     const wt = parts.reduce((t, x) => t + x[1], 0);
     return wt ? parts.reduce((t, x) => t + x[0] * x[1], 0) / wt : p.ppg || p.ros_ppg || 0;
   };
@@ -157,7 +172,7 @@ function tfOutlook(d) {
     }
     const av = ((model.backtest || {}).availability || {})[p.pos], r = repl[p.pos] || 0;
     const k1 = Math.min(0.97, (stab[p.pos] ?? 0.7) / ((av && av.mean) || 0.75));
-    const nEff = Math.max(1, ((g.games || 0) * (sw.last ?? 1) + (g.games_last || 0) * (sw.two_ago ?? 0.4)) / 17);
+    const nEff = Math.max(1, ((g.games || 0) * (sw.last ?? 1) + (g.games_last || 0) * (sw.two_ago ?? 0.4) * (p.exp === 1 ? 0.35 : 1)) / 17);
     const k = (nEff * k1) / (1 + (nEff - 1) * k1);
     if (x > r) { const y = r + k * (x - r); why.push(`regression ${(y - x).toFixed(1)}`); x = y; }
     if (p.exp === 0 && TF_YEAR2[p.pos]) { x *= TF_YEAR2[p.pos]; why.push(`year-2 jump ×${TF_YEAR2[p.pos]}`); }
@@ -190,10 +205,26 @@ function tfOutlook(d) {
 }
 
 // Every asset on the board with its value and planned price.
-function tfAssets(d) {
+// 14-team starters by 2027 points: QB 1 + SF (28), RB 2, WR 3, TE 1, then 3 flex from the
+// best remaining RB/WR/TE. Replacement = the best player left out at each position.
+// Ranked by weekly points: per-game points times the share of weeks he actually played
+// the last two seasons, so a backup with a few good spot starts isn't mistaken for a
+// starter. That's what makes the 29th QB (the first not starting here) a real drop-off.
+function tfStarters(players, teams) {
+  const by = {}, wk = (a) => a.ppg * (a.share ?? 1);
+  ["QB", "RB", "WR", "TE"].forEach((p) => (by[p] = players.filter((a) => a.pos === p).sort((x, y) => wk(y) - wk(x))));
+  const take = { QB: 2 * teams, RB: 2 * teams, WR: 3 * teams, TE: teams };
+  const flex = [...by.RB.slice(take.RB), ...by.WR.slice(take.WR), ...by.TE.slice(take.TE)].sort((x, y) => wk(y) - wk(x)).slice(0, 3 * teams);
+  flex.forEach((a) => (take[a.pos] += 1));
+  const repl = {};
+  Object.keys(by).forEach((p) => { const r = by[p][take[p]] || by[p][by[p].length - 1]; repl[p] = r ? wk(r) : 0; });
+  return { repl, take };
+}
+function tfAssets(d, mirage) {
   const out = tfOutlook(d);
   const players = d.players.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos) && p.value > 0)
-    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, ...(({ ppg, why, avail }) => ({ ppg, why, avail }))(out.one(p)), ppg26: (p.games || {}).ppg ?? p.ppg ?? 0, kind: "player" }));
+    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, ...(({ ppg, why, avail }) => ({ ppg, why, avail }))(out.one(p)), ppg26: (p.games || {}).ppg ?? p.ppg ?? 0,
+      share: Math.min(1, (((p.games || {}).games || 0) + 0.5 * ((p.games || {}).games_last || 0)) / (Math.max(1, (Number(d.week) || 14) - 1) + 8.5)), kind: "player" }));
   // 2027 picks: stretch the source league's linear slot curve over 56 slots.
   const rd = d.rookie_draft || {};
   const board = (rd.board || []).filter((b) => b.round <= 4).sort((a, b) => a.overall - b.overall);
@@ -233,15 +264,46 @@ function tfAssets(d) {
     s.forEach((a, i) => { a[out] = i < n ? (1 - TF_CURVE.blend) * (1 + (pool * w[i]) / tot) + TF_CURVE.blend * rankCurve[i] : 1; });
     return repl;
   };
+  // 14-team scarcity: how much more a starter is worth over replacement with 14 teams than
+  // with 12 (the sites price 12-team superflex), per position, normalized; half goes to
+  // what the room pays (Plan $), all of it to Fair $ through the 2027 production value.
+  const pl = players.filter((a) => a.ppg > 0);
+  const S14 = tfStarters(pl, TF.teams), S12 = tfStarters(pl, 12), scar = {};
+  ["QB", "RB", "WR", "TE"].forEach((p) => {
+    const top = pl.filter((a) => a.pos === p).sort((x, y) => y.ppg - x.ppg).slice(0, S12.take[p]);
+    const v14 = top.reduce((t, a) => t + Math.max(0, a.ppg - S14.repl[p]), 0), v12 = top.reduce((t, a) => t + Math.max(0, a.ppg - S12.repl[p]), 0);
+    scar[p] = v12 > 0 ? v14 / v12 : 1;
+  });
+  const mean = ["QB", "RB", "WR", "TE"].reduce((t, p) => t + scar[p], 0) / 4;
+  Object.keys(scar).forEach((p) => (scar[p] /= mean));
+  // 2027 production value: points over the 14-team replacement for a season, ranked and
+  // mapped onto the engine's value scale so it can be blended with value.
+  const vals = players.map((a) => a.value).sort((x, y) => y - x);
+  const prod = players.map((a) => ({ a, v: Math.max(0, (a.ppg - (S14.repl[a.pos] || 0))) })).sort((x, y) => y.v - x.v);
+  prod.forEach((x, i) => { x.a.prodValue = x.v > 0 ? vals[i] || 0 : 0; x.a.vor27 = x.v; });
+  players.forEach((a) => { a.fairScore = (1 - TF_FAIR_2027) * a.value + TF_FAIR_2027 * a.prodValue; });
+  picks.forEach((a) => { a.fairScore = a.value; });
+  // Mirage ADP: a pick number there means "the Nth best asset" in that room; read it as the
+  // market value of the Nth asset here today.
+  const mk = all.map((a) => a.market || a.value).sort((x, y) => y - x);
+  if (mirage) {
+    all.forEach((a) => {
+      const no = a.kind === "pick" ? mirage.picks[Math.round(((a.overall - 1) * (mirage.picks.length - 1)) / (TF.picks - 1))] : mirage.players.get(String(a.id));
+      if (!no) return;
+      a.adp = no; a.adpValue = mk[Math.min(mk.length - 1, no - 1)];
+    });
+  }
   all.forEach((a) => {
-    const m = a.kind === "pick" ? a.value * (a.round > 1 ? TF_CURVE.latePicks : 1) : (a.market || a.value) * (TF_CURVE.pos[a.pos] || 1);
+    const base = a.kind === "pick" ? a.value : a.market || a.value;
+    const blended = a.adpValue ? (1 - tfAdpWeight(a)) * base + tfAdpWeight(a) * a.adpValue : base;
+    const m = a.kind === "pick" ? blended * (a.round > 1 ? TF_CURVE.latePicks : 1) : blended * (TF_CURVE.pos[a.pos] || 1) * Math.sqrt(scar[a.pos] || 1);
     a.score = m;
   });
   price("score", "base");
-  const repl = price("value", "fair");
+  const repl = price("fairScore", "fair");
   all.sort((a, b) => b.base - a.base || b.value - a.value);
   all.forEach((a, i) => { a.rank = i + 1; a.edge = a.fair - a.base; a.tier = tfTier(a.base); });
-  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n };
+  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take };
 }
 
 // Each team's money, spots and picks from the log.
@@ -265,18 +327,32 @@ function tfTeams(s, A) {
   return teams;
 }
 
-// Live prices: what's left of the room's money spread over what's left to sell.
+// Live prices: the room teaches the board. Every logged sale is a ratio of price to plan.
+// Ratios are pooled by position and by price tier (Elite, Core, Starter, Depth, Dart), each
+// shrunk toward "on plan" until it has a few sales behind it (weight n / (n + 6)), so one
+// wild bid can't swing a whole position. Unsold lots are repriced by their position and
+// tier habits, then all of them are scaled so they add up to the money teams have left.
 function tfLive(s, A, teams) {
   const sold = new Set(s.sales.map((x) => x.id));
   const left = A.all.filter((a) => !sold.has(a.id));
   const slots = Math.max(0, A.n - s.sales.length);
   const cash = teams.reduce((t, x) => t + Math.max(0, x.left), 0);
+  const pool = {};
+  s.sales.forEach((x) => {
+    const a = A.byId.get(x.id); if (!a || a.base < 3) return; // $1-$2 lots say little about the room
+    const r = Math.log(Math.max(0.2, x.price / a.base));
+    [`pos:${a.pos}`, `tier:${a.tier}`, "all"].forEach((k) => { const b = (pool[k] ||= { n: 0, sum: 0, paid: 0, plan: 0 }); b.n += 1; b.sum += r; b.paid += x.price; b.plan += a.base; });
+  });
+  const habit = (k) => { const b = pool[k]; return b ? Math.exp((b.sum / b.n) * (b.n / (b.n + 6))) : 1; };
+  const overall = habit("all");
+  const adj = (a) => (habit(`pos:${a.pos}`) * habit(`tier:${a.tier}`)) / overall; // position and tier habits beyond the room's overall mood
   const top = left.slice(0, slots);
-  const planned = top.reduce((t, a) => t + (a.base - 1), 0);
+  const planned = top.reduce((t, a) => t + (a.base - 1) * adj(a), 0);
   const spare = cash - slots;
   const factor = s.sales.length && planned > 0 ? Math.max(0, spare) / planned : 1;
-  const live = new Map(left.map((a, i) => [a.id, i < slots ? 1 + (a.base - 1) * factor : 1]));
-  return { live, factor, cash, slots, sold };
+  const live = new Map(left.map((a, i) => [a.id, i < slots ? 1 + (a.base - 1) * adj(a) * factor : 1]));
+  const raw = factor * (planned / Math.max(1, top.reduce((t, a) => t + (a.base - 1), 0)));
+  return { live, factor: s.sales.length ? raw : 1, cash, slots, sold, pool, habit };
 }
 
 function tfMatch(A, text) {
@@ -288,6 +364,33 @@ function tfMatch(A, text) {
   return A.all.find((a) => key(a) === q) || A.all.find((a) => key(a).startsWith(q)) || A.all.find((a) => key(a).includes(q)) || null;
 }
 
+
+// How the room is bidding: position and tier habits, and each team's style.
+function tfRoomRead(s, A, teams, L) {
+  const pct = (h) => { const v = Math.round((h - 1) * 100); return v === 0 ? "on plan" : `${v > 0 ? "+" : ""}${v}%`; };
+  const cls = (h) => (h > 1.04 ? "down" : h < 0.96 ? "up" : "muted");
+  const sc = ["QB", "RB", "WR", "TE"].map((p) => `${p} ×${A.scar[p].toFixed(2)}`).join(" · ");
+  const scarLine = `<p class="muted">14-team scarcity (starter points over replacement here vs a 12-team league, half of it in Plan $): ${sc}. In 2027 the ${A.take27.QB + 1}th QB, the first one not starting, projects ${A.repl27.QB.toFixed(1)} a game, so every starting QB here is worth more than the 12-team sites say.</p>`;
+  if (!s.sales.length) return `<h3>Room read</h3>${scarLine}<p class="muted">Once sales are logged this shows how the room is bidding by position, tier and team, and the live prices follow it.</p>`;
+  const chip = (k, label) => { const b = L.pool[k]; if (!b) return ""; const h = L.habit(k); return `<div><label>${label} (${b.n})</label><b class="${cls(h)}">${pct(h)}</b></div>`; };
+  const pos = ["QB", "RB", "WR", "TE", "PICK"].map((p) => chip(`pos:${p}`, p)).join("");
+  const tiers = TF_TIERS.map(([, t]) => chip(`tier:${t}`, t)).join("");
+  const style = teams.map((t) => {
+    const won = t.players.concat(t.picks), plan = won.reduce((x, a) => x + a.base, 0), paid = won.reduce((x, a) => x + a.price, 0);
+    const qbs = t.players.filter((a) => a.pos === "QB").length, young = won.filter((a) => a.kind === "pick" || (a.age || 99) <= 25).length;
+    const tag = !won.length ? "hasn't bought" : paid > plan * 1.12 ? "aggressive" : paid < plan * 0.9 ? "bargain hunter" : "on plan";
+    const lean = !won.length ? "" : young / won.length >= 0.6 ? "youth" : young / won.length <= 0.3 ? "win now" : "mixed";
+    return `<li><span><b>${esc(t.name)}</b> <span class="muted">${tag}${lean ? ` · ${lean}` : ""}${won.length ? ` · ${qbs} QB` : ""}</span></span><span>${won.length ? `${tfMoney(paid)} on ${tfMoney(plan)} plan · ` : ""}${tfMoney(t.left)} left · max ${tfMoney(Math.max(0, t.maxBid))}</span></li>`;
+  }).join("");
+  const qbNeed = teams.filter((t) => t.players.filter((a) => a.pos === "QB").length < 2).length;
+  const qbLeft = A.all.filter((a) => a.pos === "QB" && !L.sold.has(a.id) && a.base >= 10).length;
+  return `<h3>Room read</h3>
+    <p class="muted">${s.sales.length} sales logged. Percentages are price against plan, after shrinking small samples. The live prices below already follow them.</p>
+    <div class="stats">${pos}</div><div class="stats" style="margin-top:8px">${tiers}</div>
+    <p class="${qbNeed > qbLeft ? "down" : "muted"}">${qbNeed} teams still need a 2nd starting QB and ${qbLeft} QBs worth $10+ are left.${qbNeed > qbLeft ? " QB prices should climb from here." : ""}</p>
+    ${scarLine}
+    <details><summary>Each team's style</summary><ul class="card">${style}</ul></details>`;
+}
 
 // ---------- Planner: targets, budget and lineups that adapt to the sales log ----------
 // Your roster = what your team has won in the log + your targets (each at your max bid).
@@ -453,13 +556,23 @@ async function renderAuction() {
       tfDevy = new Map(Object.values(dv.classes || {}).flat().map((r) => [String(r.name || "").toLowerCase().replace(/[^a-z]/g, ""), r]));
     } catch (e) { tfDevy = new Map(); console.error(`devy notes: ${e.message || e}`); }
   }
+  if (!tfMirage) {
+    try {
+      const rows = await sleeperGet(`draft/${TF_MIRAGE_DRAFT}/picks`);
+      const players = new Map(), picks = [];
+      (rows || []).sort((a, b) => a.pick_no - b.pick_no).forEach((r) => {
+        if ((r.metadata || {}).position === "K") picks.push(r.pick_no); else players.set(String(r.player_id), r.pick_no);
+      });
+      tfMirage = { players, picks: picks.slice(0, 48) };
+    } catch (e) { tfMirage = { players: new Map(), picks: [] }; console.error(`mirage draft: ${e.message || e}`); }
+  }
   await tfSyncMembers();
   const s = tfLoad();
   const fromSleeper = (i) => !!tfLeague.names[i];
   tfLeague.names.forEach((n, i) => { if (n) s.names[i] = n; });
   if (s.mine == null && tfLeague.me != null) s.mine = tfLeague.me;
   const joined = tfLeague.names.filter(Boolean).length;
-  const A = tfAssets(tfData);
+  const A = tfAssets(tfData, tfMirage && tfMirage.players.size ? tfMirage : null);
   const teams = tfTeams(s, A);
   const L = tfLive(s, A, teams);
   const mine = s.mine != null ? teams[s.mine] : null;
@@ -472,7 +585,7 @@ async function renderAuction() {
   const row = (a) => {
     const sold = saleOf.get(a.id), live = L.live.get(a.id);
     const afford = mine && !sold && live != null ? (live <= mine.maxBid ? "" : ` class="down"`) : "";
-    return `<tr class="${sold ? "muted" : ""}"><td class="num">${a.rank}</td><td class="name">${esc(a.name)}${a.note ? ` <span class="muted">(${esc(a.note)})</span>` : ""}</td>
+    return `<tr class="${sold ? "muted" : ""}"><td class="num">${a.rank}</td><td class="name"${a.adp ? ` title="Mirage startup: pick ${a.adp} (${Math.ceil(a.adp / 12)}.${String(((a.adp - 1) % 12) + 1).padStart(2, "0")})"` : ""}>${esc(a.name)}${a.note ? ` <span class="muted">(${esc(a.note)})</span>` : ""}${a.adp ? ` <span class="muted small">M${a.adp}</span>` : ""}</td>
       <td><span class="pos pos-${a.pos}">${a.pos}</span></td><td class="muted">${esc(a.team)}</td><td class="num muted">${a.age ? Number(a.age).toFixed(0) : ""}</td>
       <td class="num">${fmt(a.value)}</td><td class="num" title="${esc(a.why || "")}">${a.ppg ? `${a.ppg.toFixed(1)}${a.ppg26 ? ` <span class="${a.ppg >= a.ppg26 + 0.5 ? "up" : a.ppg <= a.ppg26 - 0.5 ? "down" : "muted"}">${a.ppg >= a.ppg26 ? "↑" : "↓"}</span>` : ""}` : ""}</td><td class="num" title="${a.tier}">${tfMoney(a.base)}</td><td class="num muted">${tfMoney(a.fair)}</td>
       <td class="num ${a.edge >= 3 ? "up" : a.edge <= -3 ? "down" : "muted"}">${a.edge >= 0 ? "+" : "−"}${tfMoney(Math.abs(a.edge))}</td>
@@ -507,6 +620,7 @@ async function renderAuction() {
       ${mine ? `<div><label>Your max bid</label><b>${tfMoney(Math.max(0, mine.maxBid))}</b></div>` : ""}
     </div>
 
+    ${tfRoomRead(s, A, teams, L)}
     ${tfPlanner(s, A, teams, L)}
 
     <h3>Log a sale</h3>
@@ -552,7 +666,7 @@ async function renderAuction() {
       <th class="num" title="What the room is expected to pay">Plan $</th><th class="num" title="What it is worth in this league by our engine, on the same price curve">Fair $</th><th class="num" title="Fair $ minus Plan $: plus means a likely bargain">Edge</th><th class="num" title="Planned price rescaled to the money teams have left">Live $</th><th>Winner</th></tr></thead>
       <tbody>${rows.map(row).join("")}</tbody></table></div>
     <p class="muted">Value is the engine value for this league's scoring (superflex, TE 1.75 per catch, RB first-down bonus). Each 2027 pick kicker is valued at its slot; 1.01 is Jeremiah Smith.
-      Plan $ is what the room is expected to pay: market value (sites average) on the price curve The Boneyard's $500 startup auction actually showed, rescaled to ${tfMoney(TF.teams * TF.budget)} over ${A.n} lots, with half of that room's position habits (RBs went about 17% over, QBs 16% under, trimmed here for 14-team superflex) and the TE premium that room paid (TEs went for 1.64x their plain market value). Fair $ is our engine value for this league's scoring on the same curve, and Edge is the gap.
+      Plan $ is what the room is expected to pay: today's market value (sites average) blended with where the player went in Dynasty Mirage's startup (M = Mirage pick; 30% weight at 25 and under, 10% at 29+, since that startup still had 2026 to win), on the price curve The Boneyard's $500 auction showed, rescaled to ${tfMoney(TF.teams * TF.budget)} over ${A.n} lots, with half of that room's position habits, the TE premium it paid and half the 14-team scarcity. Fair $ is 70% our engine value for this league's scoring and 30% projected 2027 points over a 14-team replacement, on the same curve. Edge is the gap.
       Live $ rescales what's left to the money still out there${mine ? `; red means it's over your max bid` : ""}. Use it as a guide to where the room is, not a promise of what a player will go for.</p>
     <div class="toolbar"><button id="tf-copy" class="chip">Copy log</button><button id="tf-import" class="chip">Import log</button><button id="tf-reset" class="chip">Clear log</button><span id="tf-io" class="muted"></span></div>
     <textarea id="tf-io-box" rows="3" style="width:100%" class="hidden" placeholder="Paste a copied log here, then press Import log again"></textarea>`;
