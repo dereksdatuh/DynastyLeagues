@@ -95,9 +95,12 @@ const tfMoney = (n) => `$${Math.round(n).toLocaleString()}`;
 // 2. Role: the engine's role multiplier (snap/target/carry share trend; swings mostly fade).
 // 3. Age: one year along the position or archetype curve (growth before the peak,
 //    decline after, steepest for RBs; rushing QBs on their own fitted curve).
-// 4. Regression: a player above an ordinary starter (the median starter at his position)
-//    keeps only his position's backtested share of that edge next season (QB 73%, WR 69%,
-//    RB 60%, TE 59%), as the site's Future lineups do.
+// 4. Regression: a player keeps his position's backtested share of his points over
+//    replacement next season. The backtest's share (QB 73%, WR 69%, RB 60%, TE 59%) counts
+//    missed games, so it's divided by the backtest's games-played rate (QB 72%, RB 72%,
+//    WR 77%, TE 76%) to get the per-game share (RB ~83%, WR ~89%, TE ~77%, QB ~97%);
+//    missed games show as availability instead. A level built on more than one season is
+//    surer, so the share rises with seasons of evidence (Spearman-Brown).
 // 5. Year-2 jump: 2026 rookies take the next step of the rookie ramp (QB +19%, TE +29%,
 //    WR +11%, RB +5%), and 2025 rookies the last step.
 // 6. News: 20% from what the market (sites average) says, as the points of the players
@@ -114,7 +117,7 @@ const TF_TIER_RANK = [null, 0.5, 1, 1.75, 2.5, 3.5];
 let tfDevy = null;
 function tfOutlook(d) {
   const model = d.model || {}, curves = model.archetype_curves || {}, stab = model.stability || {};
-  const sw = (model.backtest || {}).season_weights || { last: 1, two_ago: 0.4 };
+  const repl = model.replacement_ppg || {}, sw = (model.backtest || {}).season_weights || { last: 1, two_ago: 0.4 };
   const curveAt = (pos, age, arch) => {
     const [a, b, g, dd] = curves[arch] || TF_AGE_CURVES[pos] || [24, 28, 0.05, 0.1];
     return age < a ? (1 - g) ** (a - age) : age > b ? Math.max(0, 1 - dd) ** (age - b) : 1;
@@ -152,7 +155,10 @@ function tfOutlook(d) {
       if (Math.abs(f - 1) > 0.005) why.push(`age ${p.age}→${p.age + 1} ×${f.toFixed(2)}`);
       x *= f;
     }
-    const r = starter[p.pos] || 0, k = stab[p.pos] ?? 0.7;
+    const av = ((model.backtest || {}).availability || {})[p.pos], r = repl[p.pos] || 0;
+    const k1 = Math.min(0.97, (stab[p.pos] ?? 0.7) / ((av && av.mean) || 0.75));
+    const nEff = Math.max(1, ((g.games || 0) * (sw.last ?? 1) + (g.games_last || 0) * (sw.two_ago ?? 0.4)) / 17);
+    const k = (nEff * k1) / (1 + (nEff - 1) * k1);
     if (x > r) { const y = r + k * (x - r); why.push(`regression ${(y - x).toFixed(1)}`); x = y; }
     if (p.exp === 0 && TF_YEAR2[p.pos]) { x *= TF_YEAR2[p.pos]; why.push(`year-2 jump ×${TF_YEAR2[p.pos]}`); }
     else if (p.exp === 1 && TF_YEAR3[p.pos] > 1) { x *= TF_YEAR3[p.pos]; why.push(`year-3 step ×${TF_YEAR3[p.pos]}`); }
