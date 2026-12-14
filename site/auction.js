@@ -9,8 +9,9 @@
 //   average), because the Boneyard prices tracked market value almost linearly above
 //   replacement (best fit: price ~ (value - replacement)^1.05). Each position gets half of
 //   the over/underpay the Boneyard room showed (QB 0.84, RB 1.17, WR 0.95 of fit), with the
-//   QB discount trimmed for 14-team superflex scarcity (28 starting QBs needed, not 24). TE
-//   gets no market bump: Boneyard's TE overpay was the TE premium, which our values carry.
+//   QB discount trimmed for 14-team superflex scarcity (28 starting QBs needed, not 24). TEs
+//   went for 1.64x their (non-TE-premium) market value there because the room priced in the
+//   1.75 TE catch; this league has the same TE scoring, so TE market value gets x1.35.
 //   2nd-4th round picks get 0.9: they went cheap there and outperformed what was paid.
 // - That value curve is blended 65/35 with Boneyard's actual price-by-rank curve, rescaled
 //   to this league's $7,000 over 336 lots, so the shape (how fast prices fall off after the
@@ -33,7 +34,7 @@ const TF_SPOTS = TF.regular + TF.kickerSpots;
 // Boneyard startup auction, every winning price high to low ("price x count").
 const TF_BONEYARD = "126,123,120,118,117x2,113x2,110,106,103x2,100,99x2,98,96,92,86,82,81,80,78,75,72,70x2,68,66,61,58,57,56,53x2,52,51x4,49,48,47x2,46x2,45x4,42x2,40x2,39,38,37,36x2,35x3,34x2,33x2,31x3,30x4,29x3,28,27x2,26x2,25,23,21x2,20,19,18x3,17x4,16x3,15x4,14x3,13x4,11x5,10x5,9x6,8x5,7x11,6x6,5x10,4x16,3x16,2x26,1x158"
   .split(",").flatMap((t) => { const [v, n] = t.split("x"); return Array(Number(n || 1)).fill(Number(v)); });
-const TF_CURVE = { power: 1.05, blend: 0.35, pos: { QB: 0.975, RB: 1.08, WR: 0.97, TE: 1, PICK: 1 }, latePicks: 0.9 };
+const TF_CURVE = { power: 1.05, blend: 0.35, pos: { QB: 0.975, RB: 1.08, WR: 0.97, TE: 1.35, PICK: 1 }, latePicks: 0.9 };
 // Price tiers by planned cost.
 const TF_TIERS = [[100, "Elite"], [50, "Core"], [20, "Starter"], [5, "Depth"], [0, "Dart"]];
 const tfTier = (p) => TF_TIERS.find(([min]) => p >= min)[1];
@@ -286,7 +287,7 @@ async function renderAuction() {
       <th class="num" title="What the room is expected to pay">Plan $</th><th class="num" title="What it is worth in this league by our engine, on the same price curve">Fair $</th><th class="num" title="Fair $ minus Plan $: plus means a likely bargain">Edge</th><th class="num" title="Planned price rescaled to the money teams have left">Live $</th><th>Winner</th></tr></thead>
       <tbody>${rows.map(row).join("")}</tbody></table></div>
     <p class="muted">Value is the engine value for this league's scoring (superflex, TE 1.75 per catch, RB first-down bonus). Each 2027 pick kicker is valued at its slot; 1.01 is Jeremiah Smith.
-      Plan $ is what the room is expected to pay: market value (sites average) on the price curve The Boneyard's $500 startup auction actually showed, rescaled to ${tfMoney(TF.teams * TF.budget)} over ${A.n} lots, with half of that room's position habits (RBs went about 17% over, QBs 16% under, trimmed here for 14-team superflex). Fair $ is our engine value for this league's scoring on the same curve, and Edge is the gap.
+      Plan $ is what the room is expected to pay: market value (sites average) on the price curve The Boneyard's $500 startup auction actually showed, rescaled to ${tfMoney(TF.teams * TF.budget)} over ${A.n} lots, with half of that room's position habits (RBs went about 17% over, QBs 16% under, trimmed here for 14-team superflex) and the TE premium that room paid (TEs went for 1.64x their plain market value). Fair $ is our engine value for this league's scoring on the same curve, and Edge is the gap.
       Live $ rescales what's left to the money still out there${mine ? `; red means it's over your max bid` : ""}. Use it as a guide to where the room is, not a promise of what a player will go for.</p>
     <div class="toolbar"><button id="tf-copy" class="chip">Copy log</button><button id="tf-import" class="chip">Import log</button><button id="tf-reset" class="chip">Clear log</button><span id="tf-io" class="muted"></span></div>
     <textarea id="tf-io-box" rows="3" style="width:100%" class="hidden" placeholder="Paste a copied log here, then press Import log again"></textarea>`;
