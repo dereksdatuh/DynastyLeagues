@@ -33,6 +33,7 @@ jobs:
             for w in 12 13 14; do curl -sS $B/league/$id/transactions/$w -o scratch/$id/tx$w.json; done
             for w in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do curl -sS $B/league/$id/matchups/$w -o scratch/$id/m$w.json; done
           done
+          for dr in 1420817566355443712 1304536311494873088; do curl -sS $B/draft/$dr/picks -o scratch/draft_$dr.json; done
           W=$(python -c "import json;print(json.load(open('scratch/nflstate.json'))['week'])")
           curl -sS "https://api.sleeper.app/projections/nfl/2026/$W?season_type=regular&position[]=WR" -o scratch/proj_wr.json
           curl -sS "https://api.sleeper.app/stats/nfl/2026?season_type=regular&position[]=WR" -o scratch/stats_wr.json
@@ -53,4 +54,4 @@ jobs:
           mkdir -p scratch/site && cp site/data/*.json scratch/site/ || true
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add -f scratch/ && git commit -qm "scratch data [skip ci]" && git push -q origin HEAD:claude/deadline-data
-# refresh 2026-12-14T14:33:24.175895
+# refresh 2026-12-14 mirage adp
