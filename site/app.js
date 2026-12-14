@@ -149,6 +149,9 @@ async function login(name) {
     status.textContent = "";
     renderBank();
     await loadLeague(sel.value);
+    const want = new URLSearchParams(location.search).get("tab");
+    const tabBtn = want && document.querySelector(`.tabs button[data-tab="${CSS.escape(want)}"]:not(.hidden)`);
+    if (tabBtn) { tabBtn.click(); tabBtn.scrollIntoView({ inline: "center", block: "nearest" }); }
   } catch (e) {
     status.textContent = e.message || String(e);
     status.classList.add("error");
