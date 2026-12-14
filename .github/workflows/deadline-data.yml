@@ -19,6 +19,11 @@ jobs:
           mkdir -p scratch
           B=https://api.sleeper.app/v1
           curl -sS $B/state/nfl -o scratch/nflstate.json
+          U=$(curl -sS $B/user/DS107 | python -c "import json,sys;print(json.load(sys.stdin)['user_id'])")
+          for y in 2026 2027; do curl -sS $B/user/$U/leagues/nfl/$y -o scratch/ds_leagues_$y.json; done
+          for tf in $(python -c "import json;print(' '.join(l['league_id'] for y in (2026,2027) for l in (json.load(open(f'scratch/ds_leagues_{y}.json')) or []) if 'trading' in (l.get('name') or '').lower()))"); do
+            mkdir -p scratch/tf_$tf; curl -sS $B/league/$tf -o scratch/tf_$tf/league.json; curl -sS $B/league/$tf/users -o scratch/tf_$tf/users.json; curl -sS $B/league/$tf/rosters -o scratch/tf_$tf/rosters.json
+          done
           for id in $(python -c "import json;print(' '.join(l['sleeper_league_id'] for l in json.load(open('data/leagues.json'))['leagues']))"); do
             mkdir -p scratch/$id
             curl -sS $B/league/$id -o scratch/$id/league.json
@@ -48,4 +53,4 @@ jobs:
           mkdir -p scratch/site && cp site/data/*.json scratch/site/ || true
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add -f scratch/ && git commit -qm "scratch data [skip ci]" && git push -q origin HEAD:claude/deadline-data
-# refresh 2026-12-12T12:57:30
+# refresh 2026-12-14T14:33:24.175895
