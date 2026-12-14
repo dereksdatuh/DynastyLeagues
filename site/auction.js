@@ -229,15 +229,15 @@ function tfComplete(base, cash, open, firsts, pool, priceOf, key) {
   let wsum = empty.reduce((t, i) => t + TF_SLOT_W[TF_SLOTS[i][0]], 0) || 1;
   const benchShare = 0.1;
   let pot = Math.max(0, money - (spots - empty.length)) * (1 - benchShare);
-  let starsLeft = st.stars || 0;
+  let starsLeft = Math.max(0, (st.stars || 0) - roster.filter((a) => a.kind === "player" && a.base >= 100).length);
   // Biggest slots first, so leftover money rolls down to the cheaper ones.
   empty.sort((x, y) => TF_SLOT_W[TF_SLOTS[y][0]] - TF_SLOT_W[TF_SLOTS[x][0]]).forEach((i) => {
     const w = TF_SLOT_W[TF_SLOTS[i][0]];
-    let share = (pot * w) / wsum;
+    let share = Math.max(1, (Math.max(0, pot) * w) / wsum);
     if (starsLeft > 0) share = Math.max(share, Math.min(money - reserve(), 150));
     else if (st.stars) share = Math.min(share, 10);
     if (st.cap) share = Math.min(share, st.cap);
-    const cap = Math.min(money - reserve(), share * 1.15 + 1);
+    const cap = Math.max(1, Math.min(money - reserve(), share * 1.15 + 1));
     const fits = TF_SLOTS[i][0] === "SF" ? ["QB"] : TF_SLOTS[i][1]; // superflex: buy a QB for it
     const c = pool.filter((a) => !used.has(a.id) && a.kind === "player" && fits.includes(a.pos) && ok(a) && priceOf(a) <= cap)
       .sort((a, b) => st.score(b, priceOf(b)) - st.score(a, priceOf(a)))[0];
