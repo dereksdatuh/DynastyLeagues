@@ -79,8 +79,9 @@ async function tfSyncMembers() {
 const tfView = { pos: "ALL", q: "", sold: false, sort: "plan", msg: "", pasteMsg: "" };
 
 function tfLoad() {
-  try { return Object.assign({ names: [], mine: null, sales: [], moves: [] }, JSON.parse(localStorageGet(TF.store) || "{}")); }
-  catch { return { names: [], mine: null, sales: [], moves: [] }; }
+  const blank = () => ({ names: [], mine: null, sales: [], moves: [], targets: [], avoid: [], strategy: "value", budget: null });
+  try { return Object.assign(blank(), JSON.parse(localStorageGet(TF.store) || "{}")); }
+  catch { return blank(); }
 }
 function tfSave(s) { localStorageSet(TF.store, JSON.stringify(s)); }
 const tfTeamName = (s, i) => (s.names[i] || "").trim() || `Team ${i + 1}`;
@@ -90,7 +91,7 @@ const tfMoney = (n) => `$${Math.round(n).toLocaleString()}`;
 // Every asset on the board with its value and planned price.
 function tfAssets(d) {
   const players = d.players.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos) && p.value > 0)
-    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, kind: "player" }));
+    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, ppg: p.ppg || p.ros_ppg || 0, kind: "player" }));
   // 2027 picks: stretch the source league's linear slot curve over 56 slots.
   const rd = d.rookie_draft || {};
   const board = (rd.board || []).filter((b) => b.round <= 4).sort((a, b) => a.overall - b.overall);
@@ -182,6 +183,148 @@ function tfMatch(A, text) {
   return A.all.find((a) => key(a) === q) || A.all.find((a) => key(a).startsWith(q)) || A.all.find((a) => key(a).includes(q)) || null;
 }
 
+
+// ---------- Planner: targets, budget and lineups that adapt to the sales log ----------
+// Your roster = what your team has won in the log + your targets (each at your max bid).
+// The lineup builder fills TF's 11 starters (QB, 2 RB, 3 WR, TE, 3 FLEX, SF) by points
+// per game in this league's scoring. "Complete my build" spends what's left on the open
+// starter slots with a strategy, at live prices, then the 4 pick kicker spots and bench,
+// keeping $1 for every other open spot and the 3-first cap. Every sale logged reprices it.
+const TF_SLOTS = [["QB", ["QB"]], ["RB", ["RB"]], ["RB", ["RB"]], ["WR", ["WR"]], ["WR", ["WR"]], ["WR", ["WR"]], ["TE", ["TE"]],
+  ["FLEX", ["RB", "WR", "TE"]], ["FLEX", ["RB", "WR", "TE"]], ["FLEX", ["RB", "WR", "TE"]], ["SF", ["QB", "RB", "WR", "TE"]]];
+// Share of starter money per slot, from where Boneyard's money went (QB-heavy for superflex).
+const TF_SLOT_W = { QB: 0.16, SF: 0.15, RB: 0.1, WR: 0.095, TE: 0.08, FLEX: 0.06 };
+const TF_STRATS = {
+  value: { label: "Best value", note: "Most fair value per dollar: lean into the Edge column.", score: (a, p) => a.fair - p + 0.25 * a.fair },
+  win: { label: "Win now", note: "Points per game first, value second. Ages don't matter.", score: (a, p) => 4 * (a.ppg || 0) + 0.35 * a.fair - 0.35 * p },
+  young: { label: "Young core", note: "Ages 25 and under plus picks, bought on fair value.", ok: (a) => a.kind === "pick" || (a.age || 99) <= 25, score: (a, p) => a.fair - 0.6 * p + 0.3 * a.fair },
+  stars: { label: "Stars and scrubs", note: "Two elite lots up front, then $1-$10 starters.", stars: 2, score: (a, p) => a.fair - 0.5 * p },
+  balanced: { label: "Balanced", note: "No lot over $80, spread across all 11 starters.", cap: 80, score: (a, p) => a.fair - 0.8 * p + 0.2 * a.fair },
+};
+function tfBestLineup(assets) {
+  const left = assets.filter((a) => a.kind === "player").slice().sort((a, b) => (b.ppg || 0) - (a.ppg || 0) || b.fair - a.fair);
+  const used = new Set();
+  const order = [0, 1, 2, 3, 4, 5, 6, 10, 7, 8, 9]; // fill the one-position slots, then SF, then flex
+  const slots = TF_SLOTS.map(([label]) => ({ label, a: null }));
+  for (const i of order) {
+    const a = left.find((x) => !used.has(x.id) && TF_SLOTS[i][1].includes(x.pos) && (i !== 10 || x.pos === "QB" || !left.some((q) => q.pos === "QB" && !used.has(q.id))));
+    if (a) { used.add(a.id); slots[i].a = a; }
+  }
+  const bench = assets.filter((a) => !used.has(a.id));
+  return { slots, bench, pts: slots.reduce((t, x) => t + (x.a?.ppg || 0), 0) };
+}
+function tfComplete(base, cash, open, firsts, pool, priceOf, key) {
+  const st = TF_STRATS[key] || TF_STRATS.value;
+  const roster = base.slice(), bought = [];
+  let money = cash, spots = open, nFirsts = firsts;
+  const ok = (a) => (!st.ok || st.ok(a)) && (a.kind !== "pick" || a.round > 1 || nFirsts < TF.firstCap);
+  const take = (a) => { const p = priceOf(a); roster.push(a); bought.push(a); money -= p; spots -= 1; if (a.kind === "pick" && a.round === 1) nFirsts += 1; used.add(a.id); };
+  const used = new Set(roster.map((a) => a.id));
+  const picksHave = roster.filter((a) => a.kind === "pick").length;
+  const pickNeed = Math.max(0, TF.kickerSpots - picksHave);
+  // Starter slots still empty after what you already have.
+  const empty = tfBestLineup(roster).slots.map((x, i) => (x.a ? null : i)).filter((i) => i != null);
+  const reserve = () => Math.max(0, spots - 1); // $1 for every other open spot
+  let wsum = empty.reduce((t, i) => t + TF_SLOT_W[TF_SLOTS[i][0]], 0) || 1;
+  const benchShare = 0.1;
+  let pot = Math.max(0, money - (spots - empty.length)) * (1 - benchShare);
+  let starsLeft = st.stars || 0;
+  // Biggest slots first, so leftover money rolls down to the cheaper ones.
+  empty.sort((x, y) => TF_SLOT_W[TF_SLOTS[y][0]] - TF_SLOT_W[TF_SLOTS[x][0]]).forEach((i) => {
+    const w = TF_SLOT_W[TF_SLOTS[i][0]];
+    let share = (pot * w) / wsum;
+    if (starsLeft > 0) share = Math.max(share, Math.min(money - reserve(), 150));
+    else if (st.stars) share = Math.min(share, 10);
+    if (st.cap) share = Math.min(share, st.cap);
+    const cap = Math.min(money - reserve(), share * 1.15 + 1);
+    const c = pool.filter((a) => !used.has(a.id) && a.kind === "player" && TF_SLOTS[i][1].includes(a.pos) && ok(a) && priceOf(a) <= cap)
+      .sort((a, b) => st.score(b, priceOf(b)) - st.score(a, priceOf(a)))[0];
+    wsum -= w;
+    if (c) { pot -= priceOf(c); take(c); if (starsLeft > 0) starsLeft -= 1; } else { pot -= 0; }
+  });
+  // Pick kicker spots, then bench, with what's left.
+  for (let k = 0; k < pickNeed && spots > 0; k++) {
+    const cap = Math.max(1, Math.min(money - reserve(), (money - reserve()) * 0.35));
+    const c = pool.filter((a) => !used.has(a.id) && a.kind === "pick" && ok(a) && priceOf(a) <= cap).sort((a, b) => st.score(b, priceOf(b)) - st.score(a, priceOf(a)))[0];
+    if (c) take(c); else break;
+  }
+  while (spots > 0) {
+    const cap = money - reserve();
+    if (cap < 2) break;
+    const c = pool.filter((a) => !used.has(a.id) && ok(a) && priceOf(a) >= 2 && priceOf(a) <= Math.min(cap, Math.max(2, cap * 0.5)))
+      .sort((a, b) => (b.fair - priceOf(b)) - (a.fair - priceOf(a)))[0];
+    if (!c) break;
+    take(c);
+  }
+  const darts = Math.max(0, spots);
+  money -= darts;
+  return { roster, bought, darts, left: money, lineup: tfBestLineup(roster) };
+}
+
+function tfPlanner(s, A, teams, L) {
+  const me = s.mine != null ? teams[s.mine] : null;
+  const priceLive = (a) => Math.max(1, Math.round(L.live.get(a.id) ?? a.base));
+  const won = me ? me.players.concat(me.picks).map((a) => ({ ...a, paid: a.price })) : [];
+  const targets = (s.targets || []).map((t) => ({ t, a: A.byId.get(t.id) })).filter((x) => x.a && !L.sold.has(x.a.id));
+  const tgtCost = targets.reduce((t, x) => t + (x.t.max || priceLive(x.a)), 0);
+  const cash = me ? me.left : TF.budget;
+  const open = me ? me.open : TF_SPOTS;
+  const free = cash - tgtCost - Math.max(0, open - targets.length);
+  const base = won.concat(targets.map((x) => ({ ...x.a, paid: x.t.max || priceLive(x.a), target: true })));
+  const firsts = base.filter((a) => a.kind === "pick" && a.round === 1).length;
+  const avoid = new Set(s.avoid || []);
+  const pool = A.all.filter((a) => !L.sold.has(a.id) && !avoid.has(a.id) && !base.some((b) => b.id === a.id));
+  const plans = Object.keys(TF_STRATS).map((k) => ({ k, ...tfComplete(base, cash - tgtCost, open - targets.length, firsts, pool, priceLive, k) }));
+  const sel = plans.find((p) => p.k === s.strategy) || plans[0];
+  const others = plans.filter((p) => p !== sel).sort((a, b) => b.lineup.pts - a.lineup.pts).slice(0, 2);
+  const cost = (p) => p.bought.reduce((t, a) => t + priceLive(a), 0) + p.darts;
+  const fairOf = (p) => p.roster.reduce((t, a) => t + a.fair, 0) + p.darts;
+  const tag = (a) => (a.paid != null && !a.target ? `<span class="muted">won ${tfMoney(a.paid)}</span>` : a.target ? `<span class="muted">target ≤${tfMoney(a.paid)}</span>` : `<span class="muted">~${tfMoney(priceLive(a))}</span>`);
+  const lineupHtml = (p, title, sub) => {
+    const lu = p.lineup;
+    const st = lu.slots.map((x) => `<li class="starter"><span><span class="pos pos-${x.a ? x.a.pos : ""}">${x.label}</span> ${x.a ? esc(x.a.name) : `<span class="muted">empty</span>`}</span><span>${x.a ? `${(x.a.ppg || 0).toFixed(1)} · ${tag(x.a)}` : ""}</span></li>`).join("");
+    const bn = lu.bench.map((a) => `<li><span><span class="pos pos-${a.pos}">${a.pos === "PICK" ? "K" : "BN"}</span> ${esc(a.name)}</span><span>${a.kind === "pick" ? "" : `${(a.ppg || 0).toFixed(1)} · `}${tag(a)}</span></li>`).join("");
+    const c = cost(p) + tgtCost, f = fairOf(p);
+    return `<div class="card"><h4 style="margin:0 0 2px">${title}</h4><p class="muted" style="margin:0 0 6px">${sub}</p>
+      <ul>${st}</ul><p class="muted" style="margin:6px 0 2px">Bench and picks</p><ul>${bn}${p.darts ? `<li><span class="muted">${p.darts} more at $1</span><span>${tfMoney(p.darts)}</span></li>` : ""}</ul>
+      <ul><li><span><b>${lu.pts.toFixed(1)} pts/wk</b> starters</span><span>spend ${tfMoney(c)} · fair ${tfMoney(f)} <span class="${f >= c ? "up" : "down"}">${f >= c ? "+" : "−"}${tfMoney(Math.abs(f - c))}</span></span></li>
+      <li><span class="muted">Left over</span><span>${tfMoney(Math.max(0, p.left))}</span></li></ul></div>`;
+  };
+  const tRows = targets.map(({ t, a }) => {
+    const lp = priceLive(a), mx = t.max || lp;
+    return `<li><span><span class="pos pos-${a.pos}">${a.pos}</span> <b>${esc(a.name)}</b> <span class="muted">plan ${tfMoney(a.base)} · live ${tfMoney(lp)} · fair ${tfMoney(a.fair)}</span></span>
+      <span><input class="tf-tmax" data-id="${esc(a.id)}" type="number" min="1" value="${mx}" style="width:70px" aria-label="Max bid for ${esc(a.name)}" />
+      <span class="${mx > lp * 1.1 ? "down" : mx < lp * 0.9 ? "muted" : "up"}" title="Your max against the live price">${mx >= lp ? "+" : "−"}${tfMoney(Math.abs(mx - lp))}</span>
+      <button class="chip tf-tdel" data-id="${esc(a.id)}" title="Remove target">×</button></span></li>`;
+  }).join("");
+  const gone = (s.targets || []).filter((t) => L.sold.has(t.id)).map((t) => A.byId.get(t.id)).filter(Boolean);
+  const stratChips = Object.entries(TF_STRATS).map(([k, v]) => `<button class="chip ${sel.k === k ? "active" : ""}" data-strat="${k}">${v.label}</button>`).join("");
+  const sugg = sel.bought.filter((a) => a.kind === "player").slice(0, 8).map((a) => `<button class="chip tf-tadd" data-id="${esc(a.id)}" title="Add as a target">+ ${esc(a.name)} ~${tfMoney(priceLive(a))}</button>`).join("");
+  return `
+    <h3>Your plan</h3>
+    ${me ? "" : `<p class="muted">Pick your team under Teams below so the planner uses your money, spots and wins. Until then it plans a fresh $${TF.budget}, ${TF_SPOTS}-spot roster.</p>`}
+    <div class="stats">
+      <div><label>Money left</label><b>${tfMoney(cash)}</b></div>
+      <div><label>On targets</label><b>${tfMoney(tgtCost)}</b></div>
+      <div><label>$1 reserve</label><b>${tfMoney(Math.max(0, open - targets.length))}</b></div>
+      <div><label>Free to spend</label><b class="${free < 0 ? "down" : "up"}">${tfMoney(free)}</b></div>
+      <div><label>Open spots</label><b>${open}</b></div>
+      <div><label>1sts (cap ${TF.firstCap})</label><b class="${firsts > TF.firstCap ? "down" : ""}">${firsts}</b></div>
+    </div>
+    ${free < 0 ? `<p class="down">Your targets cost more than you can spend. Lower a max bid or drop a target.</p>` : ""}
+    <div class="toolbar"><input id="tf-tq" list="tf-asset-list" placeholder="Add a target (player or 1.03)" style="min-width:200px" />
+      <input id="tf-tm" type="number" min="1" inputmode="numeric" placeholder="max $" style="width:80px" />
+      <button id="tf-tgo" class="chip active">Add target</button><button id="tf-xgo" class="chip" title="Never suggest this one">Avoid</button><span id="tf-tmsg" class="muted"></span></div>
+    ${tRows ? `<ul class="card">${tRows}</ul>` : `<p class="muted">No targets yet. Add the players you want with your max bid, or tap a suggestion below.</p>`}
+    ${gone.length ? `<p class="muted">Sold to someone else: ${gone.map((a) => esc(a.name)).join(", ")}. The plan has moved on without them.</p>` : ""}
+    ${(s.avoid || []).length ? `<p class="muted">Avoiding: ${(s.avoid || []).map((id) => A.byId.get(id)).filter(Boolean).map((a) => `<button class="chip tf-xdel" data-id="${esc(a.id)}">${esc(a.name)} ×</button>`).join(" ")}</p>` : ""}
+    <div class="toolbar"><span class="muted">Strategy</span><div class="chips">${stratChips}</div></div>
+    <p class="muted">${esc(TF_STRATS[sel.k].note)} It fills your open starter slots first (biggest slots get the most money), then your ${TF.kickerSpots} pick spots and bench, keeping $1 for each spot left. Prices are live and the plan reruns after every sale you log.</p>
+    ${sugg ? `<div class="chips">${sugg}</div>` : ""}
+    <div class="cols">${lineupHtml(sel, `${TF_STRATS[sel.k].label} plan`, "Your wins and targets, completed at live prices")}
+      ${others.map((p) => lineupHtml(p, TF_STRATS[p.k].label, "Same targets, another way to finish")).join("")}</div>`;
+}
+
 async function renderAuction() {
   const el = $("#auction");
   if (!el) return;
@@ -243,6 +386,8 @@ async function renderAuction() {
       <div><label>Unsold prices vs plan</label><b class="${hot > 2 ? "down" : hot < -2 ? "up" : ""}">${s.sales.length ? (hot > 0 ? `${hot}% over` : hot < 0 ? `${-hot}% under` : "on plan") : "not started"}</b></div>
       ${mine ? `<div><label>Your max bid</label><b>${tfMoney(Math.max(0, mine.maxBid))}</b></div>` : ""}
     </div>
+
+    ${tfPlanner(s, A, teams, L)}
 
     <h3>Log a sale</h3>
     <div class="toolbar">
@@ -335,6 +480,23 @@ async function renderAuction() {
   el.querySelectorAll(".tf-undo").forEach((b) => (b.onclick = () => save((x) => { x.sales.splice(Number(b.dataset.k), 1); })));
   el.querySelectorAll(".tf-unmove").forEach((b) => (b.onclick = () => save((x) => { x.moves.splice(Number(b.dataset.k), 1); })));
   el.querySelectorAll("[data-pos]").forEach((b) => (b.onclick = () => { tfView.pos = b.dataset.pos; redraw(); }));
+  const tfIdOf = (txt) => tfMatch(A, txt);
+  const tmsg = (t) => { const m = $("#tf-tmsg"); if (m) m.textContent = t; };
+  $("#tf-tgo").onclick = () => {
+    const a = tfIdOf($("#tf-tq").value); if (!a) { tmsg("No player or pick by that name."); return; }
+    if (L.sold.has(a.id)) { tmsg(`${a.name} is already sold.`); return; }
+    const mx = Math.round(Number($("#tf-tm").value)) || Math.round(L.live.get(a.id) ?? a.base);
+    save((x) => { x.targets = (x.targets || []).filter((t) => t.id !== a.id).concat([{ id: a.id, max: mx }]); x.avoid = (x.avoid || []).filter((id) => id !== a.id); });
+  };
+  $("#tf-xgo").onclick = () => {
+    const a = tfIdOf($("#tf-tq").value); if (!a) { tmsg("No player or pick by that name."); return; }
+    save((x) => { x.avoid = [...new Set((x.avoid || []).concat(a.id))]; x.targets = (x.targets || []).filter((t) => t.id !== a.id); });
+  };
+  el.querySelectorAll(".tf-tadd").forEach((b) => (b.onclick = () => { const a = A.byId.get(b.dataset.id); if (a) save((x) => { x.targets = (x.targets || []).filter((t) => t.id !== a.id).concat([{ id: a.id, max: Math.round(L.live.get(a.id) ?? a.base) }]); }); }));
+  el.querySelectorAll(".tf-tdel").forEach((b) => (b.onclick = () => save((x) => { x.targets = (x.targets || []).filter((t) => t.id !== b.dataset.id); })));
+  el.querySelectorAll(".tf-xdel").forEach((b) => (b.onclick = () => save((x) => { x.avoid = (x.avoid || []).filter((id) => id !== b.dataset.id); })));
+  el.querySelectorAll(".tf-tmax").forEach((inp) => inp.addEventListener("change", () => save((x) => { const t = (x.targets || []).find((y) => y.id === inp.dataset.id); if (t) t.max = Math.max(1, Math.round(Number(inp.value)) || 1); })));
+  el.querySelectorAll("[data-strat]").forEach((b) => (b.onclick = () => save((x) => { x.strategy = b.dataset.strat; })));
   el.querySelectorAll("[data-sort]").forEach((b) => (b.onclick = () => { tfView.sort = b.dataset.sort; redraw(); }));
   $("#tf-q").addEventListener("change", (e) => { tfView.q = e.target.value; redraw(); });
   $("#tf-sold").onchange = (e) => { tfView.sold = e.target.checked; redraw(); };
