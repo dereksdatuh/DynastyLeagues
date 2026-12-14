@@ -20,6 +20,43 @@ const TF = {
 };
 const TF_SPOTS = TF.regular + TF.kickerSpots;
 let tfData = null, tfLoading = null;
+// The league on Sleeper, when the viewer has it: its members fill the team names (in
+// roster order, so slot N is always the same team) and the viewer's own team is marked.
+const tfLeague = { id: null, names: [], me: null, at: 0 };
+const isTradingFloor = (entry) => /trading\s*floor/i.test(entry?.sleeper?.name || entry?.name || "");
+
+// Called on every league switch: the auction board only shows for The Trading Floor.
+function tfOnLeague(entry) {
+  const btn = document.querySelector('.tabs button[data-tab="auction"]');
+  if (!btn) return;
+  const on = isTradingFloor(entry);
+  btn.classList.toggle("hidden", !on);
+  if (on) {
+    const id = entry.sleeper?.league_id || null;
+    if (id !== tfLeague.id) Object.assign(tfLeague, { id, names: [], me: null, at: 0 });
+    btn.click();
+  } else if (btn.classList.contains("active")) {
+    document.querySelector('.tabs button[data-tab="rankings"]').click();
+  }
+}
+
+async function tfSyncMembers() {
+  if (!tfLeague.id || Date.now() - tfLeague.at < 60000) return;
+  try {
+    const [users, rosters] = await Promise.all([sleeperGet(`league/${tfLeague.id}/users`), sleeperGet(`league/${tfLeague.id}/rosters`)]);
+    const byId = new Map((users || []).map((u) => [u.user_id, u]));
+    const names = [], me = state.user?.user_id;
+    let mine = null;
+    for (const r of rosters || []) {
+      const i = r.roster_id - 1;
+      if (i < 0 || i >= TF.teams) continue;
+      const u = byId.get(r.owner_id);
+      names[i] = u ? (u.metadata?.team_name || u.display_name || "").trim() : "";
+      if (me && (r.owner_id === me || (r.co_owners || []).includes(me))) mine = i;
+    }
+    Object.assign(tfLeague, { names, me: mine, at: Date.now() });
+  } catch (e) { console.error(`trading floor members: ${e.message || e}`); }
+}
 const tfView = { pos: "ALL", q: "", sold: false, msg: "", pasteMsg: "" };
 
 function tfLoad() {
@@ -112,7 +149,12 @@ async function renderAuction() {
     try { tfData = await (tfLoading ||= getJSON(`data/${TF.source}.json`)); }
     catch (e) { el.innerHTML = `<p class="error">Couldn't load player values (${esc(e.message)}).</p>`; tfLoading = null; return; }
   }
+  await tfSyncMembers();
   const s = tfLoad();
+  const fromSleeper = (i) => !!tfLeague.names[i];
+  tfLeague.names.forEach((n, i) => { if (n) s.names[i] = n; });
+  if (s.mine == null && tfLeague.me != null) s.mine = tfLeague.me;
+  const joined = tfLeague.names.filter(Boolean).length;
   const A = tfAssets(tfData);
   const teams = tfTeams(s, A);
   const L = tfLive(s, A, teams);
@@ -133,7 +175,7 @@ async function renderAuction() {
       <td class="muted">${sold ? esc(tfTeamName(s, sold.team)) : ""}</td></tr>`;
   };
   const teamRow = (t) => `<tr class="${mine && t.i === mine.i ? "mine-row" : ""}">
-      <td><input class="tf-name" data-i="${t.i}" value="${esc(s.names[t.i] || "")}" placeholder="Team ${t.i + 1}" style="width:130px" /></td>
+      <td>${fromSleeper(t.i) ? `<b title="From Sleeper">${esc(t.name)}</b>` : `<input class="tf-name" data-i="${t.i}" value="${esc(s.names[t.i] || "")}" placeholder="Open spot ${t.i + 1}" style="width:130px" />`}</td>
       <td class="num strong">${tfMoney(t.left)}</td><td class="num">${t.open}</td><td class="num">${tfMoney(Math.max(0, t.maxBid))}</td>
       <td class="num">${t.players.length}</td><td class="num">${t.picks.length}</td>
       <td class="num ${t.firsts > TF.firstCap ? "down" : ""}">${t.firsts}${t.firsts > TF.firstCap ? " ⚠" : ""}</td></tr>`;
@@ -180,7 +222,7 @@ async function renderAuction() {
       ${moves ? `<ul class="card">${moves}</ul>` : ""}
     </details>
 
-    <h3>Teams <span class="muted">(name them as they appear on League Tycoon)</span></h3>
+    <h3>Teams <span class="muted">${tfLeague.id ? `(${joined} of ${TF.teams} joined on Sleeper; names update as people join, type a name for open spots)` : "(name them as they appear on League Tycoon)"}</span></h3>
     <div class="toolbar"><label class="muted">Your team <select id="tf-mine"><option value="">None</option>${teamOpts(s.mine)}</select></label></div>
     <div class="table-wrap"><table><thead><tr><th>Team</th><th class="num">$ left</th><th class="num" title="Open roster spots, kicker spots included">Open</th><th class="num" title="Dollars left minus $1 for each other open spot">Max bid</th><th class="num">Players</th><th class="num">Picks</th><th class="num" title="First-round picks; the cap is ${TF.firstCap}">1sts</th></tr></thead>
       <tbody>${teams.map(teamRow).join("")}</tbody></table></div>
