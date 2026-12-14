@@ -88,15 +88,106 @@ const tfTeamName = (s, i) => (s.names[i] || "").trim() || `Team ${i + 1}`;
 const tfPickLabel = (o) => `${Math.ceil(o / TF.teams)}.${String(((o - 1) % TF.teams) + 1).padStart(2, "0")}`;
 const tfMoney = (n) => `$${Math.round(n).toLocaleString()}`;
 
+// 2027 points per game. This league's first season is 2027, so every lineup here uses a
+// 2027 projection, not this year's line. Per player, in this league's scoring:
+// 1. Level: this season and last season by games played, weighted 1 and 0.4 (the
+//    engine's backtested season weights; three seasons cut next-year error 3.05 -> 2.88).
+// 2. Role: the engine's role multiplier (snap/target/carry share trend; swings mostly fade).
+// 3. Age: one year along the position or archetype curve (growth before the peak,
+//    decline after, steepest for RBs; rushing QBs on their own fitted curve).
+// 4. Regression: a player above replacement keeps only his position's backtested share
+//    of that edge next season (QB 73%, WR 69%, RB 60%, TE 59%).
+// 5. Year-2 jump: 2026 rookies take the next step of the rookie ramp (QB +19%, TE +29%,
+//    WR +11%, RB +5%), and 2025 rookies the last step.
+// 6. News: 20% from what the market (sites average) says, as the points of the players
+//    at his position the market prices closest to him. The market moves on news this
+//    model can't see (new team, coach, contract, injury recovery).
+// Availability (games missed this year and next) is shown, not baked into per-game points.
+// 2027 rookies: each pick is the class prospect at that slot by this league's values
+// (1.01 = Jeremiah Smith), projected from our research tier as a rank at his position,
+// with a first-year ramp.
+const TF_AGE_CURVES = { QB: [25, 33, 0.06, 0.08], RB: [22, 26, 0.08, 0.16], WR: [23, 29, 0.08, 0.1], TE: [25, 30, 0.1, 0.1] };
+const TF_YEAR2 = { QB: 1.19, RB: 1.05, WR: 1.11, TE: 1.29 }, TF_YEAR3 = { QB: 1.05, RB: 1, WR: 1, TE: 1.11 };
+const TF_RAMP1 = { QB: 0.6, RB: 0.85, WR: 0.7, TE: 0.5 }, TF_RAMP1_ELITE = { QB: 0.8, RB: 0.95, WR: 0.9, TE: 0.7 };
+const TF_TIER_RANK = [null, 0.5, 1, 1.75, 2.5, 3.5];
+let tfDevy = null;
+function tfOutlook(d) {
+  const model = d.model || {}, curves = model.archetype_curves || {}, stab = model.stability || {};
+  const repl = model.replacement_ppg || {}, sw = (model.backtest || {}).season_weights || { last: 1, two_ago: 0.4 };
+  const curveAt = (pos, age, arch) => {
+    const [a, b, g, dd] = curves[arch] || TF_AGE_CURVES[pos] || [24, 28, 0.05, 0.1];
+    return age < a ? (1 - g) ** (a - age) : age > b ? Math.max(0, 1 - dd) ** (age - b) : 1;
+  };
+  const levelOf = (p) => {
+    const g = p.games || {}, parts = [[g.ppg, g.games, sw.last ?? 1], [g.ppg_last, g.games_last, sw.two_ago ?? 0.4]]
+      .filter(([v, n]) => v != null && n > 0).map(([v, n, w]) => [v, w * Math.min(17, n)]);
+    const wt = parts.reduce((t, x) => t + x[1], 0);
+    return wt ? parts.reduce((t, x) => t + x[0] * x[1], 0) / wt : p.ppg || p.ros_ppg || 0;
+  };
+  // Market-implied points: median level of the 7 players at the position the market prices closest.
+  const est = d.players.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos) && ((p.games || {}).games >= 6 || (p.games || {}).games_last >= 6));
+  const byPos = {};
+  est.forEach((p) => (byPos[p.pos] = byPos[p.pos] || []).push({ m: p.sites_avg || p.value, v: levelOf(p) }));
+  const marketPPG = (pos, m) => {
+    const peers = (byPos[pos] || []).slice().sort((a, b) => Math.abs(a.m - m) - Math.abs(b.m - m)).slice(0, 7).map((x) => x.v).sort((a, b) => a - b);
+    return peers.length ? peers[peers.length >> 1] : null;
+  };
+  const one = (p) => {
+    const sit = p.situation || {}, why = [];
+    const lvl = levelOf(p);
+    let x = lvl;
+    const g = p.games || {};
+    why.push(`level ${lvl.toFixed(1)} (${g.games || 0} g 2026${g.games_last ? `, ${g.games_last} g 2025` : ""})`);
+    if (sit.role && Math.abs(sit.role - 1) > 0.005) { x *= sit.role; why.push(`role ×${sit.role}`); }
+    if (p.age) {
+      const f = curveAt(p.pos, p.age + 1, sit.archetype) / (curveAt(p.pos, p.age, sit.archetype) || 1);
+      if (Math.abs(f - 1) > 0.005) why.push(`age ${p.age}→${p.age + 1} ×${f.toFixed(2)}`);
+      x *= f;
+    }
+    const r = repl[p.pos] || 0, k = stab[p.pos] ?? 0.7;
+    if (x > r) { const y = r + k * (x - r); why.push(`regression ${(y - x).toFixed(1)}`); x = y; }
+    if (p.exp === 0 && TF_YEAR2[p.pos]) { x *= TF_YEAR2[p.pos]; why.push(`year-2 jump ×${TF_YEAR2[p.pos]}`); }
+    else if (p.exp === 1 && TF_YEAR3[p.pos] > 1) { x *= TF_YEAR3[p.pos]; why.push(`year-3 step ×${TF_YEAR3[p.pos]}`); }
+    const mk = marketPPG(p.pos, p.sites_avg || p.value);
+    if (mk != null) { const y = 0.8 * x + 0.2 * mk; if (Math.abs(y - x) >= 0.3) why.push(`market ${y > x ? "+" : ""}${(y - x).toFixed(1)}`); x = y; }
+    if (sit.availability && sit.availability < 0.97) why.push(`availability ${Math.round(sit.availability * 100)}%`);
+    if (p.injury) why.push(`now: ${p.injury}`);
+    return { ppg: Math.max(0, x), why: why.join(" · "), avail: sit.availability || 1 };
+  };
+  // A 2027 rookie: our research tier as a rank at his position among 2027 projections.
+  const posList = {};
+  const rookie = (r) => {
+    const pos = r.pos;
+    if (!["QB", "RB", "WR", "TE"].includes(pos)) return null;
+    if (!posList[pos]) posList[pos] = d.players.filter((p) => p.pos === pos && (p.games || {}).games > 0).map((p) => one(p).ppg).sort((a, b) => b - a);
+    const res = tfDevy && tfDevy.get(String(r.name || "").toLowerCase().replace(/[^a-z]/g, ""));
+    const n = TF.teams, list = posList[pos];
+    let lvl, src;
+    if (res && res.tier) {
+      const kk = res.tier === 1 && res.rank <= 2 && pos !== "QB" ? 0.25 : TF_TIER_RANK[res.tier] || 3.5;
+      lvl = list[Math.min(list.length - 1, Math.max(0, Math.round(kk * n) - 1))] || 0; src = `research tier ${res.tier}`;
+    } else {
+      lvl = marketPPG(pos, r.value) || 0; src = "value peers";
+    }
+    const ramp = (res && res.tier === 1 ? TF_RAMP1_ELITE : TF_RAMP1)[pos];
+    return { lpos: pos, ppg: lvl * ramp, why: `2027 rookie ${r.name} (${pos}): ${src}, settles ~${lvl.toFixed(1)}, year-1 ramp ×${ramp}` };
+  };
+  return { one, rookie };
+}
+
 // Every asset on the board with its value and planned price.
 function tfAssets(d) {
+  const out = tfOutlook(d);
   const players = d.players.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos) && p.value > 0)
-    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, ppg: p.ppg || p.ros_ppg || 0, kind: "player" }));
+    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, ...(({ ppg, why, avail }) => ({ ppg, why, avail }))(out.one(p)), ppg26: (p.games || {}).ppg ?? p.ppg ?? 0, kind: "player" }));
   // 2027 picks: stretch the source league's linear slot curve over 56 slots.
   const rd = d.rookie_draft || {};
   const board = (rd.board || []).filter((b) => b.round <= 4).sort((a, b) => a.overall - b.overall);
   const sv = board.map((b) => b.slot_value || b.pick_value || 0);
   const locked = (rd.class || []).find((c) => c.lock_overall === 1);
+  // The prospect each slot should land: the class by this league's value, 1.01 locked.
+  const cls = (rd.class || []).filter((c) => c !== locked).sort((a, b) => b.value - a.value);
+  if (locked) cls.unshift(locked);
   const slotValue = (o) => {
     if (!sv.length) return 0;
     const x = 1 + ((o - 1) * (sv.length - 1)) / (TF.picks - 1), i = Math.floor(x) - 1, f = x - Math.floor(x);
@@ -106,7 +197,7 @@ function tfAssets(d) {
     const o = k + 1, label = tfPickLabel(o);
     const v = o === 1 && locked ? Math.max(locked.value, slotValue(1)) : slotValue(o);
     return { id: `tf:${label}`, name: `2027 ${label} pick`, pos: "PICK", team: "", age: null, value: Math.round(v), kind: "pick", round: Math.ceil(o / TF.teams), overall: o,
-      note: o === 1 && locked ? locked.name : "" };
+      note: cls[o - 1] ? (o === 1 && locked ? cls[0].name : `likely ${cls[o - 1].name}`) : "", ...((cls[o - 1] && out.rookie(cls[o - 1])) || {}) };
   });
   const all = players.concat(picks);
   const n = TF.teams * TF.regular + TF.picks;
@@ -203,7 +294,7 @@ const TF_STRATS = {
     score: (a, p) => ((a.fair + a.base) / 2) * (a.kind === "player" && (a.age || 0) >= 30 ? Math.max(0.4, 1 - 0.15 * ((a.age || 0) - 29)) : 1) - 0.8 * p },
 };
 function tfBestLineup(assets) {
-  const left = assets.filter((a) => a.kind === "player").slice().sort((a, b) => (b.ppg || 0) - (a.ppg || 0) || b.fair - a.fair);
+  const left = assets.filter((a) => a.kind === "player" || a.lpos).map((a) => (a.lpos ? { ...a, pos: a.lpos } : a)).slice().sort((a, b) => (b.ppg || 0) - (a.ppg || 0) || b.fair - a.fair);
   const used = new Set();
   const order = [0, 1, 2, 3, 4, 5, 6, 10, 7, 8, 9]; // fill the one-position slots, then SF, then flex
   const slots = TF_SLOTS.map(([label]) => ({ label, a: null }));
@@ -291,12 +382,12 @@ function tfPlanner(s, A, teams, L) {
   const tag = (a) => (a.paid != null && !a.target ? `<span class="muted">won ${tfMoney(a.paid)}</span>` : a.target ? `<span class="muted">target ≤${tfMoney(a.paid)}</span>` : `<span class="muted">~${tfMoney(priceLive(a))}</span>`);
   const lineupHtml = (p, title, sub) => {
     const lu = p.lineup;
-    const st = lu.slots.map((x) => `<li class="starter"><span><span class="pos pos-${x.a ? x.a.pos : ""}">${x.label}</span> ${x.a ? esc(x.a.name) : `<span class="muted">empty</span>`}</span><span>${x.a ? `${(x.a.ppg || 0).toFixed(1)} · ${tag(x.a)}` : ""}</span></li>`).join("");
-    const bn = lu.bench.map((a) => `<li><span><span class="pos pos-${a.pos}">${a.pos === "PICK" ? "K" : "BN"}</span> ${esc(a.name)}</span><span>${a.kind === "pick" ? "" : `${(a.ppg || 0).toFixed(1)} · `}${tag(a)}</span></li>`).join("");
+    const st = lu.slots.map((x) => `<li class="starter"><span><span class="pos pos-${x.a ? x.a.pos : ""}">${x.label}</span> ${x.a ? esc(x.a.name) : `<span class="muted">empty</span>`}</span><span title="${esc(x.a?.why || "")}">${x.a ? `${x.a.ppg26 ? `<span class="muted">${x.a.ppg26.toFixed(1)}→</span>` : ""}${(x.a.ppg || 0).toFixed(1)} · ${tag(x.a)}` : ""}</span></li>`).join("");
+    const bn = lu.bench.filter((a) => !lu.slots.some((x) => x.a && x.a.id === a.id)).map((a) => `<li><span><span class="pos pos-${a.pos}">${a.pos === "PICK" ? "K" : "BN"}</span> ${esc(a.name)}</span><span title="${esc(a.why || "")}">${a.ppg ? `${(a.ppg || 0).toFixed(1)} · ` : ""}${tag(a)}</span></li>`).join("");
     const c = cost(p) + tgtCost, f = fairOf(p);
     return `<div class="card"><h4 style="margin:0 0 2px">${title}</h4><p class="muted" style="margin:0 0 6px">${sub}</p>
       <ul>${st}</ul><p class="muted" style="margin:6px 0 2px">Bench and picks</p><ul>${bn}${p.darts ? `<li><span class="muted">${p.darts} more at $1</span><span>${tfMoney(p.darts)}</span></li>` : ""}</ul>
-      <ul><li><span><b>${lu.pts.toFixed(1)} pts/wk</b> starters</span><span>spend ${tfMoney(c)} · fair ${tfMoney(f)} <span class="${f >= c ? "up" : "down"}">${f >= c ? "+" : "−"}${tfMoney(Math.abs(f - c))}</span></span></li>
+      <ul><li><span><b>${lu.pts.toFixed(1)} pts/wk</b> 2027 starters</span><span>spend ${tfMoney(c)} · fair ${tfMoney(f)} <span class="${f >= c ? "up" : "down"}">${f >= c ? "+" : "−"}${tfMoney(Math.abs(f - c))}</span></span></li>
       <li><span class="muted">Left over</span><span>${tfMoney(Math.max(0, p.left))}</span></li></ul></div>`;
   };
   const tRows = targets.map(({ t, a }) => {
@@ -328,7 +419,7 @@ function tfPlanner(s, A, teams, L) {
     ${gone.length ? `<p class="muted">Sold to someone else: ${gone.map((a) => esc(a.name)).join(", ")}. The plan has moved on without them.</p>` : ""}
     ${(s.avoid || []).length ? `<p class="muted">Avoiding: ${(s.avoid || []).map((id) => A.byId.get(id)).filter(Boolean).map((a) => `<button class="chip tf-xdel" data-id="${esc(a.id)}">${esc(a.name)} ×</button>`).join(" ")}</p>` : ""}
     <div class="toolbar"><span class="muted">Strategy</span><div class="chips">${stratChips}</div></div>
-    <p class="muted">${esc(TF_STRATS[sel.k].note)} It fills your open starter slots first (biggest slots get the most money), then your ${TF.kickerSpots} pick spots and bench, keeping $1 for each spot left. Prices are live and the plan reruns after every sale you log.</p>
+    <p class="muted">${esc(TF_STRATS[sel.k].note)} It fills your open starter slots first (biggest slots get the most money), then your ${TF.kickerSpots} pick spots and bench, keeping $1 for each spot left. Prices are live and the plan reruns after every sale you log. Lineups use projected 2027 points per game (2026 → 2027 shown; tap a number for the reasons: level, role, age, regression, year-2 jump, market news, availability), and each 2027 pick plays as the prospect likely at that slot.</p>
     ${sugg ? `<div class="chips">${sugg}</div>` : ""}
     <div class="cols">${lineupHtml(sel, `${TF_STRATS[sel.k].label} plan`, "Your wins and targets, completed at live prices")}
       ${others.map((p) => lineupHtml(p, TF_STRATS[p.k].label, "Same targets, another way to finish")).join("")}</div>`;
@@ -341,6 +432,12 @@ async function renderAuction() {
     el.innerHTML = `<p class="muted">Loading values…</p>`;
     try { tfData = await (tfLoading ||= getJSON(`data/${TF.source}.json`)); }
     catch (e) { el.innerHTML = `<p class="error">Couldn't load player values (${esc(e.message)}).</p>`; tfLoading = null; return; }
+  }
+  if (!tfDevy) {
+    try {
+      const dv = await getJSON("devy.json");
+      tfDevy = new Map(Object.values(dv.classes || {}).flat().map((r) => [String(r.name || "").toLowerCase().replace(/[^a-z]/g, ""), r]));
+    } catch (e) { tfDevy = new Map(); console.error(`devy notes: ${e.message || e}`); }
   }
   await tfSyncMembers();
   const s = tfLoad();
@@ -363,7 +460,7 @@ async function renderAuction() {
     const afford = mine && !sold && live != null ? (live <= mine.maxBid ? "" : ` class="down"`) : "";
     return `<tr class="${sold ? "muted" : ""}"><td class="num">${a.rank}</td><td class="name">${esc(a.name)}${a.note ? ` <span class="muted">(${esc(a.note)})</span>` : ""}</td>
       <td><span class="pos pos-${a.pos}">${a.pos}</span></td><td class="muted">${esc(a.team)}</td><td class="num muted">${a.age ? Number(a.age).toFixed(0) : ""}</td>
-      <td class="num">${fmt(a.value)}</td><td class="num" title="${a.tier}">${tfMoney(a.base)}</td><td class="num muted">${tfMoney(a.fair)}</td>
+      <td class="num">${fmt(a.value)}</td><td class="num" title="${esc(a.why || "")}">${a.ppg ? `${a.ppg.toFixed(1)}${a.ppg26 ? ` <span class="${a.ppg >= a.ppg26 + 0.5 ? "up" : a.ppg <= a.ppg26 - 0.5 ? "down" : "muted"}">${a.ppg >= a.ppg26 ? "↑" : "↓"}</span>` : ""}` : ""}</td><td class="num" title="${a.tier}">${tfMoney(a.base)}</td><td class="num muted">${tfMoney(a.fair)}</td>
       <td class="num ${a.edge >= 3 ? "up" : a.edge <= -3 ? "down" : "muted"}">${a.edge >= 0 ? "+" : "−"}${tfMoney(Math.abs(a.edge))}</td>
       <td class="num strong"${afford}>${sold ? `sold ${tfMoney(sold.price)}` : tfMoney(live)}</td>
       <td class="muted">${sold ? esc(tfTeamName(s, sold.team)) : ""}</td></tr>`;
@@ -437,7 +534,7 @@ async function renderAuction() {
     <div class="toolbar"><div class="chips">${posChips}</div><div class="chips"><button class="chip ${tfView.sort === "plan" ? "active" : ""}" data-sort="plan">By price</button><button class="chip ${tfView.sort === "edge" ? "active" : ""}" data-sort="edge">Best edge</button></div>
       <input id="tf-q" type="search" placeholder="Search" value="${esc(tfView.q)}" />
       <label class="muted"><input id="tf-sold" type="checkbox" ${tfView.sold ? "checked" : ""}/> Show sold</label></div>
-    <div class="table-wrap"><table id="tf-board"><thead><tr><th class="num">#</th><th>Asset</th><th>Pos</th><th>NFL</th><th class="num">Age</th><th class="num">Value</th>
+    <div class="table-wrap"><table id="tf-board"><thead><tr><th class="num">#</th><th>Asset</th><th>Pos</th><th>NFL</th><th class="num">Age</th><th class="num">Value</th><th class="num" title="Projected 2027 points per game in this league's scoring (tap a number for why)">2027 ppg</th>
       <th class="num" title="What the room is expected to pay">Plan $</th><th class="num" title="What it is worth in this league by our engine, on the same price curve">Fair $</th><th class="num" title="Fair $ minus Plan $: plus means a likely bargain">Edge</th><th class="num" title="Planned price rescaled to the money teams have left">Live $</th><th>Winner</th></tr></thead>
       <tbody>${rows.map(row).join("")}</tbody></table></div>
     <p class="muted">Value is the engine value for this league's scoring (superflex, TE 1.75 per catch, RB first-down bonus). Each 2027 pick kicker is valued at its slot; 1.01 is Jeremiah Smith.
