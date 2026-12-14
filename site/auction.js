@@ -199,7 +199,8 @@ const TF_STRATS = {
   win: { label: "Win now", note: "Points per game first, value second. Ages don't matter.", score: (a, p) => 4 * (a.ppg || 0) + 0.35 * a.fair - 0.35 * p },
   young: { label: "Young core", note: "Ages 25 and under plus picks, bought on fair value.", ok: (a) => a.kind === "pick" || (a.age || 99) <= 25, score: (a, p) => a.fair - 0.6 * p + 0.3 * a.fair },
   stars: { label: "Stars and scrubs", note: "Two elite lots up front, then $1-$10 starters.", stars: 2, score: (a, p) => a.fair - 0.5 * p },
-  balanced: { label: "Balanced", note: "No lot over $80, spread across all 11 starters.", cap: 80, score: (a, p) => a.fair - 0.8 * p + 0.2 * a.fair },
+  balanced: { label: "Balanced", note: "No lot over $80, priced half on market and half on our values, with players 30+ marked down.", cap: 80,
+    score: (a, p) => ((a.fair + a.base) / 2) * (a.kind === "player" && (a.age || 0) >= 30 ? Math.max(0.4, 1 - 0.15 * ((a.age || 0) - 29)) : 1) - 0.8 * p },
 };
 function tfBestLineup(assets) {
   const left = assets.filter((a) => a.kind === "player").slice().sort((a, b) => (b.ppg || 0) - (a.ppg || 0) || b.fair - a.fair);
@@ -237,7 +238,8 @@ function tfComplete(base, cash, open, firsts, pool, priceOf, key) {
     else if (st.stars) share = Math.min(share, 10);
     if (st.cap) share = Math.min(share, st.cap);
     const cap = Math.min(money - reserve(), share * 1.15 + 1);
-    const c = pool.filter((a) => !used.has(a.id) && a.kind === "player" && TF_SLOTS[i][1].includes(a.pos) && ok(a) && priceOf(a) <= cap)
+    const fits = TF_SLOTS[i][0] === "SF" ? ["QB"] : TF_SLOTS[i][1]; // superflex: buy a QB for it
+    const c = pool.filter((a) => !used.has(a.id) && a.kind === "player" && fits.includes(a.pos) && ok(a) && priceOf(a) <= cap)
       .sort((a, b) => st.score(b, priceOf(b)) - st.score(a, priceOf(a)))[0];
     wsum -= w;
     if (c) { pot -= priceOf(c); take(c); if (starsLeft > 0) starsLeft -= 1; } else { pot -= 0; }
@@ -247,6 +249,12 @@ function tfComplete(base, cash, open, firsts, pool, priceOf, key) {
     const cap = Math.max(1, Math.min(money - reserve(), (money - reserve()) * 0.35));
     const c = pool.filter((a) => !used.has(a.id) && a.kind === "pick" && ok(a) && priceOf(a) <= cap).sort((a, b) => st.score(b, priceOf(b)) - st.score(a, priceOf(a)))[0];
     if (c) take(c); else break;
+  }
+  // A third QB for byes and injuries: 28 of 32 NFL starters are rostered as starters here.
+  if (spots > 0 && roster.filter((a) => a.pos === "QB").length < 3) {
+    const cap = Math.min(money - reserve(), Math.max(1, (money - reserve()) * 0.4));
+    const c = pool.filter((a) => !used.has(a.id) && a.pos === "QB" && ok(a) && priceOf(a) <= cap).sort((a, b) => st.score(b, priceOf(b)) - st.score(a, priceOf(a)))[0];
+    if (c) take(c);
   }
   while (spots > 0) {
     const cap = money - reserve();
@@ -276,7 +284,8 @@ function tfPlanner(s, A, teams, L) {
   const pool = A.all.filter((a) => !L.sold.has(a.id) && !avoid.has(a.id) && !base.some((b) => b.id === a.id));
   const plans = Object.keys(TF_STRATS).map((k) => ({ k, ...tfComplete(base, cash - tgtCost, open - targets.length, firsts, pool, priceLive, k) }));
   const sel = plans.find((p) => p.k === s.strategy) || plans[0];
-  const others = plans.filter((p) => p !== sel).sort((a, b) => b.lineup.pts - a.lineup.pts).slice(0, 2);
+  // Two contrasting finishes beside yours: young core and win now (or value when you picked one of those).
+  const others = ["young", "win", "value"].filter((k) => k !== sel.k).slice(0, 2).map((k) => plans.find((p) => p.k === k));
   const cost = (p) => p.bought.reduce((t, a) => t + priceLive(a), 0) + p.darts;
   const fairOf = (p) => p.roster.reduce((t, a) => t + a.fair, 0) + p.darts;
   const tag = (a) => (a.paid != null && !a.target ? `<span class="muted">won ${tfMoney(a.paid)}</span>` : a.target ? `<span class="muted">target ≤${tfMoney(a.paid)}</span>` : `<span class="muted">~${tfMoney(priceLive(a))}</span>`);
