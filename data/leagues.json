@@ -16,7 +16,22 @@
       "notes": "",
       "draft_order": {
         "non_playoff": "max_pf",
-        "notes": "Non-playoff teams pick in order of lowest max PF (Derek, 2026-11-06: every league)."
+        "notes": "Non-playoff teams pick in order of lowest max PF (Derek, 2026-11-06: every league).",
+        "locked": {
+          "2027": {
+            "non_playoff": [
+              "ktaggart",
+              "NoahT82",
+              "Solway",
+              "KingMarkar",
+              "Tadas",
+              "jkandyman",
+              "Pktur3",
+              "mbmetoxen"
+            ],
+            "basis": "Final regular-season max PF through week 14, lowest first (locked 2026-12-15). Playoff teams still take their slots by finish."
+          }
+        }
       }
     },
     {
@@ -31,7 +46,20 @@
       "notes": "",
       "draft_order": {
         "non_playoff": "max_pf",
-        "notes": "Non-playoff teams pick in order of lowest max PF (Derek, 2026-11-06: every league)."
+        "notes": "Non-playoff teams pick in order of lowest max PF (Derek, 2026-11-06: every league).",
+        "locked": {
+          "2027": {
+            "non_playoff": [
+              "aSpicyTuna",
+              "NotoriousNigNog",
+              "DS107",
+              "sutty23",
+              "Texas747Driver",
+              "DaveMustang1989"
+            ],
+            "basis": "Final regular-season max PF through week 14, lowest first (locked 2026-12-15). Playoff teams still take their slots by finish."
+          }
+        }
       }
     },
     {
@@ -46,7 +74,20 @@
       "notes": "",
       "draft_order": {
         "non_playoff": "max_pf",
-        "notes": "Non-playoff teams pick in order of lowest max PF (Derek, 2026-11-06: every league)."
+        "notes": "Non-playoff teams pick in order of lowest max PF (Derek, 2026-11-06: every league).",
+        "locked": {
+          "2027": {
+            "non_playoff": [
+              "Palko28",
+              "Neekmo",
+              "DS107",
+              "GingaPlyz",
+              "DomBrady40",
+              "muffln"
+            ],
+            "basis": "Final regular-season max PF through week 14, lowest first (locked 2026-12-15). Playoff teams still take their slots by finish."
+          }
+        }
       }
     },
     {
@@ -69,7 +110,20 @@
           7,
           8
         ],
-        "notes": "Non-playoff teams (7-12) are ordered by max PF through week 14. Playoff teams take fixed slots by finish: champion 1.12, runner-up 1.11, 4th-place-game winner 1.09 and loser 1.10, 5th-place-game winner 1.07 and loser 1.08. playoff_slots is listed best projected finish first."
+        "notes": "Non-playoff teams (7-12) are ordered by max PF through week 14. Playoff teams take fixed slots by finish: champion 1.12, runner-up 1.11, 4th-place-game winner 1.09 and loser 1.10, 5th-place-game winner 1.07 and loser 1.08. playoff_slots is listed best projected finish first.",
+        "locked": {
+          "2027": {
+            "non_playoff": [
+              "SamSin123",
+              "FFBros",
+              "mattycajun",
+              "tommyditullio",
+              "SDMIII",
+              "DESmith99"
+            ],
+            "basis": "Final regular-season max PF through week 14, lowest first (locked 2026-12-15). Playoff teams still take their slots by finish."
+          }
+        }
       }
     },
     {
@@ -84,7 +138,20 @@
       "notes": "",
       "draft_order": {
         "non_playoff": "max_pf",
-        "notes": "The Boneyard bylaws (Derek, 2026-11-06): picks 1-6 go to the non-playoff teams by lowest Sleeper max PF (whole roster, bench, taxi and IR included). Playoff teams: champion 12, runner-up 11, 3rd-place game winner 10 and loser 9, first-round losers 8 (higher seed) and 7 (lower seed). That is the default reverse-finish order, so no playoff_slots are set; the sims settle 7 vs 8 with a placement game instead of by seed."
+        "notes": "The Boneyard bylaws (Derek, 2026-11-06): picks 1-6 go to the non-playoff teams by lowest Sleeper max PF (whole roster, bench, taxi and IR included). Playoff teams: champion 12, runner-up 11, 3rd-place game winner 10 and loser 9, first-round losers 8 (higher seed) and 7 (lower seed). That is the default reverse-finish order, so no playoff_slots are set; the sims settle 7 vs 8 with a placement game instead of by seed.",
+        "locked": {
+          "2027": {
+            "non_playoff": [
+              "AsquaredRon56",
+              "qhewjayy",
+              "TheGasti",
+              "DS107",
+              "Mifuku",
+              "macpherson99"
+            ],
+            "basis": "Final regular-season max PF through week 14, lowest first (locked 2026-12-15). Playoff teams still take their slots by finish."
+          }
+        }
       }
     },
     {

@@ -190,7 +190,7 @@ def infer_rule(prev_rosters: list, slots: dict, playoff_teams: int) -> dict:
 
 
 def project_order(teams: list, rule: str, playoff_teams: int, playoff_slots: list | None = None,
-                  key: str = "projection") -> list:
+                  key: str = "projection", locked: list | None = None) -> list:
     """Roster ids in draft order for one round (pick 1 first), from each team's `key`
     stats: "projection" for the projected order, "record" for the order if the season
     ended today.
@@ -200,16 +200,24 @@ def project_order(teams: list, rule: str, playoff_teams: int, playoff_slots: lis
     teams fixed slots: entry i is the first-round slot for the team projected to
     finish i+1 (champion first). The non-playoff teams, ordered by the league's rule,
     fill whatever slots are left.
+
+    `locked` is the non-playoff teams' final order once the regular season is over
+    (roster ids, pick 1 first): those teams take the open slots in that order, and
+    everyone else is a playoff team.
     """
     st = {t["roster_id"]: standing_stats(t[key]) for t in teams}
     by_id = {t["roster_id"]: t for t in teams}
     seeded = record.seed(st, playoff_teams, {t["roster_id"]: t.get("division") for t in teams})
-    playoff = [by_id[r] for r in seeded[:playoff_teams]]
-    out = [by_id[r] for r in seeded[playoff_teams:]]
-    if rule == "max_pf":
-        out.sort(key=lambda t: st[t["roster_id"]]["max_pf"])
+    if locked:
+        playoff = [by_id[r] for r in seeded if r not in locked]
+        out = [by_id[r] for r in locked]
     else:
-        out.sort(key=lambda t: (st[t["roster_id"]]["wins"], st[t["roster_id"]]["max_pf"]))
+        playoff = [by_id[r] for r in seeded[:playoff_teams]]
+        out = [by_id[r] for r in seeded[playoff_teams:]]
+        if rule == "max_pf":
+            out.sort(key=lambda t: st[t["roster_id"]]["max_pf"])
+        else:
+            out.sort(key=lambda t: (st[t["roster_id"]]["wins"], st[t["roster_id"]]["max_pf"]))
     if valid_playoff_slots(playoff_slots, len(teams), len(playoff)):
         order = [None] * len(teams)
         for place, t in enumerate(playoff):  # playoff[0] is the projected champion
@@ -221,6 +229,23 @@ def project_order(teams: list, rule: str, playoff_teams: int, playoff_slots: lis
         return order
     playoff.sort(key=lambda t: (st[t["roster_id"]]["wins"], st[t["roster_id"]]["pf"]))
     return [t["roster_id"] for t in out + playoff]
+
+
+def locked_order(entry, teams: list) -> list | None:
+    """Roster ids of a league's locked non-playoff order (data/leagues.json
+    draft_order.locked[year].non_playoff, Sleeper display names, pick 1 first), or
+    None when any name does not match exactly one team."""
+    names = (entry or {}).get("non_playoff") or []
+    by_owner = {}
+    for t in teams:
+        by_owner.setdefault((t.get("owner") or "").lower(), []).append(t["roster_id"])
+    ids = []
+    for nm in names:
+        hit = by_owner.get(str(nm).lstrip("@").lower()) or []
+        if len(hit) != 1 or hit[0] in ids:
+            return None
+        ids.append(hit[0])
+    return ids or None
 
 
 def standing_stats(s: dict) -> dict:
