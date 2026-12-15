@@ -440,9 +440,20 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
     if playoff_slots and not draft.valid_playoff_slots(playoff_slots, n, playoff_teams):
         playoff_slots = None
     rule = {**rule, "playoff_slots": playoff_slots}
-    order = draft.project_order(teams, rule["rule"], playoff_teams, playoff_slots)
+    # Once the regular season ends, the non-playoff teams' order is final: a league
+    # writes it down (`locked`: year -> {"non_playoff": [display names, pick 1 first]})
+    # so later Sleeper stat changes can't move it. Only the playoff slots still float.
+    lock_year = str(int(league.get("season") or datetime.now().year) + 1)
+    lock_entry = (stated.get("locked") or {}).get(lock_year)
+    locked = draft.locked_order(lock_entry, teams) if lock_entry else None
+    if lock_entry and (not locked or len(locked) != n - playoff_teams):
+        print(f"  {config['id']}: locked {lock_year} order not used; names don't match {n - playoff_teams} distinct teams")
+        locked = None
+    if locked:
+        rule = {**rule, "locked": True, "locked_basis": lock_entry.get("basis")}
+    order = draft.project_order(teams, rule["rule"], playoff_teams, playoff_slots, locked=locked)
     # The same rule applied to the standings as they are today.
-    order_now = draft.project_order(teams, rule["rule"], playoff_teams, playoff_slots, key="record")
+    order_now = draft.project_order(teams, rule["rule"], playoff_teams, playoff_slots, key="record", locked=locked)
     snake = (last or {}).get("type") == "snake"
     finish_tier = {}
     for i, rid in enumerate(order):
@@ -490,7 +501,7 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
     if first_year and not round_orders and league.get("status") == "in_season" and len(teams) == n:
         landing_counts = shared.optional(lambda: landing.simulate(
             teams, schedule, median_game, sigma, rule["rule"], playoff_teams, playoff_slots, divisions,
-            weekly=weekly_by, playoff_weeks=playoff_weeks))
+            weekly=weekly_by, playoff_weeks=playoff_weeks, locked=locked))
     for pk in owned:
         first = pk["year"] == first_year
         tier = finish_tier.get(pk["original_roster_id"]) if first else None
