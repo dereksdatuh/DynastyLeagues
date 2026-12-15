@@ -46,7 +46,7 @@
       "notes": "",
       "draft_order": {
         "non_playoff": "max_pf",
-        "notes": "Non-playoff teams pick in order of lowest max PF (Derek, 2026-11-06: every league).",
+        "notes": "Gold Star bylaws (https://goldstardynasty.netlify.app): 1.01-1.06 non-playoff teams by lowest regular-season max PF. Playoff teams by finish: champion 1.14, runner-up 1.13, 3rd-place game W 1.11 / L 1.12, 5th-place game W 1.09 / L 1.10, 7th-place game W 1.07 / L 1.08. playoff_slots is listed best finish first.",
         "locked": {
           "2027": {
             "non_playoff": [
@@ -59,7 +59,17 @@
             ],
             "basis": "Final regular-season max PF through week 14, lowest first (locked 2026-12-15). Playoff teams still take their slots by finish."
           }
-        }
+        },
+        "playoff_slots": [
+          14,
+          13,
+          11,
+          12,
+          9,
+          10,
+          7,
+          8
+        ]
       }
     },
     {
