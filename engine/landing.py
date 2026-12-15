@@ -70,8 +70,10 @@ def _bracket_finish(seeds: list, score, rng, weeks: list | None = None) -> list:
 
 def simulate(teams: list, schedule: dict, median_game: bool, sigma: float, rule: str, playoff_teams: int,
              playoff_slots, divisions: dict, sims: int = SIMS, seed: int = 11, weekly: dict | None = None,
-             playoff_weeks: list | None = None) -> dict:
+             playoff_weeks: list | None = None, locked: list | None = None) -> dict:
     """{roster_id: [count of first-round slot 1, 2, ...]} over `sims` seasons.
+    `locked` is the final non-playoff order once the regular season is over; then
+    only the playoff bracket is still played out.
     weekly {rid: {week: {"mean", "sd"}}} from engine/weeks.py; without it every week
     is the rest-of-season lineup points with the league's one spread."""
     rng = random.Random(seed)
@@ -117,7 +119,10 @@ def simulate(teams: list, schedule: dict, median_game: bool, sigma: float, rule:
         seeded = record.seed(st, playoff_teams, divisions)
         playoff = seeded[:playoff_teams]
         others = seeded[playoff_teams:]
-        if rule == "max_pf":
+        if locked:
+            playoff = [r for r in seeded if r not in locked]
+            others = list(locked)
+        elif rule == "max_pf":
             others.sort(key=lambda r: st[r]["max_pf"])
         else:
             others.sort(key=lambda r: (st[r]["wins"], st[r]["max_pf"]))

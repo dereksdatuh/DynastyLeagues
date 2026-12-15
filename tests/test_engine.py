@@ -917,3 +917,20 @@ def test_current_week_locks_points_already_scored():
     weeks.lock_played(wk, 13, 0.0, {"state": "pre", "left": 1.0})
     weeks.lock_played(wk, 13, 0.0, None)
     assert wk[13] == 10.0
+
+
+def test_locked_non_playoff_order_wins():
+    from engine import draft, landing
+    teams = [{"roster_id": i, "owner": f"m{i}", "division": None,
+              "record": {"wins": 10 - i, "losses": i, "ties": 0, "fpts": 1000 - i, "max_pf": 1000 + i}}
+             for i in range(1, 7)]
+    for t in teams:
+        t["projection"] = t["record"]
+    locked = draft.locked_order({"non_playoff": ["M6", "@m4", "m5"]}, teams)
+    assert locked == [6, 4, 5]
+    assert draft.locked_order({"non_playoff": ["m6", "m6"]}, teams) is None
+    assert draft.locked_order({"non_playoff": ["nobody"]}, teams) is None
+    order = draft.project_order(teams, "max_pf", 3, None, locked=locked)
+    assert order[:3] == [6, 4, 5] and set(order[3:]) == {1, 2, 3}
+    counts = landing.simulate(teams, {}, False, 10.0, "max_pf", 3, None, {}, sims=50, locked=locked)
+    assert counts[6][0] == 50 and counts[4][1] == 50 and counts[5][2] == 50
