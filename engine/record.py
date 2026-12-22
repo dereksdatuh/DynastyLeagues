@@ -234,10 +234,87 @@ def remaining_weeks(league: dict, state: dict) -> list[int]:
     """Regular-season weeks still to play for this league."""
     last = int((league.get("settings") or {}).get("playoff_week_start") or DEFAULT_PLAYOFF_WEEK) - 1
     status = league.get("status")
-    if status == "complete":
+    # Playoffs under way (post_season) or done: no regular-season week is left.
+    if status in ("complete", "post_season"):
         return []
     same_season = str(league.get("season")) == str(state.get("league_season") or state.get("season"))
     if status == "in_season" and same_season and state.get("season_type") in ("regular", "post"):
         start = max(int(state.get("week") or 1), int((league.get("settings") or {}).get("start_week") or 1))
         return list(range(start, last + 1))
     return list(range(int((league.get("settings") or {}).get("start_week") or 1), last + 1))
+
+
+def bracket_finish(seeds: list, score, rng=None, weeks: list | None = None, known: dict | None = None) -> list:
+    """Playoff teams in finishing order (champion first), from `seeds` (best seed first)
+    on a fixed bracket: byes for the top seeds, and teams knocked out in the same round
+    play each other for place, best seed first. `score(rid, week)` draws one team's
+    score; round i is played in weeks[i] when the league's playoff weeks are known.
+    `known` {frozenset((a, b)): winner} holds playoff games already played, which
+    are never replayed."""
+    known = known or {}
+    size = 1
+    while size < len(seeds):
+        size *= 2
+    # Standard bracket positions: 1 v size, 2 v size-1, ...; missing seeds are byes.
+    alive = seeds + [None] * (size - len(seeds))
+    pos = [0]
+    while len(pos) < size:
+        n = len(pos) * 2
+        pos = [x for p in pos for x in (p, n - 1 - p)]
+    alive = [alive[p] for p in pos]
+    out_by_round = []
+    rnd = [0]
+
+    def play(a, b):
+        if a is None:
+            return b, a
+        if b is None:
+            return a, b
+        won = known.get(frozenset((a, b)))
+        if won in (a, b):
+            return (a, b) if won == a else (b, a)
+        week = weeks[min(rnd[0], len(weeks) - 1)] if weeks else None
+        sa, sb = score(a, week), score(b, week)
+        return (a, b) if sa >= sb else (b, a)
+    while len(alive) > 1:
+        nxt, losers = [], []
+        for i in range(0, len(alive), 2):
+            w, l = play(alive[i], alive[i + 1])
+            nxt.append(w)
+            if l is not None:
+                losers.append(l)
+        placed = []
+        rest = sorted(losers, key=lambda r: seeds.index(r))
+        while len(rest) >= 2:
+            a, b = rest.pop(0), rest.pop(0)
+            w, l = play(a, b)
+            placed += [w, l]
+        placed += rest
+        out_by_round.append(placed)
+        alive = nxt
+        rnd[0] += 1
+    finish = [alive[0]] if alive else []
+    for placed in reversed(out_by_round):
+        finish += placed
+    return finish
+
+
+def playoff_results(rows_by_week: dict) -> dict:
+    """{frozenset((a, b)): winner} from finished playoff weeks' Sleeper matchup rows
+    ({week: rows}). Rows sharing a matchup_id are one game; a game with no points
+    scored yet or a tie is left out."""
+    out = {}
+    for rows in rows_by_week.values():
+        games = {}
+        for r in rows or []:
+            if r.get("matchup_id") is not None:
+                games.setdefault(r["matchup_id"], []).append(r)
+        for g in games.values():
+            if len(g) != 2:
+                continue
+            a, b = g
+            pa, pb = float(a.get("points") or 0), float(b.get("points") or 0)
+            if pa == pb or max(pa, pb) <= 0:
+                continue
+            out[frozenset((a["roster_id"], b["roster_id"]))] = a["roster_id"] if pa > pb else b["roster_id"]
+    return out

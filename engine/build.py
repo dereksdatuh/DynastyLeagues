@@ -175,6 +175,27 @@ def season_schedule(lid: str, league: dict, state: dict):
     return schedule, median_game, current
 
 
+def played_playoff_games(lid: str, league: dict, state: dict, playoff_start: int, rounds: int) -> dict:
+    """{frozenset((a, b)): winner} for this league's playoff games already played: every
+    playoff week before the NFL's current week (all of them once the league is complete)."""
+    status = league.get("status")
+    same_season = str(league.get("season")) == str(state.get("league_season") or state.get("season"))
+    last = playoff_start + max(rounds, 1) - 1
+    if status == "complete":
+        done = last
+    elif status in ("in_season", "post_season") and same_season:
+        done = min(last, int(state.get("week") or 0) - 1)
+    else:
+        return {}
+    rows = {}
+    for week in range(playoff_start, done + 1):
+        try:
+            rows[week] = sleeper.matchups(lid, week)
+        except Exception as exc:
+            print(f"warning: matchups {lid} week {week} failed: {exc}", file=sys.stderr)
+    return record.playoff_results(rows)
+
+
 def week_data(tables, current_rows, fmt, shared, players, owner_of, history) -> dict:
     """Matchups snapshot, NFL game status, players of the week, movers and news."""
     week = tables["week"]
@@ -386,7 +407,13 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
     playoff_start = int((league.get("settings") or {}).get("playoff_week_start") or record.DEFAULT_PLAYOFF_WEEK)
     rounds = max((playoff_teams - 1).bit_length(), 0)
     sim_weeks = week_sim.sim_weeks(tables["week"], sorted(schedule), playoff_start, rounds)
+    # Once the regular season is over only the playoffs are left to play.
+    if not sim_weeks and league.get("status") == "post_season" and tables["week"]:
+        sim_weeks = [w for w in range(playoff_start, min(playoff_start + rounds, week_sim.LAST_WEEK + 1))
+                     if w >= tables["week"]]
     playoff_weeks = [w for w in sim_weeks if w >= playoff_start]
+    # Playoff games already played stand: the bracket is only played out from there.
+    results = played_playoff_games(lid, league, shared.state, playoff_start, rounds)
     byes = shared.byes() if sim_weeks else {}
     now_week = tables["week"] or (sim_weeks[0] if sim_weeks else 0)
     upcoming = {now_week + i: tbl for i, tbl in enumerate(tables["upcoming"])}
@@ -450,10 +477,11 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
         print(f"  {config['id']}: locked {lock_year} order not used; names don't match {n - playoff_teams} distinct teams")
         locked = None
     if locked:
-        rule = {**rule, "locked": True, "locked_basis": lock_entry.get("basis")}
-    order = draft.project_order(teams, rule["rule"], playoff_teams, playoff_slots, locked=locked)
+        rule = {**rule, "locked": True, "locked_basis": lock_entry.get("basis"), "locked_order": locked}
+    order = draft.project_order(teams, rule["rule"], playoff_teams, playoff_slots, locked=locked, results=results)
     # The same rule applied to the standings as they are today.
-    order_now = draft.project_order(teams, rule["rule"], playoff_teams, playoff_slots, key="record", locked=locked)
+    order_now = draft.project_order(teams, rule["rule"], playoff_teams, playoff_slots, key="record", locked=locked,
+                                    results=results)
     snake = (last or {}).get("type") == "snake"
     finish_tier = {}
     for i, rid in enumerate(order):
@@ -484,9 +512,9 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
     # (`fixed`: year -> one list of original owners per round). Then every pick of that
     # draft sits at its listed slot, whatever the standings do.
     fixed_rounds = (stated.get("fixed") or {}).get(str(first_year)) if first_year else None
-    round_orders = draft.fixed_round_orders(fixed_rounds, teams) if fixed_rounds else None
+    round_orders = draft.fixed_round_orders(fixed_rounds, teams, stated.get("roster_ids")) if fixed_rounds else None
     if fixed_rounds and not round_orders:
-        known = {(t.get("owner") or "").lower() for t in teams}
+        known = {(t.get("owner") or "").lower() for t in teams} | {str(k).lower() for k in stated.get("roster_ids") or {}}
         missing = sorted({str(nm) for r in fixed_rounds for nm in r if str(nm).lstrip("@").lower() not in known})
         print(f"  {config['id']}: fixed {first_year} draft order not used; names not matched to a team: {missing or 'none (a round lists a team twice or misses one)'}")
     if kicker_slots:
@@ -498,10 +526,10 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
     # In season, the coming draft's order is still being decided: play the rest of the
     # season out many times and price each pick over every slot it can land at.
     landing_counts = None
-    if first_year and not round_orders and league.get("status") == "in_season" and len(teams) == n:
+    if first_year and not round_orders and league.get("status") in ("in_season", "post_season") and len(teams) == n:
         landing_counts = shared.optional(lambda: landing.simulate(
             teams, schedule, median_game, sigma, rule["rule"], playoff_teams, playoff_slots, divisions,
-            weekly=weekly_by, playoff_weeks=playoff_weeks, locked=locked))
+            weekly=weekly_by, playoff_weeks=playoff_weeks, locked=locked, results=results))
     for pk in owned:
         first = pk["year"] == first_year
         tier = finish_tier.get(pk["original_roster_id"]) if first else None
@@ -673,6 +701,8 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
                      "sigma_share": record.SIGMA_SHARE,
                      # Weeks the sims play (players[].wk lines up with sim_weeks) and how.
                      "sim_weeks": sim_weeks, "playoff_weeks": playoff_weeks, "byes": byes,
+                     # Playoff games already played, [winner, loser]: the sims keep them.
+                     "playoff_results": [[w, next(iter(pair - {w}))] for pair, w in results.items()],
                      "bias_share": week_sim.BIAS_SHARE, "sd_scale": week_sim.SD_SCALE,
                      "min_share": week_sim.MIN_SHARE, "default_cv": week_sim.DEFAULT_CV,
                      "strength": record.strength_of_schedule(ppg, schedule, median_game, sigma, weekly_by)},

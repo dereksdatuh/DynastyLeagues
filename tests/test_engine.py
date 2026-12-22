@@ -934,3 +934,59 @@ def test_locked_non_playoff_order_wins():
     assert order[:3] == [6, 4, 5] and set(order[3:]) == {1, 2, 3}
     counts = landing.simulate(teams, {}, False, 10.0, "max_pf", 3, None, {}, sims=50, locked=locked)
     assert counts[6][0] == 50 and counts[4][1] == 50 and counts[5][2] == 50
+
+
+def test_locked_order_survives_a_team_changing_hands():
+    from engine import draft
+    teams = [{"roster_id": i, "owner": f"m{i}"} for i in range(1, 7)]
+    teams[3]["owner"] = "new_owner"  # roster 4 changed hands after the lock
+    entry = {"non_playoff": ["m6", "m4", "m5"], "roster_ids": [6, 4, 5]}
+    assert draft.locked_order(entry, teams) == [6, 4, 5]
+    # Names alone can't find roster 4 any more; bad ids fall back to the names.
+    assert draft.locked_order({"non_playoff": ["m6", "m4", "m5"]}, teams) is None
+    assert draft.locked_order({"non_playoff": ["m6", "m5"], "roster_ids": [6, 99]}, teams) == [6, 5]
+
+
+def test_played_playoff_games_stand():
+    """UD week 15, 2026: the 5 seed beat the 4 seed, so he can't finish 5th or 6th."""
+    from engine import draft, landing, record
+    rows = {15: [{"roster_id": 5, "matchup_id": 1, "points": 182.52}, {"roster_id": 6, "matchup_id": 1, "points": 184.0},
+                 {"roster_id": 1, "matchup_id": 2, "points": 200.62}, {"roster_id": 3, "matchup_id": 2, "points": 223.24},
+                 {"roster_id": 4, "matchup_id": 4, "points": 58.44}, {"roster_id": 7, "matchup_id": 4, "points": 187.1},
+                 {"roster_id": 2, "matchup_id": None, "points": 153.09}],
+            16: [{"roster_id": 8, "matchup_id": 1, "points": 0}, {"roster_id": 6, "matchup_id": 1, "points": 0}]}
+    results = record.playoff_results(rows)
+    assert results == {frozenset((5, 6)): 6, frozenset((1, 3)): 3, frozenset((4, 7)): 7}
+    # Seeds: 8, 12, 3, 5, 6, 1. Unplayed games go to the better seed.
+    seeds = [8, 12, 3, 5, 6, 1]
+    finish = record.bracket_finish(seeds, lambda r, w: -seeds.index(r), known=results)
+    assert finish == [8, 12, 3, 6, 5, 1]
+    wins = {8: 10, 12: 9, 3: 8, 5: 7, 6: 6, 1: 5, 2: 4, 4: 3, 7: 2, 9: 1, 10: 0, 11: 0}
+    teams = [{"roster_id": r, "owner": f"m{r}", "division": None,
+              "record": {"wins": w, "losses": 14 - w, "ties": 0, "fpts": 1000 + w, "max_pf": 1500 + w}}
+             for r, w in wins.items()]
+    for t in teams:
+        t["projection"] = t["record"]
+    locked = [4, 10, 7, 9, 11, 2]
+    slots = [12, 11, 10, 9, 7, 8]  # champion 1.12 ... 3rd-place loser 1.09, 5th W 1.07, L 1.08
+    order = draft.project_order(teams, "max_pf", 6, slots, locked=locked, results=results)
+    assert order.index(6) + 1 == 9 and order.index(5) + 1 == 7 and order.index(1) + 1 == 8
+    counts = landing.simulate(teams, {}, False, 20.0, "max_pf", 6, slots, {}, sims=300, locked=locked,
+                              results=results)
+    assert sum(counts[6][:8]) == 0 and sum(counts[6][8:]) == 300  # 1.09-1.12 only
+    assert sum(counts[5][6:8]) == 300 and sum(counts[1][6:8]) == 300  # 5th-place game
+
+
+def test_no_regular_weeks_left_once_playoffs_start():
+    from engine import record
+    state = {"season": "2026", "week": 16, "season_type": "regular"}
+    league = {"season": "2026", "status": "post_season", "settings": {"playoff_week_start": 15, "start_week": 1}}
+    assert record.remaining_weeks(league, state) == []
+
+
+def test_fixed_order_keeps_a_team_with_no_manager():
+    from engine import draft
+    teams = [{"roster_id": 1, "owner": "a"}, {"roster_id": 2, "owner": None}]
+    rounds = [["a", "gone"], ["gone", "a"]]
+    assert draft.fixed_round_orders(rounds, teams) is None
+    assert draft.fixed_round_orders(rounds, teams, {"gone": 2}) == {1: [1, 2], 2: [2, 1]}
