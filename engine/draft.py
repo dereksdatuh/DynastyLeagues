@@ -291,13 +291,16 @@ def slot_in_round(order: list, rnd: int, original_roster_id: int, snake: bool,
     return seq.index(original_roster_id) + 1 if original_roster_id in seq else None
 
 
-def fixed_round_orders(rounds: list | None, teams: list) -> dict | None:
+def fixed_round_orders(rounds: list | None, teams: list, roster_ids: dict | None = None) -> dict | None:
     """{round: roster ids in pick order} from an order a league wrote down (one list of
     manager names per round, original owners). None unless every name matches a team
-    and every round lists each team once."""
+    and every round lists each team once. `roster_ids` {name: roster id} pins names to
+    their team, so a team changing hands (or left without a manager) still matches."""
     if not rounds:
         return None
     by_name = {(t.get("owner") or "").lower(): t["roster_id"] for t in teams}
+    known = {t["roster_id"] for t in teams}
+    by_name.update({str(k).lstrip("@").lower(): v for k, v in (roster_ids or {}).items() if v in known})
     out = {}
     for rnd, names in enumerate(rounds, 1):
         ids = [by_name.get(str(nm).lstrip("@").lower()) for nm in names]

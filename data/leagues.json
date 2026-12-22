@@ -285,6 +285,22 @@
             ]
           ]
         },
+        "roster_ids": {
+          "DS107": 1,
+          "BAtwater": 2,
+          "chh11": 3,
+          "ZeroChi11": 4,
+          "Patouchdown": 5,
+          "chrismedic": 6,
+          "AUNI10": 7,
+          "samk206": 8,
+          "JCONNNN": 9,
+          "raiderrob": 10,
+          "cjschul": 11,
+          "TNewman10": 12,
+          "ScottyBoops": 13,
+          "DonkeyDs": 14
+        },
         "notes": "The 2027 rookie draft order Derek gave on 2026-10-14, one list per round of the slot's original owner (Sleeper display names; JordanConnors is JCONNNN on Sleeper). Pick holders come from Sleeper's traded picks. Non-playoff teams pick in order of lowest max PF (Derek, 2026-11-06: every league).",
         "non_playoff": "max_pf"
       }
