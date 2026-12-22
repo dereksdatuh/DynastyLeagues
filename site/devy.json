@@ -577,35 +577,6 @@
    },
    {
     "rank": 18,
-    "name": "Isaac Brown",
-    "pos": "RB",
-    "school": "Louisville",
-    "class_year": "Jr.",
-    "class_note": null,
-    "height": "5-9",
-    "weight": 190,
-    "hs_rank": null,
-    "stats_2026": "12 g (cfbstats, through Dec. 5): 120 rush, 834 yds, 8 TD; 19 rec, 177 yds, 2 TD",
-    "stats_2025": "9 g: 101 rush, 884 yds, 7 TD",
-    "tier": 3,
-    "nfl_comp": null,
-    "notes": "He is averaging about 7 yards per carry while still splitting work with Keyjuan Brown. He is an explosive slasher, and Draft Sharks ranks him No. 26 in superflex. PFN's Nov. 21 mock has him at pick 110.",
-    "sources": [
-     0,
-     87,
-     89,
-     90,
-     92,
-     93,
-     131,
-     167,
-     169,
-     170,
-     288
-    ]
-   },
-   {
-    "rank": 19,
     "name": "Ryan Coleman-Williams",
     "pos": "WR",
     "school": "Alabama",
@@ -639,7 +610,7 @@
     ]
    },
    {
-    "rank": 20,
+    "rank": 19,
     "name": "Jamal Roberts",
     "pos": "RB",
     "school": "Missouri",
@@ -663,7 +634,7 @@
     ]
    },
    {
-    "rank": 21,
+    "rank": 20,
     "name": "Kewan Lacy",
     "pos": "RB",
     "school": "Ole Miss",
@@ -694,7 +665,7 @@
     ]
    },
    {
-    "rank": 22,
+    "rank": 21,
     "name": "Jayden Maiava",
     "pos": "QB",
     "school": "USC",
@@ -722,7 +693,7 @@
     ]
    },
    {
-    "rank": 23,
+    "rank": 22,
     "name": "Mark Fletcher Jr.",
     "pos": "RB",
     "school": "Miami (FL)",
@@ -752,7 +723,7 @@
     ]
    },
    {
-    "rank": 24,
+    "rank": 23,
     "name": "Ryan Wingo",
     "pos": "WR",
     "school": "Texas",
@@ -784,7 +755,7 @@
     ]
    },
    {
-    "rank": 25,
+    "rank": 24,
     "name": "Dylan Riley",
     "pos": "RB",
     "school": "Boise State",
@@ -812,7 +783,7 @@
     ]
    },
    {
-    "rank": 26,
+    "rank": 25,
     "name": "Deuce Alexander",
     "pos": "WR",
     "school": "Ole Miss",
@@ -835,7 +806,7 @@
     ]
    },
    {
-    "rank": 27,
+    "rank": 26,
     "name": "Wyatt Young",
     "pos": "WR",
     "school": "Oklahoma State",
@@ -858,7 +829,7 @@
     ]
    },
    {
-    "rank": 28,
+    "rank": 27,
     "name": "Antwan Raymond",
     "pos": "RB",
     "school": "Rutgers",
@@ -885,7 +856,7 @@
     ]
    },
    {
-    "rank": 29,
+    "rank": 28,
     "name": "Cam Cook",
     "pos": "RB",
     "school": "West Virginia",
@@ -914,7 +885,7 @@
     ]
    },
    {
-    "rank": 30,
+    "rank": 29,
     "name": "LJ Martin",
     "pos": "RB",
     "school": "BYU",
@@ -944,6 +915,36 @@
      317,
      314,
      319
+    ]
+   },
+   {
+    "rank": 30,
+    "name": "Isaac Brown",
+    "pos": "RB",
+    "school": "Louisville",
+    "class_year": "Jr.",
+    "class_note": "He tore his ACL on Nov. 28 and had surgery on Dec. 17. He will announce his draft decision on Jan. 3, 2027.",
+    "height": "5-9",
+    "weight": 190,
+    "hs_rank": null,
+    "stats_2026": "12 g (cfbstats, through Dec. 5): 120 rush, 834 yds, 8 TD; 19 rec, 177 yds, 2 TD",
+    "stats_2025": "9 g: 101 rush, 884 yds, 7 TD",
+    "tier": 4,
+    "nfl_comp": null,
+    "notes": "He is averaging about 7 yards per carry while still splitting work with Keyjuan Brown. He is an explosive slasher, and Draft Sharks ranks him No. 26 in superflex. PFN's Nov. 21 mock has him at pick 110. Dec. 22: He tore his ACL on the opening kickoff of the Nov. 28 Kentucky game and had surgery on Dec. 17, with a six-to-eight-month recovery projected by his agent. He will miss the Gator Bowl and plans to announce on Jan. 3 whether he declares or returns. A torn ACL on a smaller back drops him from 18 to 30 and into tier 4.",
+    "sources": [
+     0,
+     87,
+     89,
+     90,
+     92,
+     93,
+     131,
+     167,
+     169,
+     170,
+     288,
+     330
     ]
    },
    {
@@ -1718,9 +1719,9 @@
     "rank": 14,
     "name": "Braden Atkinson",
     "pos": "QB",
-    "school": "Oregon State",
+    "school": "Oregon State (entering portal)",
     "class_year": "So.",
-    "class_note": "He was a 2025 HS grad who played as a true freshman at Mercer (FCS) and transferred to Oregon State, so he is 2028 eligible. KTC lists him among its 2028 names.",
+    "class_note": "He was a 2025 HS grad who played as a true freshman at Mercer (FCS) and transferred to Oregon State, so he is 2028 eligible. He plans to enter the transfer portal when it opens Jan. 4, 2027.",
     "height": "6-1",
     "weight": 210,
     "hs_rank": null,
@@ -1728,7 +1729,7 @@
     "stats_2025": "Mercer, 11 g: 268/407, 3,611 yds, 34 TD, 11 INT",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He led the nation in passing yards through nine games, but cooled off late (1 TD in his last two games) and hurt his hand vs Texas State on 11/7, missing the Boise State game. He re-signed with Oregon State for 2027 on 11/10. His modest size and lack of pedigree keep the market cautious (KTC QB28), so he slips from 9 to 11.",
+    "notes": "He led the nation in passing yards through nine games, but cooled off late (1 TD in his last two games) and hurt his hand vs Texas State on 11/7, missing the Boise State game. He re-signed with Oregon State for 2027 on 11/10. His modest size and lack of pedigree keep the market cautious (KTC QB28), so he slips from 9 to 11. Dec. 22: On3 reports he plans to enter the transfer portal after his offensive coordinator, Mitch Dahlen, left to become Miami's OC. That reverses his November re-signing with Oregon State. His landing spot will decide whether he keeps a starting job.",
     "sources": [
      16,
      25,
@@ -1737,7 +1738,8 @@
      208,
      209,
      210,
-     288
+     288,
+     327
     ]
    },
    {
@@ -1849,9 +1851,9 @@
     "rank": 19,
     "name": "Bryce Underwood",
     "pos": "QB",
-    "school": "Michigan",
+    "school": "Michigan (entering portal)",
     "class_year": "So.",
-    "class_note": null,
+    "class_note": "He plans to enter the transfer portal when it opens Jan. 4, 2027.",
     "height": "6-4",
     "weight": 230,
     "hs_rank": "5-star; No. 1 overall 2025 on 247Sports, ESPN and On3",
@@ -1859,7 +1861,7 @@
     "stats_2025": "2,428 pass yds, 11 TD, 9 INT; 392 rush yds, 6 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He was benched at halftime vs Penn State on 10/17 for true freshman Tommy Carr and has since been used mostly as a runner or in a rotation (2/8 for 26 yds at Oregon on 11/14). Michigan fired its OC after a loss to Michigan State, and the starting job is unsettled. The tools and No. 1 recruit pedigree are still there, but he falls from 7 to 16 (KTC QB31).",
+    "notes": "He was benched at halftime vs Penn State on 10/17 for true freshman Tommy Carr and has since been used mostly as a runner or in a rotation (2/8 for 26 yds at Oregon on 11/14). Michigan fired its OC after a loss to Michigan State, and the starting job is unsettled. The tools and No. 1 recruit pedigree are still there, but he falls from 7 to 16 (KTC QB31). Dec. 22: He announced on Dec. 21 that he plans to enter the transfer portal after two seasons and three head-coaching changes at Michigan. A new school could help or hurt, so his rank holds until he lands.",
     "sources": [
      0,
      2,
@@ -1873,7 +1875,9 @@
      217,
      218,
      219,
-     288
+     288,
+     327,
+     328
     ]
    },
    {
@@ -1890,7 +1894,7 @@
     "stats_2025": "10 g: 201/316 (63.6%), 2,357 yds, 16 TD, 8 INT; 86 rush, 88 yds, 2 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He tore his ACL in the 10/2 win at Virginia Tech and is out for the season, which the 10/30 version missed. Before the injury he had big games against weak opponents (7 TD vs Miami (OH), 6 TD vs Bucknell) but struggled against UCF and Syracuse. He is no longer in KTC's top 42 devy QBs, so he falls from 8 to 17 as a recovery stash.",
+    "notes": "He tore his ACL in the 10/2 win at Virginia Tech and is out for the season, which the 10/30 version missed. Before the injury he had big games against weak opponents (7 TD vs Miami (OH), 6 TD vs Bucknell) but struggled against UCF and Syracuse. He is no longer in KTC's top 42 devy QBs, so he falls from 8 to 17 as a recovery stash. Dec. 22: He agreed to a new deal to stay at Pittsburgh for 2027 (247Sports, Dec. 18), so he will rehab the ACL and return as Pitt's starter instead of transferring.",
     "sources": [
      2,
      3,
@@ -1898,7 +1902,9 @@
      188,
      220,
      221,
-     288
+     288,
+     329,
+     328
     ]
    },
    {
@@ -4662,11 +4668,31 @@
    "title": "WAFB: LSU running back Harlem Berry enters the transfer portal",
    "url": "https://www.wafb.com/2026/12/15/lsu-running-back-harlem-berry-enters-transfer-portal/",
    "date": "2026-12-15"
+  },
+  {
+   "title": "Yahoo Sports: College football transfer portal live updates (Bryce Underwood seeking transfer, Braden Atkinson to enter portal)",
+   "url": "https://sports.yahoo.com/college-football/live/college-football-transfer-portal-live-updates-michigans-bryce-underwood-seeking-transfer-oregon-state-qb-braden-atkinson-to-enter-portal-after-ocs-departure-to-miami-200427163.html",
+   "date": "2026-12-21"
+  },
+  {
+   "title": "OutKick/FOX News: College football transfer portal and bowl opt-outs tracker",
+   "url": "https://www.foxnews.com/outkick-sports/college-football-transfer-portal-tracker-bowl-skip-2026",
+   "date": "2026-12-21"
+  },
+  {
+   "title": "Heavy: Pitt's record-setting QB Mason Heintschel makes decision on future (new deal for 2027)",
+   "url": "https://heavy.com/sports/college-football/pitt-mason-heintschel-returning-2027-new-deal/",
+   "date": "2026-12-18"
+  },
+  {
+   "title": "Heavy: Louisville RB Isaac Brown nearing NFL draft decision after ACL surgery",
+   "url": "https://heavy.com/sports/college-football/louisville-isaac-brown-nfl-draft-decision-acl-surgery/",
+   "date": "2026-12-19"
   }
  ],
  "method_by_year": {
-  "2027": "The 2027 class is players who will be draft eligible for the April 2027 NFL draft: mainly 2024 HS grads (true juniors and redshirt sophomores in 2026) plus older players who returned after the 2026 draft or transferred, with anyone drafted in April 2026 excluded. We started from Draft Sharks' superflex rookie board (Oct. 1), The Big Board superflex rankings (Oct. 26), KeepTradeCut devy values, TWSN's August superflex list, and NFL big boards from Mel Kiper (Oct. 15) and The Game Haus (Oct. 28). We moved players off consensus only when the 2026 season clearly changed the picture: injuries (Moore, Sayin, Hardy, Lacy, Coleman-Williams), a jump in NFL draft stock (Mestemaker, Mensah, Simmons), or a big production gain or drop. QBs who project as first- or second-round picks get a superflex bump, and players likely to return to school are marked down and flagged in class_note. 2026 stats come from cfbstats.com team pages (through Oct. 23-29), with StatSniper used for some QB rushing lines. Nov. 25 refresh: 2026 stat lines were refreshed from cfbstats.com team and national leader pages covering games through Saturday, Nov. 21, 2026 (Week 12), pulled Nov. 24-25, 2026. Ranks, tiers and notes use Kiper's Nov. 19 big board, PFN's Nov. 21 seven-round mock, Draft Sharks' Nov. 4 superflex rookie rankings, and injury and return-to-school reports from Oct. 28 to Nov. 17, 2026. Dec. 8 refresh: 2026 stat lines now cover the full regular season and conference championship week, from cfbstats.com team pages through Dec. 5, 2026 (pulled Dec. 8). Ranks, tiers and notes use Kiper's Dec. 4 big board, the Dec. 6 CFP bracket, the Dec. 7 Heisman finalists, and draft declarations through Dec. 7 (PFN tracker). Austin Simmons moved from 33 to 7 after declaring, and Reed Harris moved ahead of Marsh, Coleman and Duff after Kiper's update. Dec. 15 refresh: No 2027-class player on our board played between Dec. 6 and Dec. 14, so stat lines are unchanged (cfbstats through Dec. 5). Notes use the Dec. 12 Heisman results, draft declarations through Dec. 14 (Mestemaker, Trey'Dez Green), return-to-school news (Dante Moore on Dec. 14 and Julian Sayin on Dec. 13, both moved to the 2028 class), Pete Thamel's Dec. 12 College GameDay list of QBs expected to go pro (CJ Carr), and transfer portal reports (portal window Jan. 4-13, 2027). Kiper's Dec. 4 board is still his latest. Dec. 22 refresh: Stat lines for players in the CFP first round (Dec. 18-19) add each game's Bleacher Report box score to the cfbstats line through Dec. 5; where a box score did not list a player's full line, the old line stays and the game is described instead. Notes use declarations through Dec. 18 (Reed Harris), LaNorris Sellers's Dec. 14 return to South Carolina (moved to the 2028 class), DeSean Bishop's shoulder injury, and Rob Rang's Dec. 18 FOX Sports big board as a second opinion beside Kiper's Dec. 4 board.",
-  "2028": " Nov. 25 refresh: Stats were refreshed on 2026-11-25 from cfbstats.com player game logs and season pages (most lines run through Week 12, 11/21/2026; where a page lagged, the line says which week it runs through), with injury and depth-chart news from Oct 3 to Nov 19, 2026 reports. Rankings were checked against KeepTradeCut's live superflex devy rankings (Week 12, 2026). Aneyas Williams was dropped because he is a 2024 recruit (2027 draft eligible). Jesse Legree, Tristen Keys and Keisean Henderson were not added because they are 2026 enrollees (2029 class). Dec. 8 refresh: Stats were refreshed from cfbstats.com team pages through Dec. 5, 2026 (regular season plus conference title games), pulled Dec. 8. Caleb Hawkins and Jaron-Keawe Sagapolutele swapped places (7 and 8) on final-season production. Dec. 15 refresh: Stat lines are unchanged (no games played since Dec. 5). Dante Moore (No. 4) and Julian Sayin (No. 11) joined the class after announcing returns to school for 2027. Tavien St. Clair entered the portal, Keelon Russell and Lotzeir Brooks re-signed with Alabama, and Andrew Marsh fell from 18 to 24 on his planned transfer and legal case. Dec. 22 refresh: Toney and Bachmeier lines add their CFP first-round box scores, and Keelon Russell's Gasparilla Bowl is noted. LaNorris Sellers joined the class at No. 11 after announcing a return to South Carolina for 2027, and Harlem Berry entered the transfer portal.",
+  "2027": "The 2027 class is players who will be draft eligible for the April 2027 NFL draft: mainly 2024 HS grads (true juniors and redshirt sophomores in 2026) plus older players who returned after the 2026 draft or transferred, with anyone drafted in April 2026 excluded. We started from Draft Sharks' superflex rookie board (Oct. 1), The Big Board superflex rankings (Oct. 26), KeepTradeCut devy values, TWSN's August superflex list, and NFL big boards from Mel Kiper (Oct. 15) and The Game Haus (Oct. 28). We moved players off consensus only when the 2026 season clearly changed the picture: injuries (Moore, Sayin, Hardy, Lacy, Coleman-Williams), a jump in NFL draft stock (Mestemaker, Mensah, Simmons), or a big production gain or drop. QBs who project as first- or second-round picks get a superflex bump, and players likely to return to school are marked down and flagged in class_note. 2026 stats come from cfbstats.com team pages (through Oct. 23-29), with StatSniper used for some QB rushing lines. Nov. 25 refresh: 2026 stat lines were refreshed from cfbstats.com team and national leader pages covering games through Saturday, Nov. 21, 2026 (Week 12), pulled Nov. 24-25, 2026. Ranks, tiers and notes use Kiper's Nov. 19 big board, PFN's Nov. 21 seven-round mock, Draft Sharks' Nov. 4 superflex rookie rankings, and injury and return-to-school reports from Oct. 28 to Nov. 17, 2026. Dec. 8 refresh: 2026 stat lines now cover the full regular season and conference championship week, from cfbstats.com team pages through Dec. 5, 2026 (pulled Dec. 8). Ranks, tiers and notes use Kiper's Dec. 4 big board, the Dec. 6 CFP bracket, the Dec. 7 Heisman finalists, and draft declarations through Dec. 7 (PFN tracker). Austin Simmons moved from 33 to 7 after declaring, and Reed Harris moved ahead of Marsh, Coleman and Duff after Kiper's update. Dec. 15 refresh: No 2027-class player on our board played between Dec. 6 and Dec. 14, so stat lines are unchanged (cfbstats through Dec. 5). Notes use the Dec. 12 Heisman results, draft declarations through Dec. 14 (Mestemaker, Trey'Dez Green), return-to-school news (Dante Moore on Dec. 14 and Julian Sayin on Dec. 13, both moved to the 2028 class), Pete Thamel's Dec. 12 College GameDay list of QBs expected to go pro (CJ Carr), and transfer portal reports (portal window Jan. 4-13, 2027). Kiper's Dec. 4 board is still his latest. Dec. 22 refresh: Stat lines for players in the CFP first round (Dec. 18-19) add each game's Bleacher Report box score to the cfbstats line through Dec. 5; where a box score did not list a player's full line, the old line stays and the game is described instead. Notes use declarations through Dec. 18 (Reed Harris), LaNorris Sellers's Dec. 14 return to South Carolina (moved to the 2028 class), DeSean Bishop's shoulder injury, and Rob Rang's Dec. 18 FOX Sports big board as a second opinion beside Kiper's Dec. 4 board. Isaac Brown fell from 18 to 30 after his ACL tear (surgery Dec. 17).",
+  "2028": " Nov. 25 refresh: Stats were refreshed on 2026-11-25 from cfbstats.com player game logs and season pages (most lines run through Week 12, 11/21/2026; where a page lagged, the line says which week it runs through), with injury and depth-chart news from Oct 3 to Nov 19, 2026 reports. Rankings were checked against KeepTradeCut's live superflex devy rankings (Week 12, 2026). Aneyas Williams was dropped because he is a 2024 recruit (2027 draft eligible). Jesse Legree, Tristen Keys and Keisean Henderson were not added because they are 2026 enrollees (2029 class). Dec. 8 refresh: Stats were refreshed from cfbstats.com team pages through Dec. 5, 2026 (regular season plus conference title games), pulled Dec. 8. Caleb Hawkins and Jaron-Keawe Sagapolutele swapped places (7 and 8) on final-season production. Dec. 15 refresh: Stat lines are unchanged (no games played since Dec. 5). Dante Moore (No. 4) and Julian Sayin (No. 11) joined the class after announcing returns to school for 2027. Tavien St. Clair entered the portal, Keelon Russell and Lotzeir Brooks re-signed with Alabama, and Andrew Marsh fell from 18 to 24 on his planned transfer and legal case. Dec. 22 refresh: Toney and Bachmeier lines add their CFP first-round box scores, and Keelon Russell's Gasparilla Bowl is noted. LaNorris Sellers joined the class at No. 11 after announcing a return to South Carolina for 2027, and Harlem Berry entered the transfer portal. Bryce Underwood and Braden Atkinson plan to enter the portal, and Mason Heintschel re-signed with Pittsburgh.",
   "2029": " Nov. 25 refresh: Refreshed Nov 25, 2026 from Ourlads and cfbstats game logs (most through Nov 21, Week 13), FOX Sports/StatMuse player pages, team and news reports from Nov 2026, ESPN's Nov 6 top-40 freshmen list, and KeepTradeCut's live devy board. I could not find October-November 2026 updates from FantasyPros, Draft Sharks or FantraxHQ, so their older ranks in the notes are from the prior refresh. Dec. 8 refresh: Stats were refreshed from cfbstats.com team pages through Dec. 5, 2026 (regular season plus conference title games), pulled Dec. 8, replacing the Ourlads and StatMuse lines where cfbstats now lists the player. Ranks were unchanged; CFP teams are noted. Dec. 15 refresh: No 2029-class player played between Dec. 6 and Dec. 14, and our searches found no injury, transfer or role news, so stats and ranks are unchanged. Dec. 22 refresh: Keys, Cooper and Mallory lines add their CFP first-round box scores, and Cederian Morgan's Gasparilla Bowl TD is noted. Ranks are unchanged."
  }
 }
