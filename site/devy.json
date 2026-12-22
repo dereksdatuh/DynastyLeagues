@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-08",
- "method": "Ranks blend 2026 production and efficiency (weighted most for players with a real role), 2025 production, recruiting pedigree, size and frame where verified, and depth-chart/landing context, with a superflex bump for QBs who start and project as possible first- or second-round NFL picks. Consensus devy boards (KeepTradeCut, FantasyPros Aug 2026, Draft Sharks Jul 2026, FantraxHQ Aug 2026) were the starting point, and I moved players off consensus only where the 2026 tape-of-record (stats, injuries, starting status) clearly changed the picture. Class assignment uses NFL eligibility (3 years removed from high school): 2025 HS grads (true sophomores and redshirt freshmen in 2026) are the 2028 class, and 2026 HS grads, including reclassified early enrollees, are the 2029 class. 2026 stats were refreshed Dec. 8 from cfbstats.com team pages through Dec. 5 (regular season plus conference title games); each line says how many games it covers.",
+ "as_of": "2026-12-22",
+ "method": "Ranks blend 2026 production and efficiency (weighted most for players with a real role), 2025 production, recruiting pedigree, size and frame where verified, and depth-chart/landing context, with a superflex bump for QBs who start and project as possible first- or second-round NFL picks. Consensus devy boards (KeepTradeCut, FantasyPros Aug 2026, Draft Sharks Jul 2026, FantraxHQ Aug 2026) were the starting point, and I moved players off consensus only where the 2026 tape-of-record (stats, injuries, starting status) clearly changed the picture. Class assignment uses NFL eligibility (3 years removed from high school): 2025 HS grads (true sophomores and redshirt freshmen in 2026) are the 2028 class, and 2026 HS grads, including reclassified early enrollees, are the 2029 class. 2026 stats were refreshed Dec. 8 from cfbstats.com team pages through Dec. 5 (regular season plus conference title games); each line says how many games it covers. Dec. 22: for teams that played in the CFP first round (Dec. 19-20), that game's box-score line is appended to the season line.",
  "classes": {
   "2027": [
    {
@@ -17,7 +17,7 @@
     "stats_2025": "87 rec, 1,243 yds, 12 TD; 3 rush, 21 yds, 1 TD",
     "tier": 1,
     "nfl_comp": "Ja'Marr Chase",
-    "notes": "He finished the regular season leading the nation with 1,572 receiving yards and 20 TD in 12 games, and he is a Heisman finalist (CBS calls him the heavy favorite). Kiper's Dec. 4 board keeps him No. 1 overall and says he is likely to stay there. Ohio State (8-4) missed the playoff, so his season is over barring a bowl. He is the clear 1.01 in every format, superflex included.",
+    "notes": "He finished the regular season leading the nation with 1,572 receiving yards and 20 TD in 12 games, and he is a Heisman finalist (CBS calls him the heavy favorite). Kiper's Dec. 4 board keeps him No. 1 overall and says he is likely to stay there. He is the clear 1.01 in every format, superflex included. Dec. 22: He won the Heisman Trophy on Dec. 12, the fifth true wide receiver to win it. Ohio State opted out of its bowl game, so his season is over at 94 catches, 1,572 yards and 20 TD.",
     "sources": [
      0,
      87,
@@ -34,7 +34,9 @@
      170,
      288,
      289,
-     293
+     293,
+     297,
+     298
     ]
    },
    {
@@ -43,7 +45,7 @@
     "pos": "QB",
     "school": "Oklahoma State",
     "class_year": "Jr.",
-    "class_note": "He is a 2024 HS grad who walked on at North Texas, so he is eligible for 2027 but could still return to school.",
+    "class_note": "He is a 2024 HS grad who walked on at North Texas. He declared for the 2027 NFL draft on Dec. 12, 2026.",
     "height": "6-3",
     "weight": 215,
     "hs_rank": "Unranked walk-on (never started a varsity game in HS)",
@@ -51,7 +53,7 @@
     "stats_2025": "North Texas: 319/463 (68.9%), 4,379 yds, 34 TD, 9 INT",
     "tier": 1,
     "nfl_comp": null,
-    "notes": "He finished with 3,926 passing yards and 34 TD (11 INT) and is still No. 2 overall and QB1 on Kiper's Dec. 4 board. He has not announced a decision. His offensive coordinator and longtime position coach Sean Brophy is leaving for Arizona State, which removes one reason to return to Oklahoma State. He is the top QB in the class for superflex.",
+    "notes": "He finished with 3,926 passing yards and 34 TD (11 INT) and is still No. 2 overall and QB1 on Kiper's Dec. 4 board. His offensive coordinator and longtime position coach Sean Brophy is leaving for Arizona State, which removes one reason to return to Oklahoma State. He is the top QB in the class for superflex. Dec. 22: He told ESPN on Dec. 12 that he is declaring and will skip the Pop-Tarts Bowl, so the return-to-school risk is gone. ESPN calls him the consensus top QB and No. 2 overall prospect.",
     "sources": [
      0,
      87,
@@ -68,7 +70,9 @@
      170,
      288,
      289,
-     296
+     296,
+     299,
+     302
     ]
    },
    {
@@ -81,11 +85,11 @@
     "height": "6-3",
     "weight": 205,
     "hs_rank": null,
-    "stats_2026": "13 g (cfbstats, through Dec. 5): 324/426 (76.1%), 3,970 yds, 36 TD, 4 INT; 55 rush, 192 yds, 2 TD",
+    "stats_2026": "13 g (cfbstats, through Dec. 5): 324/426 (76.1%), 3,970 yds, 36 TD, 4 INT; 55 rush, 192 yds, 2 TD; CFP first round vs Texas Tech, Dec. 19 (B/R box score): 41/52, 360 yds, 2 TD, 0 INT; 13 rush, -14 yds, 1 TD (14 g total)",
     "stats_2025": "Duke: 334/500 (66.8%), 3,973 yds, 34 TD, 6 INT",
     "tier": 1,
     "nfl_comp": null,
-    "notes": "He led FBS at 76.1 percent and 3,970 yards with 36 TD and only 4 INT, and he is a Heisman finalist. Kiper's Dec. 4 board has him No. 7 overall (QB3, up two). Miami is the No. 7 CFP seed and hosts Texas Tech on Dec. 19. He offers little as a runner, but his accuracy keeps him a top-three superflex pick.",
+    "notes": "He led FBS at 76.1 percent and 3,970 yards with 36 TD and only 4 INT, and he is a Heisman finalist. Kiper's Dec. 4 board has him No. 7 overall (QB3, up two). Miami is the No. 7 CFP seed and hosts Texas Tech on Dec. 19. He offers little as a runner, but his accuracy keeps him a top-three superflex pick. Dec. 22: He completed 41 of 52 passes for 360 yards in Miami's 35-33 double-overtime CFP win over Texas Tech, and Miami plays Utah in the Fiesta Bowl quarterfinal. He has not announced a draft decision.",
     "sources": [
      0,
      87,
@@ -102,7 +106,9 @@
      288,
      289,
      293,
-     294
+     294,
+     312,
+     316
     ]
    },
    {
@@ -115,11 +121,11 @@
     "height": "6-4",
     "weight": 208,
     "hs_rank": "3-star (247Sports), 2024",
-    "stats_2026": "13 g (cfbstats, through Dec. 5): 67 rec, 1,293 yds, 14 TD",
+    "stats_2026": "13 g (cfbstats, through Dec. 5): 67 rec, 1,293 yds, 14 TD; CFP first round vs BYU, Dec. 19 (B/R box score): 6 rec, 116 yds, 1 TD (14 g total; season over)",
     "stats_2025": "16 g: 34 rec, 679 yds, 4 TD",
     "tier": 1,
     "nfl_comp": "Alec Pierce / Christian Watson (A to Z Sports)",
-    "notes": "He finished with 1,293 yards and 14 TD at 19.3 yards per catch, and Kiper's Dec. 4 board holds him at No. 6 overall (WR2). Indiana is the No. 9 CFP seed and plays at BYU on Dec. 18. He is the clear WR2 in the class.",
+    "notes": "He finished with 1,293 yards and 14 TD at 19.3 yards per catch, and Kiper's Dec. 4 board holds him at No. 6 overall (WR2). Indiana is the No. 9 CFP seed and plays at BYU on Dec. 18. He is the clear WR2 in the class. Dec. 22: Indiana lost 31-21 at BYU in the CFP first round, ending his season; he had 6 catches for 116 yards and a TD. He has not announced a draft decision.",
     "sources": [
      0,
      87,
@@ -137,7 +143,8 @@
      170,
      288,
      289,
-     294
+     294,
+     314
     ]
    },
    {
@@ -237,39 +244,6 @@
    },
    {
     "rank": 8,
-    "name": "Dante Moore",
-    "pos": "QB",
-    "school": "Oregon",
-    "class_year": "RS Jr.",
-    "class_note": "He passed on the 2026 draft to return. He is out for the 2026 season with a concussion, and ESPN's Pete Thamel reports the overwhelming expectation is that he declares.",
-    "height": "6-3",
-    "weight": 220,
-    "hs_rank": "5-star; No. 8 by ESPN (2023)",
-    "stats_2026": "4 g (season over, concussion vs USC; cfbstats, through Dec. 5): 69/99 (69.7%), 926 yds, 9 TD, 0 INT; 10 rush, -7 yds",
-    "stats_2025": "296/412 (71.8%), 3,565 yds, 30 TD, 10 INT; 73 rush, 156 yds, 2 TD",
-    "tier": 2,
-    "nfl_comp": null,
-    "notes": "He has not played since the concussion against USC and his season is over. Kiper's Dec. 4 board lists him as QB5 but no longer in the top 25 overall, and Austin Simmons has passed him. ESPN's Pete Thamel reported the overwhelming expectation is that he declares; he has not announced.",
-    "sources": [
-     0,
-     87,
-     88,
-     89,
-     91,
-     92,
-     95,
-     114,
-     154,
-     167,
-     168,
-     169,
-     177,
-     288,
-     289
-    ]
-   },
-   {
-    "rank": 9,
     "name": "Trinidad Chambliss",
     "pos": "QB",
     "school": "Ole Miss",
@@ -300,12 +274,12 @@
     ]
    },
    {
-    "rank": 10,
+    "rank": 9,
     "name": "Reed Harris",
     "pos": "WR",
     "school": "Arizona State",
     "class_year": "RS Jr.",
-    "class_note": "He transferred from Boston College to Arizona State for 2026.",
+    "class_note": "He transferred from Boston College to Arizona State for 2026. He declared for the 2027 NFL draft on Dec. 18, 2026.",
     "height": "6-5",
     "weight": 220,
     "hs_rank": "3-star (247Sports); top player in Montana, 2023",
@@ -313,7 +287,7 @@
     "stats_2025": "Boston College: 39 rec, 673 yds, 5 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He finished with 82 catches, 1,332 yards and 13 TD, and Kiper moved him up three spots to No. 18 overall (WR3) on Dec. 4. At 6-5 with real production, he moves ahead of Marsh, Coleman and Duff on our board.",
+    "notes": "He finished with 82 catches, 1,332 yards and 13 TD, and Kiper moved him up three spots to No. 18 overall (WR3) on Dec. 4. At 6-5 with real production, he moves ahead of Marsh, Coleman and Duff on our board. Dec. 22: He declared for the 2027 draft on Dec. 18, so he is locked into the class.",
     "sources": [
      87,
      91,
@@ -325,11 +299,13 @@
      169,
      170,
      288,
-     289
+     289,
+     302,
+     303
     ]
    },
    {
-    "rank": 11,
+    "rank": 10,
     "name": "Nick Marsh",
     "pos": "WR",
     "school": "Indiana",
@@ -342,7 +318,7 @@
     "stats_2025": "Michigan State: 59 rec, 662 yds, 6 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He finished with 858 yards and 10 TD as Indiana's No. 2 receiver. Kiper dropped him five spots to No. 23 overall on Dec. 4. Indiana plays at BYU in the CFP first round on Dec. 18.",
+    "notes": "He finished with 858 yards and 10 TD as Indiana's No. 2 receiver. Kiper dropped him five spots to No. 23 overall on Dec. 4. Indiana plays at BYU in the CFP first round on Dec. 18. Dec. 22: Indiana's season ended with the 31-21 CFP loss at BYU; no stat line for him was in the box score we found.",
     "sources": [
      0,
      87,
@@ -358,11 +334,12 @@
      170,
      288,
      289,
-     294
+     294,
+     314
     ]
    },
    {
-    "rank": 12,
+    "rank": 11,
     "name": "Cam Coleman",
     "pos": "WR",
     "school": "Texas",
@@ -375,7 +352,7 @@
     "stats_2025": "Auburn, 12 g: 56 rec, 708 yds, 5 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "His volume at Texas stayed light (30 catches in 12 games), though he scored 8 TD. He has the size and burst of a top WR, but his NFL stock has slipped and he is not on Kiper's Dec. 4 WR top five. Texas hosts Boise State in the CFP first round on Dec. 19.",
+    "notes": "His volume at Texas stayed light (30 catches in 12 games), though he scored 8 TD. He has the size and burst of a top WR, but his NFL stock has slipped and he is not on Kiper's Dec. 4 WR top five. Texas hosts Boise State in the CFP first round on Dec. 19. Dec. 22: He did not register a catch in the box score of the CFP win over Boise State and missed a red-zone TD chance.",
     "sources": [
      0,
      87,
@@ -392,11 +369,12 @@
      180,
      288,
      289,
-     294
+     294,
+     313
     ]
    },
    {
-    "rank": 13,
+    "rank": 12,
     "name": "KJ Duff",
     "pos": "WR",
     "school": "Rutgers",
@@ -428,7 +406,7 @@
     ]
    },
    {
-    "rank": 14,
+    "rank": 13,
     "name": "Jackson Harris",
     "pos": "WR",
     "school": "LSU",
@@ -453,6 +431,38 @@
     ]
    },
    {
+    "rank": 14,
+    "name": "Trey'Dez Green",
+    "pos": "TE",
+    "school": "LSU",
+    "class_year": "Jr.",
+    "class_note": "He declared for the 2027 NFL draft on Dec. 11, 2026.",
+    "height": "6-7",
+    "weight": 237,
+    "hs_rank": null,
+    "stats_2026": "8 g (cfbstats, through Dec. 5): 47 rec, 569 yds, 4 TD",
+    "stats_2025": "11 g: 33 rec, 433 yds, 7 TD",
+    "tier": 2,
+    "nfl_comp": null,
+    "notes": "He missed four games with a leg injury from the Ole Miss game and has produced well since returning (22 catches over his last three games). He is a 6-7 move tight end and Draft Sharks ranks him No. 13 in superflex. He is the top TE in the class for us, with durability the main question. Dec. 22: He declared on Dec. 11, skipping his senior season and LSU's bowl game. ESPN projects him as a first-round pick, so he moves ahead of Arch Manning, whose return is still possible.",
+    "sources": [
+     0,
+     87,
+     89,
+     90,
+     91,
+     92,
+     93,
+     128,
+     159,
+     167,
+     170,
+     288,
+     300,
+     302
+    ]
+   },
+   {
     "rank": 15,
     "name": "Arch Manning",
     "pos": "QB",
@@ -462,11 +472,11 @@
     "height": "6-4",
     "weight": 222,
     "hs_rank": "5-star; cited as No. 1 overall in the 2023 class",
-    "stats_2026": "13 g (cfbstats, through Dec. 5): 246/384 (64.1%), 2,822 yds, 23 TD, 12 INT; 109 rush, 219 yds, 5 TD",
+    "stats_2026": "13 g (cfbstats, through Dec. 5): 246/384 (64.1%), 2,822 yds, 23 TD, 12 INT; 109 rush, 219 yds, 5 TD; CFP first round vs Boise State, Dec. 20 (B/R box score): 22/31, 248 yds, 3 TD, 0 INT; 3 rush, -3 yds (14 g total)",
     "stats_2025": "248/404 (61.4%), 3,163 yds, 26 TD, 7 INT; 92 rush, 399 yds, 10 TD",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He finished with 23 TD and 12 INT and led Texas to the SEC title game and the No. 5 CFP seed. He fell out of Kiper's top 25 on Dec. 4 (listed as just missing the QB top five). He has not announced; analysts are split on whether he returns, so the risk he is not in the class remains.",
+    "notes": "He finished with 23 TD and 12 INT and led Texas to the SEC title game and the No. 5 CFP seed. He fell out of Kiper's top 25 on Dec. 4 (listed as just missing the QB top five). He has not announced; analysts are split on whether he returns, so the risk he is not in the class remains. Dec. 22: He threw 3 TD and no INT in the 44-18 CFP win over Boise State, all three to Ryan Wingo. He still has not announced a draft decision.",
     "sources": [
      0,
      87,
@@ -483,70 +493,13 @@
      174,
      288,
      289,
-     294
+     294,
+     313,
+     311
     ]
    },
    {
     "rank": 16,
-    "name": "LaNorris Sellers",
-    "pos": "QB",
-    "school": "South Carolina",
-    "class_year": "RS Jr.",
-    "class_note": "He is a 2023 HS grad who returned for 2026 and could return again.",
-    "height": "6-3",
-    "weight": 238,
-    "hs_rank": "247Sports Composite No. 246 overall, No. 16 QB (2023)",
-    "stats_2026": "11 g (cfbstats, through Dec. 5): 199/321 (62.0%), 2,312 yds, 18 TD, 8 INT; 132 rush, 777 yds, 8 TD",
-    "stats_2025": "178/293 (60.8%), 2,437 yds, 13 TD, 8 INT; 149 rush, 270 yds, 5 TD",
-    "tier": 2,
-    "nfl_comp": null,
-    "notes": "He finished with 777 rushing yards and 26 total TD, the profile that wins in superflex. Kiper's Dec. 4 board has him just outside his top five QBs and no longer in the top 25 overall. He has not announced a draft decision.",
-    "sources": [
-     87,
-     89,
-     90,
-     92,
-     109,
-     122,
-     167,
-     168,
-     169,
-     288,
-     289
-    ]
-   },
-   {
-    "rank": 17,
-    "name": "Trey'Dez Green",
-    "pos": "TE",
-    "school": "LSU",
-    "class_year": "Jr.",
-    "class_note": null,
-    "height": "6-7",
-    "weight": 237,
-    "hs_rank": null,
-    "stats_2026": "8 g (cfbstats, through Dec. 5): 47 rec, 569 yds, 4 TD",
-    "stats_2025": "11 g: 33 rec, 433 yds, 7 TD",
-    "tier": 3,
-    "nfl_comp": null,
-    "notes": "He missed four games with a leg injury from the Ole Miss game and has produced well since returning (22 catches over his last three games). He is a 6-7 move tight end and Draft Sharks ranks him No. 13 in superflex. He is the top TE in the class for us, with durability the main question.",
-    "sources": [
-     0,
-     87,
-     89,
-     90,
-     91,
-     92,
-     93,
-     128,
-     159,
-     167,
-     170,
-     288
-    ]
-   },
-   {
-    "rank": 18,
     "name": "Jamari Johnson",
     "pos": "TE",
     "school": "Oregon",
@@ -576,7 +529,7 @@
     ]
    },
    {
-    "rank": 19,
+    "rank": 17,
     "name": "DeSean Bishop",
     "pos": "RB",
     "school": "Tennessee",
@@ -589,7 +542,7 @@
     "stats_2025": "13 g: 182 rush, 1,076 yds, 16 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He is tied for 10th nationally in rushing yards and has 13 TD as Tennessee's workhorse. He is a compact, tough runner with a small receiving role. Draft rankers have been slow to catch up (Draft Sharks No. 50), but his production moves him up. Dec. 8: No. 6 Tennessee (vs Iowa, Dec. 19) is in the College Football Playoff.",
+    "notes": "He is tied for 10th nationally in rushing yards and has 13 TD as Tennessee's workhorse. He is a compact, tough runner with a small receiving role. Draft rankers have been slow to catch up (Draft Sharks No. 50), but his production moves him up. Dec. 8: No. 6 Tennessee (vs Iowa, Dec. 19) is in the College Football Playoff. Dec. 22: Tennessee lost 25-24 to Iowa in the CFP first round, ending his season; he was not in the box score we found.",
     "sources": [
      0,
      87,
@@ -600,11 +553,12 @@
      167,
      170,
      288,
-     294
+     294,
+     315
     ]
    },
    {
-    "rank": 20,
+    "rank": 18,
     "name": "Isaac Brown",
     "pos": "RB",
     "school": "Louisville",
@@ -617,7 +571,7 @@
     "stats_2025": "9 g: 101 rush, 884 yds, 7 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He is averaging about 7 yards per carry while still splitting work with Keyjuan Brown. He is an explosive slasher, and Draft Sharks ranks him No. 26 in superflex. PFN's Nov. 21 mock has him at pick 110.",
+    "notes": "He is averaging about 7 yards per carry while still splitting work with Keyjuan Brown. He is an explosive slasher, and Draft Sharks ranks him No. 26 in superflex. PFN's Nov. 21 mock has him at pick 110. Dec. 22: Trackers list him as out with an injury, not an opt-out, for Louisville's Gator Bowl.",
     "sources": [
      0,
      87,
@@ -629,11 +583,12 @@
      167,
      169,
      170,
-     288
+     288,
+     302
     ]
    },
    {
-    "rank": 21,
+    "rank": 19,
     "name": "Ryan Coleman-Williams",
     "pos": "WR",
     "school": "Alabama",
@@ -646,7 +601,7 @@
     "stats_2025": "14 g: 49 rec, 689 yds, 4 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He declared for the 2027 draft on Dec. 7 (PFN tracker), so the return-to-school risk is gone. He finished with 38 catches for 564 yards and 5 TD in 10 games after his midseason meniscus surgery, and Alabama was left out of the playoff. He is very young for the class.",
+    "notes": "He declared for the 2027 draft on Dec. 7 (PFN tracker), so the return-to-school risk is gone. He finished with 38 catches for 564 yards and 5 TD in 10 games after his midseason meniscus surgery, and Alabama was left out of the playoff. He is very young for the class. Field Level Media dated his public announcement Dec. 14; Alabama plays Cincinnati in the Gasparilla Bowl.",
     "sources": [
      0,
      87,
@@ -663,11 +618,12 @@
      170,
      181,
      288,
-     291
+     291,
+     301
     ]
    },
    {
-    "rank": 22,
+    "rank": 20,
     "name": "Jamal Roberts",
     "pos": "RB",
     "school": "Missouri",
@@ -691,7 +647,7 @@
     ]
    },
    {
-    "rank": 23,
+    "rank": 21,
     "name": "Kewan Lacy",
     "pos": "RB",
     "school": "Ole Miss",
@@ -721,7 +677,7 @@
     ]
    },
    {
-    "rank": 24,
+    "rank": 22,
     "name": "Jayden Maiava",
     "pos": "QB",
     "school": "USC",
@@ -749,7 +705,7 @@
     ]
    },
    {
-    "rank": 25,
+    "rank": 23,
     "name": "Mark Fletcher Jr.",
     "pos": "RB",
     "school": "Miami (FL)",
@@ -758,11 +714,11 @@
     "height": "6-2",
     "weight": 225,
     "hs_rank": null,
-    "stats_2026": "12 g (cfbstats, through Dec. 5): 156 rush, 716 yds, 15 TD; 18 rec, 145 yds, 1 TD",
+    "stats_2026": "12 g (cfbstats, through Dec. 5): 156 rush, 716 yds, 15 TD; 18 rec, 145 yds, 1 TD; CFP first round vs Texas Tech, Dec. 19 (B/R box score): 12 rush, 28 yds, 1 TD; 7 rec, 58 yds (13 g total)",
     "stats_2025": "14 g: 216 rush, 1,192 yds, 12 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has 14 total TD but is down to 4.6 yards per carry, and Javian Mallory has outgained him on the ground (624 yds on 94 carries). Draft Sharks still ranks him No. 19 in superflex. He is a goal-line back whose efficiency keeps sliding. Dec. 8: No. 7 Miami (vs Texas Tech, Dec. 19) is in the College Football Playoff.",
+    "notes": "He has 14 total TD but is down to 4.6 yards per carry, and Javian Mallory has outgained him on the ground (624 yds on 94 carries). Draft Sharks still ranks him No. 19 in superflex. He is a goal-line back whose efficiency keeps sliding. Dec. 8: No. 7 Miami (vs Texas Tech, Dec. 19) is in the College Football Playoff. Dec. 22: He scored a TD in the CFP win over Texas Tech but Miami ran for only 28 yards, and NCAA.com noted he was absent after the third quarter without a reason given. With Javian Mallory hurt, he could get more work against Utah.",
     "sources": [
      0,
      87,
@@ -774,11 +730,14 @@
      167,
      170,
      288,
-     294
+     294,
+     312,
+     311,
+     316
     ]
    },
    {
-    "rank": 26,
+    "rank": 24,
     "name": "Ryan Wingo",
     "pos": "WR",
     "school": "Texas",
@@ -787,11 +746,11 @@
     "height": "6-2",
     "weight": 214,
     "hs_rank": null,
-    "stats_2026": "13 g (cfbstats, through Dec. 5): 67 rec, 789 yds, 5 TD",
+    "stats_2026": "13 g (cfbstats, through Dec. 5): 67 rec, 789 yds, 5 TD; CFP first round vs Boise State, Dec. 20 (B/R box score): 7 rec, 105 yds, 3 TD (14 g total)",
     "stats_2025": "13 g: 54 rec, 834 yds, 7 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He leads Texas in catches and yards this season. He is a strong, fast outside receiver, and Draft Sharks ranks him No. 23 in superflex. PFN's Nov. 21 mock has him at pick 118, and he could return to school. Dec. 8: No. 5 Texas (vs Boise State, Dec. 19) is in the College Football Playoff.",
+    "notes": "He leads Texas in catches and yards this season. He is a strong, fast outside receiver, and Draft Sharks ranks him No. 23 in superflex. PFN's Nov. 21 mock has him at pick 118, and he could return to school. Dec. 8: No. 5 Texas (vs Boise State, Dec. 19) is in the College Football Playoff. Dec. 22: He caught 7 passes for 105 yards and all 3 of Manning's TDs in the CFP first-round win over Boise State.",
     "sources": [
      0,
      87,
@@ -804,11 +763,12 @@
      169,
      170,
      288,
-     294
+     294,
+     313
     ]
    },
    {
-    "rank": 27,
+    "rank": 25,
     "name": "Dylan Riley",
     "pos": "RB",
     "school": "Boise State",
@@ -817,11 +777,11 @@
     "height": "5-10",
     "weight": 192,
     "hs_rank": "3-star (per Wikipedia)",
-    "stats_2026": "13 g (cfbstats, through Dec. 5): 242 rush, 1,511 yds, 14 TD; 28 rec, 353 yds, 2 TD",
+    "stats_2026": "13 g (cfbstats, through Dec. 5): 242 rush, 1,511 yds, 14 TD; 28 rec, 353 yds, 2 TD; CFP first round at Texas, Dec. 20 (B/R box score): 6 rush, 16 yds (14 g total; season over)",
     "stats_2025": "14 g: 195 rush, 1,125 yds, 10 TD; 15 rec, 149 yds, 2 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He finished with 1,511 rushing yards and 14 TD, and Kiper lists him as RB4 on Dec. 4. Boise State is the No. 12 CFP seed and plays at Texas on Dec. 19.",
+    "notes": "He finished with 1,511 rushing yards and 14 TD, and Kiper lists him as RB4 on Dec. 4. Boise State is the No. 12 CFP seed and plays at Texas on Dec. 19. Dec. 22: Boise State lost 44-18 at Texas in the CFP first round, and he was held to 16 yards on 6 carries.",
     "sources": [
      167,
      169,
@@ -830,11 +790,12 @@
      185,
      288,
      289,
-     294
+     294,
+     313
     ]
    },
    {
-    "rank": 28,
+    "rank": 26,
     "name": "Deuce Alexander",
     "pos": "WR",
     "school": "Ole Miss",
@@ -857,7 +818,7 @@
     ]
    },
    {
-    "rank": 29,
+    "rank": 27,
     "name": "Wyatt Young",
     "pos": "WR",
     "school": "Oklahoma State",
@@ -880,7 +841,7 @@
     ]
    },
    {
-    "rank": 30,
+    "rank": 28,
     "name": "Antwan Raymond",
     "pos": "RB",
     "school": "Rutgers",
@@ -907,7 +868,7 @@
     ]
    },
    {
-    "rank": 31,
+    "rank": 29,
     "name": "Cam Cook",
     "pos": "RB",
     "school": "West Virginia",
@@ -936,7 +897,7 @@
     ]
    },
    {
-    "rank": 32,
+    "rank": 30,
     "name": "LJ Martin",
     "pos": "RB",
     "school": "BYU",
@@ -949,7 +910,7 @@
     "stats_2025": "13 g: 236 rush, 1,305 yds, 12 TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He averaged 6.6 yards per carry but played only 8 games, so durability remains the issue. Kiper's Dec. 4 board has him as RB2 in the class. BYU hosts Indiana in the CFP first round on Dec. 18.",
+    "notes": "He averaged 6.6 yards per carry but played only 8 games, so durability remains the issue. Kiper's Dec. 4 board has him as RB2 in the class. BYU hosts Indiana in the CFP first round on Dec. 18. Dec. 22: He caught a 1-yard TD in BYU's 31-21 CFP win over Indiana; BYU plays Georgia in the Peach Bowl quarterfinal.",
     "sources": [
      0,
      87,
@@ -962,11 +923,12 @@
      170,
      288,
      289,
-     294
+     294,
+     314
     ]
    },
    {
-    "rank": 33,
+    "rank": 31,
     "name": "Ahmad Hardy",
     "pos": "RB",
     "school": "Missouri",
@@ -996,7 +958,7 @@
     ]
    },
    {
-    "rank": 34,
+    "rank": 32,
     "name": "John Mateer",
     "pos": "QB",
     "school": "Oklahoma",
@@ -1021,7 +983,7 @@
     ]
    },
    {
-    "rank": 35,
+    "rank": 33,
     "name": "Luke Reynolds",
     "pos": "TE",
     "school": "Virginia Tech",
@@ -1049,7 +1011,7 @@
     ]
    },
    {
-    "rank": 36,
+    "rank": 34,
     "name": "Isaiah Sategna III",
     "pos": "WR",
     "school": "Oklahoma",
@@ -1075,7 +1037,7 @@
     ]
    },
    {
-    "rank": 37,
+    "rank": 35,
     "name": "Raleek Brown",
     "pos": "RB",
     "school": "Texas",
@@ -1103,7 +1065,7 @@
     ]
    },
    {
-    "rank": 38,
+    "rank": 36,
     "name": "Nate Frazier",
     "pos": "RB",
     "school": "Georgia",
@@ -1134,7 +1096,7 @@
     ]
    },
    {
-    "rank": 39,
+    "rank": 37,
     "name": "Brendan Sorsby",
     "pos": "QB",
     "school": "None (ineligible; formerly Cincinnati / Texas Tech)",
@@ -1158,7 +1120,7 @@
     ]
    },
    {
-    "rank": 40,
+    "rank": 38,
     "name": "Justice Haynes",
     "pos": "RB",
     "school": "Georgia Tech",
@@ -1187,7 +1149,7 @@
     ]
    },
    {
-    "rank": 41,
+    "rank": 39,
     "name": "Duce Robinson",
     "pos": "WR",
     "school": "Florida State",
@@ -1215,7 +1177,7 @@
     ]
    },
    {
-    "rank": 42,
+    "rank": 40,
     "name": "Mario Craver",
     "pos": "WR",
     "school": "Texas A&M",
@@ -1243,37 +1205,7 @@
     ]
    },
    {
-    "rank": 43,
-    "name": "Julian Sayin",
-    "pos": "QB",
-    "school": "Ohio State",
-    "class_year": "RS So.",
-    "class_note": "He is a 2024 HS grad who redshirted in 2024. He is out for the season after elbow surgery, and a return to school or transfer for 2027 now looks much more likely than declaring.",
-    "height": "6-1",
-    "weight": 214,
-    "hs_rank": "5-star; No. 2 QB and ESPN 300 No. 34 in 2024",
-    "stats_2026": "7 g (season over, fractured right elbow; cfbstats, through Dec. 5): 131/192 (68.2%), 2,007 yds, 19 TD, 4 INT; 37 rush, -9 yds, 2 TD",
-    "stats_2025": "301/391 (77.0%), 3,610 yds, 32 TD, 8 INT",
-    "tier": 4,
-    "nfl_comp": null,
-    "notes": "He had surgery with plates and screws to repair a fractured right elbow suffered vs Indiana on Oct. 17, and he is out for the season. Reports call an NFL departure much less likely than a return or a transfer. Draft Sharks has him No. 52, so he falls far.",
-    "sources": [
-     0,
-     87,
-     89,
-     90,
-     92,
-     107,
-     119,
-     155,
-     167,
-     170,
-     176,
-     288
-    ]
-   },
-   {
-    "rank": 44,
+    "rank": 41,
     "name": "Bryant Wesco Jr.",
     "pos": "WR",
     "school": "Clemson",
@@ -1301,7 +1233,7 @@
     ]
    },
    {
-    "rank": 45,
+    "rank": 42,
     "name": "Omarion Miller",
     "pos": "WR",
     "school": "Arizona State",
@@ -1328,7 +1260,7 @@
     ]
    },
    {
-    "rank": 46,
+    "rank": 43,
     "name": "Dylan Raiola",
     "pos": "QB",
     "school": "Oregon",
@@ -1363,11 +1295,11 @@
     "height": "5-11",
     "weight": 188,
     "hs_rank": null,
-    "stats_2026": "9 g (cfbstats, through Dec. 5): 89 rec, 1,179 yds, 13 TD; 4 rush, 61 yds, 0 TD",
+    "stats_2026": "9 g (cfbstats, through Dec. 5): 89 rec, 1,179 yds, 13 TD; 4 rush, 61 yds, 0 TD; CFP first round vs Texas Tech, Dec. 19 (B/R box score): 12 rec, 90 yds; 1 rush, -1 yd (10 g total)",
     "stats_2025": "16 g incl. CFP: 109 rec, 1,211 yds, 10 TD (school record); 23 rush, 113 yds, 1 TD",
     "tier": 1,
     "nfl_comp": "Amon-Ra St. Brown (YAC-heavy volume slot/flanker)",
-    "notes": "He returned from tightrope ankle surgery for the ACC title game and finished with 89 catches, 1,179 yards and 13 TD in nine games. Miami is the No. 7 CFP seed, so he has more games left. He remains the clear 1.01 of the class (KTC No. 2 overall devy).",
+    "notes": "He returned from tightrope ankle surgery for the ACC title game and finished with 89 catches, 1,179 yards and 13 TD in nine games. Miami is the No. 7 CFP seed, so he has more games left. He remains the clear 1.01 of the class (KTC No. 2 overall devy). Dec. 22: He caught 12 passes for 90 yards and the game-winning two-point conversion in the 2OT CFP win over Texas Tech and passed 200 career catches. Miami plays Utah in the Fiesta Bowl next.",
     "sources": [
      0,
      2,
@@ -1384,7 +1316,9 @@
      193,
      288,
      294,
-     295
+     295,
+     312,
+     311
     ]
    },
    {
@@ -1419,6 +1353,42 @@
    },
    {
     "rank": 3,
+    "name": "Dante Moore",
+    "pos": "QB",
+    "school": "Oregon",
+    "class_year": "RS Jr.",
+    "class_note": "He returned to Oregon for 2027 (announced Dec. 14-15, 2026), so he is now a 2028 draft prospect. He missed most of 2026 with a concussion.",
+    "height": "6-3",
+    "weight": 220,
+    "hs_rank": "5-star; No. 8 by ESPN (2023)",
+    "stats_2026": "4 g (season over, concussion vs USC; cfbstats, through Dec. 5): 69/99 (69.7%), 926 yds, 9 TD, 0 INT; 10 rush, -7 yds",
+    "stats_2025": "296/412 (71.8%), 3,565 yds, 30 TD, 10 INT; 73 rush, 156 yds, 2 TD",
+    "tier": 2,
+    "nfl_comp": null,
+    "notes": "He has not played since the concussion against USC and his season is over. Kiper's Dec. 4 board lists him as QB5 but no longer in the top 25 overall, and Austin Simmons has passed him. ESPN's Pete Thamel reported the overwhelming expectation is that he declares. Dec. 22: He announced on Dec. 14-15 that he will return to Oregon for 2027 instead of declaring, so he moves to the 2028 class. He says his concussion recovery is going well, and Oregon hired his former UCLA coach Chip Kelly as offensive coordinator. Bleacher Report's mock had him at No. 18 before the decision, so he is a top-three 2028 superflex asset if healthy.",
+    "sources": [
+     0,
+     87,
+     88,
+     89,
+     91,
+     92,
+     95,
+     114,
+     154,
+     167,
+     168,
+     169,
+     177,
+     288,
+     289,
+     304,
+     305,
+     302
+    ]
+   },
+   {
+    "rank": 4,
     "name": "Dakorien Moore",
     "pos": "WR",
     "school": "Oregon",
@@ -1450,7 +1420,7 @@
     ]
    },
    {
-    "rank": 4,
+    "rank": 5,
     "name": "Kamario Taylor",
     "pos": "QB",
     "school": "Mississippi State",
@@ -1478,7 +1448,7 @@
     ]
    },
    {
-    "rank": 5,
+    "rank": 6,
     "name": "Bo Jackson",
     "pos": "RB",
     "school": "Ohio State",
@@ -1491,7 +1461,7 @@
     "stats_2025": "1,090 rush yds, 6.1 YPC, 6 TD; 19 rec, 200 yds (ESPN; Draft Sharks lists 1,060)",
     "tier": 2,
     "nfl_comp": null,
-    "notes": "He took on a bigger load in the second half (121 yds at USC, 114 vs Northwestern, 2 TD at Nebraska), but his efficiency is ordinary (about 5.0 YPC) on a 7-4 Ohio State team with QB problems. He still has the most complete three-down profile among the class's RBs. He slips one spot behind Taylor but stays tier 2 (KTC RB4).",
+    "notes": "He took on a bigger load in the second half (121 yds at USC, 114 vs Northwestern, 2 TD at Nebraska), but his efficiency is ordinary (about 5.0 YPC) on a 7-4 Ohio State team with QB problems. He still has the most complete three-down profile among the class's RBs. He slips one spot behind Taylor but stays tier 2 (KTC RB4). Dec. 22: Ohio State opted out of its bowl game, so his season is over.",
     "sources": [
      0,
      2,
@@ -1504,11 +1474,12 @@
      190,
      199,
      200,
-     288
+     288,
+     298
     ]
    },
    {
-    "rank": 6,
+    "rank": 7,
     "name": "Nate Sheppard",
     "pos": "RB",
     "school": "Duke",
@@ -1536,7 +1507,7 @@
     ]
    },
    {
-    "rank": 7,
+    "rank": 8,
     "name": "Caleb Hawkins",
     "pos": "RB",
     "school": "Oklahoma State",
@@ -1564,7 +1535,70 @@
     ]
    },
    {
-    "rank": 8,
+    "rank": 9,
+    "name": "Julian Sayin",
+    "pos": "QB",
+    "school": "Ohio State",
+    "class_year": "RS So.",
+    "class_note": "He is returning to Ohio State for 2027 (reported Dec. 13-14, 2026), so he is now a 2028 draft prospect.",
+    "height": "6-1",
+    "weight": 214,
+    "hs_rank": "5-star; No. 2 QB and ESPN 300 No. 34 in 2024",
+    "stats_2026": "7 g (season over, fractured right elbow; cfbstats, through Dec. 5): 131/192 (68.2%), 2,007 yds, 19 TD, 4 INT; 37 rush, -9 yds, 2 TD",
+    "stats_2025": "301/391 (77.0%), 3,610 yds, 32 TD, 8 INT",
+    "tier": 3,
+    "nfl_comp": null,
+    "notes": "He had surgery with plates and screws to repair a fractured right elbow suffered vs Indiana on Oct. 17, and he is out for the season. Reports call an NFL departure much less likely than a return or a transfer. Draft Sharks has him No. 52, so he falls far. Dec. 22: He is returning to Ohio State for 2027 on a new deal (reported Dec. 13-14), so he moves to the 2028 class. He completed 77 percent of his passes in 2025 and was efficient again before the elbow fracture, which makes him a buy-low 2028 QB.",
+    "sources": [
+     0,
+     87,
+     89,
+     90,
+     92,
+     107,
+     119,
+     155,
+     167,
+     170,
+     176,
+     288,
+     307,
+     302
+    ]
+   },
+   {
+    "rank": 10,
+    "name": "LaNorris Sellers",
+    "pos": "QB",
+    "school": "South Carolina",
+    "class_year": "RS Jr.",
+    "class_note": "He returned to South Carolina for his final season in 2027 (reported Dec. 14, 2026), so he is now a 2028 draft prospect.",
+    "height": "6-3",
+    "weight": 238,
+    "hs_rank": "247Sports Composite No. 246 overall, No. 16 QB (2023)",
+    "stats_2026": "11 g (cfbstats, through Dec. 5): 199/321 (62.0%), 2,312 yds, 18 TD, 8 INT; 132 rush, 777 yds, 8 TD",
+    "stats_2025": "178/293 (60.8%), 2,437 yds, 13 TD, 8 INT; 149 rush, 270 yds, 5 TD",
+    "tier": 3,
+    "nfl_comp": null,
+    "notes": "He finished with 777 rushing yards and 26 total TD, the profile that wins in superflex. Kiper's Dec. 4 board has him just outside his top five QBs and no longer in the top 25 overall. Dec. 22: He is returning to South Carolina for a final season in 2027 (reported Dec. 14), so he moves to the 2028 class as a rushing-QB superflex stash.",
+    "sources": [
+     87,
+     89,
+     90,
+     92,
+     109,
+     122,
+     167,
+     168,
+     169,
+     288,
+     289,
+     306,
+     302
+    ]
+   },
+   {
+    "rank": 11,
     "name": "Jaron-Keawe Sagapolutele",
     "pos": "QB",
     "school": "California",
@@ -1597,7 +1631,7 @@
     ]
    },
    {
-    "rank": 9,
+    "rank": 12,
     "name": "Donovan Olugbode",
     "pos": "WR",
     "school": "Missouri",
@@ -1623,7 +1657,7 @@
     ]
    },
    {
-    "rank": 10,
+    "rank": 13,
     "name": "Bear Bachmeier",
     "pos": "QB",
     "school": "BYU",
@@ -1632,11 +1666,11 @@
     "height": "6-2",
     "weight": 230,
     "hs_rank": null,
-    "stats_2026": "12 g (cfbstats, through Dec. 5): 206/327 (63.0%), 2,631 yds, 17 TD, 8 INT, 8.0 YPA; 130 rush, 569 yds, 13 TD",
+    "stats_2026": "12 g (cfbstats, through Dec. 5): 206/327 (63.0%), 2,631 yds, 17 TD, 8 INT, 8.0 YPA; 130 rush, 569 yds, 13 TD; CFP first round vs Indiana, Dec. 19 (B/R box score): 15/20, 169 yds, 3 TD, 1 INT; 21 rush, 73 yds (13 g total)",
     "stats_2025": "3,033 pass yds, 15 TD, 7 INT; 527 rush yds; 26 total TD",
     "tier": 3,
     "nfl_comp": null,
-    "notes": "His 10 rushing TDs give him a solid superflex floor, but his passing has been uneven (4 INTs at Utah, 104 yds vs Baylor). Draft Sharks has called his arm strength below average, which limits his NFL projection. He moves up mostly because QBs above him fell (KTC QB15). Dec. 8: No. 8 BYU (vs Indiana, Dec. 18) is in the College Football Playoff.",
+    "notes": "His 10 rushing TDs give him a solid superflex floor, but his passing has been uneven (4 INTs at Utah, 104 yds vs Baylor). Draft Sharks has called his arm strength below average, which limits his NFL projection. He moves up mostly because QBs above him fell (KTC QB15). Dec. 8: No. 8 BYU (vs Indiana, Dec. 18) is in the College Football Playoff. Dec. 22: He threw 3 TD and ran 21 times for 73 yards as BYU beat defending champion Indiana 31-21 in the CFP first round; BYU plays No. 1 Georgia in the Peach Bowl.",
     "sources": [
      2,
      3,
@@ -1647,11 +1681,12 @@
      206,
      207,
      288,
-     294
+     294,
+     314
     ]
    },
    {
-    "rank": 11,
+    "rank": 14,
     "name": "Braden Atkinson",
     "pos": "QB",
     "school": "Oregon State",
@@ -1677,7 +1712,7 @@
     ]
    },
    {
-    "rank": 12,
+    "rank": 15,
     "name": "JJ Buchanan",
     "pos": "WR",
     "school": "Michigan",
@@ -1701,7 +1736,7 @@
     ]
    },
    {
-    "rank": 13,
+    "rank": 16,
     "name": "Dallas Wilson",
     "pos": "WR",
     "school": "Florida",
@@ -1729,7 +1764,7 @@
     ]
    },
    {
-    "rank": 14,
+    "rank": 17,
     "name": "Talyn Taylor",
     "pos": "WR",
     "school": "Georgia",
@@ -1755,7 +1790,7 @@
     ]
    },
    {
-    "rank": 15,
+    "rank": 18,
     "name": "Malik Washington",
     "pos": "QB",
     "school": "Maryland",
@@ -1782,12 +1817,38 @@
     ]
    },
    {
-    "rank": 16,
+    "rank": 19,
+    "name": "Mason Heintschel",
+    "pos": "QB",
+    "school": "Pittsburgh",
+    "class_year": "So.",
+    "class_note": null,
+    "height": "6-2",
+    "weight": 215,
+    "hs_rank": null,
+    "stats_2026": "5 g (season over; torn ACL 10/2; cfbstats, through Dec. 5): 98/148 (66.2%), 1,304 yds, 14 TD, 1 INT; 30 rush, 112 yds, 1 TD",
+    "stats_2025": "10 g: 201/316 (63.6%), 2,357 yds, 16 TD, 8 INT; 86 rush, 88 yds, 2 TD",
+    "tier": 4,
+    "nfl_comp": null,
+    "notes": "He tore his ACL in the 10/2 win at Virginia Tech and is out for the season, which the 10/30 version missed. Before the injury he had big games against weak opponents (7 TD vs Miami (OH), 6 TD vs Bucknell) but struggled against UCF and Syracuse. He is no longer in KTC's top 42 devy QBs, so he falls from 8 to 17 as a recovery stash. Dec. 22: He is staying at Pittsburgh on a new deal rather than entering the portal (Dec. 18).",
+    "sources": [
+     2,
+     3,
+     24,
+     188,
+     220,
+     221,
+     288,
+     308
+    ]
+   },
+   {
+    "rank": 20,
     "name": "Bryce Underwood",
     "pos": "QB",
     "school": "Michigan",
     "class_year": "So.",
-    "class_note": null,
+    "class_note": "He is entering the transfer portal (reported Dec. 21, 2026); new school to be decided.",
     "height": "6-4",
     "weight": 230,
     "hs_rank": "5-star; No. 1 overall 2025 on 247Sports, ESPN and On3",
@@ -1795,7 +1856,7 @@
     "stats_2025": "2,428 pass yds, 11 TD, 9 INT; 392 rush yds, 6 TD",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He was benched at halftime vs Penn State on 10/17 for true freshman Tommy Carr and has since been used mostly as a runner or in a rotation (2/8 for 26 yds at Oregon on 11/14). Michigan fired its OC after a loss to Michigan State, and the starting job is unsettled. The tools and No. 1 recruit pedigree are still there, but he falls from 7 to 16 (KTC QB31).",
+    "notes": "He was benched at halftime vs Penn State on 10/17 for true freshman Tommy Carr and has since been used mostly as a runner or in a rotation (2/8 for 26 yds at Oregon on 11/14). Michigan fired its OC after a loss to Michigan State, and the starting job is unsettled. The tools and No. 1 recruit pedigree are still there, but he falls from 7 to 16 (KTC QB31). Dec. 22: He is entering the transfer portal after two seasons at Michigan (reported Dec. 21). The No. 1 recruit pedigree keeps him rosterable, but his landing spot is unknown, so he slips four spots until he picks a school.",
     "sources": [
      0,
      2,
@@ -1809,41 +1870,18 @@
      217,
      218,
      219,
-     288
+     288,
+     308,
+     309
     ]
    },
    {
-    "rank": 17,
-    "name": "Mason Heintschel",
-    "pos": "QB",
-    "school": "Pittsburgh",
-    "class_year": "So.",
-    "class_note": null,
-    "height": "6-2",
-    "weight": 215,
-    "hs_rank": null,
-    "stats_2026": "5 g (season over; torn ACL 10/2; cfbstats, through Dec. 5): 98/148 (66.2%), 1,304 yds, 14 TD, 1 INT; 30 rush, 112 yds, 1 TD",
-    "stats_2025": "10 g: 201/316 (63.6%), 2,357 yds, 16 TD, 8 INT; 86 rush, 88 yds, 2 TD",
-    "tier": 4,
-    "nfl_comp": null,
-    "notes": "He tore his ACL in the 10/2 win at Virginia Tech and is out for the season, which the 10/30 version missed. Before the injury he had big games against weak opponents (7 TD vs Miami (OH), 6 TD vs Bucknell) but struggled against UCF and Syracuse. He is no longer in KTC's top 42 devy QBs, so he falls from 8 to 17 as a recovery stash.",
-    "sources": [
-     2,
-     3,
-     24,
-     188,
-     220,
-     221,
-     288
-    ]
-   },
-   {
-    "rank": 18,
+    "rank": 21,
     "name": "Andrew Marsh",
     "pos": "WR",
     "school": "Michigan",
     "class_year": "So.",
-    "class_note": null,
+    "class_note": "On3 reported Dec. 4, 2026 that he is entering the transfer portal.",
     "height": "6-1",
     "weight": 192,
     "hs_rank": null,
@@ -1851,7 +1889,7 @@
     "stats_2025": "45 rec, 651 yds, 4 TD (PFF All-Freshman)",
     "tier": 4,
     "nfl_comp": null,
-    "notes": "He has steady volume but is capped by Michigan's broken passing game (9.6 yds per catch, 1 TD). Buchanan has passed him as Michigan's most productive receiver. He is still a buy if Michigan's QB play improves in 2027 (KTC WR26).",
+    "notes": "He has steady volume but is capped by Michigan's broken passing game (9.6 yds per catch, 1 TD). Buchanan has passed him as Michigan's most productive receiver. He is still a buy if Michigan's QB play improves in 2027 (KTC WR26). Dec. 22: On3 reports he is entering the transfer portal (Dec. 4), which could free him from Michigan's broken passing game.",
     "sources": [
      0,
      2,
@@ -1862,11 +1900,12 @@
      37,
      189,
      222,
-     288
+     288,
+     308
     ]
    },
    {
-    "rank": 19,
+    "rank": 22,
     "name": "Ousmane Kromah",
     "pos": "RB",
     "school": "Florida State",
@@ -1892,7 +1931,7 @@
     ]
    },
    {
-    "rank": 20,
+    "rank": 23,
     "name": "Jordon Davison",
     "pos": "RB",
     "school": "Oregon",
@@ -1921,7 +1960,7 @@
     ]
    },
    {
-    "rank": 21,
+    "rank": 24,
     "name": "Dierre Hill Jr.",
     "pos": "RB",
     "school": "Oregon",
@@ -1947,7 +1986,7 @@
     ]
    },
    {
-    "rank": 22,
+    "rank": 25,
     "name": "Lotzeir Brooks",
     "pos": "WR",
     "school": "Alabama",
@@ -1975,7 +2014,7 @@
     ]
    },
    {
-    "rank": 23,
+    "rank": 26,
     "name": "Dezmen Roebuck",
     "pos": "WR",
     "school": "Washington",
@@ -1999,7 +2038,7 @@
     ]
    },
    {
-    "rank": 24,
+    "rank": 27,
     "name": "Gideon Davidson",
     "pos": "RB",
     "school": "Clemson",
@@ -2027,7 +2066,7 @@
     ]
    },
    {
-    "rank": 25,
+    "rank": 28,
     "name": "Linkon Cure",
     "pos": "TE",
     "school": "Kansas State",
@@ -2053,7 +2092,7 @@
     ]
    },
    {
-    "rank": 26,
+    "rank": 29,
     "name": "Vernell Brown III",
     "pos": "WR",
     "school": "Florida",
@@ -2082,12 +2121,12 @@
     ]
    },
    {
-    "rank": 27,
+    "rank": 30,
     "name": "Tavien St. Clair",
     "pos": "QB",
     "school": "Ohio State",
     "class_year": "RS-Fr.",
-    "class_note": "He was a 2025 signee who redshirted in 2025, so he is 2028 eligible. Most likely he returns in 2027 or later as Ohio State's starter instead of declaring early.",
+    "class_note": "He was a 2025 signee who redshirted in 2025, so he is 2028 eligible. He entered the transfer portal on Dec. 9, 2026.",
     "height": "6-4",
     "weight": 235,
     "hs_rank": "5-star; 247 No. 4 overall, ESPN No. 10 (2025)",
@@ -2095,7 +2134,7 @@
     "stats_2025": "Redshirted",
     "tier": 5,
     "nfl_comp": null,
-    "notes": "He lost the job to Luke Fahey after Julian Sayin's elbow fracture and has not played since Week 3. Ryan Day said on 11/19 that St. Clair still has things to improve and that \"it's just a matter of when.\" Writers expect him to consider the transfer portal. He falls from 21 to 27 on tools only (KTC QB36).",
+    "notes": "He lost the job to Luke Fahey after Julian Sayin's elbow fracture and has not played since Week 3. Ryan Day said on 11/19 that St. Clair still has things to improve and that \"it's just a matter of when.\" Writers expect him to consider the transfer portal. He falls from 21 to 27 on tools only (KTC QB36). Dec. 22: He entered the transfer portal on Dec. 9 with three years of eligibility left (ESPN's Pete Thamel). His value now depends on where he lands.",
     "sources": [
      2,
      3,
@@ -2108,11 +2147,13 @@
      188,
      234,
      235,
-     288
+     288,
+     310,
+     308
     ]
    },
    {
-    "rank": 28,
+    "rank": 31,
     "name": "Deuce Knight",
     "pos": "QB",
     "school": "Ole Miss",
@@ -2136,7 +2177,7 @@
     ]
    },
    {
-    "rank": 29,
+    "rank": 32,
     "name": "Harlem Berry",
     "pos": "RB",
     "school": "LSU",
@@ -2163,7 +2204,7 @@
     ]
    },
    {
-    "rank": 30,
+    "rank": 33,
     "name": "Julian Lewis",
     "pos": "QB",
     "school": "Colorado",
@@ -2188,7 +2229,7 @@
     ]
    },
    {
-    "rank": 31,
+    "rank": 34,
     "name": "Kaliq Lockett",
     "pos": "WR",
     "school": "Texas",
@@ -2215,7 +2256,7 @@
     ]
    },
    {
-    "rank": 32,
+    "rank": 35,
     "name": "Quincy Porter",
     "pos": "WR",
     "school": "Notre Dame",
@@ -2283,7 +2324,7 @@
     "stats_2025": null,
     "tier": 1,
     "nfl_comp": null,
-    "notes": "His role stayed small behind Ohio State's veteran receivers, with 11 catches and no game above 3 catches. His per-catch explosiveness and top-WR pedigree are unchanged, and he projects as a starter in 2027-28. KTC still has him as a top-25 devy asset (No. 22, WR10), but Legree's season has moved ahead of him in market value.",
+    "notes": "His role stayed small behind Ohio State's veteran receivers, with 11 catches and no game above 3 catches. His per-catch explosiveness and top-WR pedigree are unchanged, and he projects as a starter in 2027-28. KTC still has him as a top-25 devy asset (No. 22, WR10), but Legree's season has moved ahead of him in market value. Dec. 22: Ohio State opted out of its bowl game, so his season is over.",
     "sources": [
      0,
      1,
@@ -2294,7 +2335,8 @@
      51,
      244,
      283,
-     288
+     288,
+     298
     ]
    },
    {
@@ -2338,7 +2380,7 @@
     "stats_2025": null,
     "tier": 2,
     "nfl_comp": null,
-    "notes": "A right shoulder injury from the Texas game cost him the job after five starts, and George MacIntyre started from mid-October. He returned as a change-of-pace runner and started vs LSU on Nov 21 with MacIntyre hurt, running for 112 yds and 2 TD, the first 100-yard rushing game by a true-freshman QB in Tennessee history. He drops one spot because Curtis started all year, but his pedigree and rushing upside keep him in the top tier of superflex QBs. Dec. 8: No. 6 Tennessee (vs Iowa, Dec. 19) is in the College Football Playoff.",
+    "notes": "A right shoulder injury from the Texas game cost him the job after five starts, and George MacIntyre started from mid-October. He returned as a change-of-pace runner and started vs LSU on Nov 21 with MacIntyre hurt, running for 112 yds and 2 TD, the first 100-yard rushing game by a true-freshman QB in Tennessee history. He drops one spot because Curtis started all year, but his pedigree and rushing upside keep him in the top tier of superflex QBs. Dec. 8: No. 6 Tennessee (vs Iowa, Dec. 19) is in the College Football Playoff. Dec. 22: Tennessee's season ended with a 25-24 CFP loss to Iowa; George MacIntyre started at QB.",
     "sources": [
      2,
      9,
@@ -2349,7 +2391,8 @@
      248,
      287,
      288,
-     294
+     294,
+     315
     ]
    },
    {
@@ -2440,22 +2483,24 @@
     "pos": "RB",
     "school": "Miami",
     "class_year": "Fr.",
-    "class_note": "ESPN lists him as a 2026-class true freshman, so he is 2029 eligible.",
+    "class_note": "ESPN lists him as a 2026-class true freshman, so he is 2029 eligible. Left leg injury in the Dec. 19 CFP game; diagnosis pending.",
     "height": null,
     "weight": null,
     "hs_rank": "4-star (2026)",
-    "stats_2026": "13 g (cfbstats, through Dec. 5): 102 rush, 660 yds, 10 TD (6.5 YPC); 13 rec, 160 yds, 2 TD",
+    "stats_2026": "13 g (cfbstats, through Dec. 5): 102 rush, 660 yds, 10 TD (6.5 YPC); 13 rec, 160 yds, 2 TD; CFP first round vs Texas Tech, Dec. 19 (B/R box score): 4 rec, 56 yds (rushing line not listed; 14 g total)",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has been an efficient change-up to senior Mark Fletcher Jr. for a 10-1 Miami team, with 9 rushing TD and big games vs Florida A&M (142 yds) and Florida State (108 yds, 2 TD). ESPN ranked him the No. 4 freshman in the country on Nov 6. He projects as Miami's lead back in 2027. Dec. 8: No. 7 Miami (vs Texas Tech, Dec. 19) is in the College Football Playoff.",
+    "notes": "He has been an efficient change-up to senior Mark Fletcher Jr. for a 10-1 Miami team, with 9 rushing TD and big games vs Florida A&M (142 yds) and Florida State (108 yds, 2 TD). ESPN ranked him the No. 4 freshman in the country on Nov 6. He projects as Miami's lead back in 2027. Dec. 8: No. 7 Miami (vs Texas Tech, Dec. 19) is in the College Football Playoff. Dec. 22: He was carted off with a left leg injury in the second overtime of the CFP win over Texas Tech. Mario Cristobal said he thinks Mallory will be okay, but there is no diagnosis yet and his status for the Fiesta Bowl vs Utah is unclear.",
     "sources": [
      271,
      272,
      273,
      285,
      288,
-     294
+     294,
+     316,
+     312
     ]
    },
    {
@@ -2598,11 +2643,11 @@
     "height": null,
     "weight": null,
     "hs_rank": "247 No. 10, ESPN No. 10 overall (2026)",
-    "stats_2026": "12 g (listed as TK Keys; cfbstats, through Dec. 5): 7 rec, 60 yds, 1 TD",
+    "stats_2026": "12 g (listed as TK Keys; cfbstats, through Dec. 5): 7 rec, 60 yds, 1 TD; CFP first round vs Iowa, Dec. 20 (B/R box score): 4 rec, 56 yds, 1 TD (13 g total; season over)",
     "stats_2025": null,
     "tier": 3,
     "nfl_comp": null,
-    "notes": "He has not grown his role, with only 6 catches in 9 games. His pedigree is still elite, but he is now a pure 2027 bet. He drops from 8th to 14th. Dec. 8: No. 6 Tennessee (vs Iowa, Dec. 19) is in the College Football Playoff.",
+    "notes": "He has not grown his role, with only 6 catches in 9 games. His pedigree is still elite, but he is now a pure 2027 bet. He drops from 8th to 14th. Dec. 8: No. 6 Tennessee (vs Iowa, Dec. 19) is in the College Football Playoff. Dec. 22: He had his best game of the year in Tennessee's 25-24 CFP loss to Iowa (4 catches, 56 yards, 1 TD).",
     "sources": [
      0,
      1,
@@ -2612,7 +2657,8 @@
      56,
      256,
      288,
-     294
+     294,
+     315
     ]
    },
    {
@@ -2710,6 +2756,31 @@
    },
    {
     "rank": 19,
+    "name": "Derrek Cooper",
+    "pos": "RB",
+    "school": "Texas",
+    "class_year": "Fr.",
+    "class_note": null,
+    "height": null,
+    "weight": null,
+    "hs_rank": "ESPN No. 11 overall (2026)",
+    "stats_2026": "11 g (cfbstats, through Dec. 5): 54 rush, 204 yds, 2 TD (3.8 YPC); 4 rec, 43 yds, 1 TD; CFP first round vs Boise State, Dec. 20 (B/R box score): 20 rush, 143 yds, 1 TD (12 g total)",
+    "stats_2025": null,
+    "tier": 4,
+    "nfl_comp": null,
+    "notes": "His role shrank to 1-2 carries a game in November, and his efficiency is poor. He keeps his pedigree, but he drops from 15th to 22nd. Dec. 8: No. 5 Texas (vs Boise State, Dec. 19) is in the College Football Playoff. Dec. 22: He led Texas with 20 carries for 143 yards and a TD in the CFP win over Boise State, his biggest game of the year after a quiet November. That bounces him from 22nd to 19th.",
+    "sources": [
+     2,
+     12,
+     57,
+     276,
+     288,
+     294,
+     313
+    ]
+   },
+   {
+    "rank": 20,
     "name": "Calvin Russell III",
     "pos": "WR",
     "school": "Syracuse",
@@ -2735,7 +2806,7 @@
     ]
    },
    {
-    "rank": 20,
+    "rank": 21,
     "name": "Jalen Lott",
     "pos": "WR",
     "school": "Oregon",
@@ -2759,7 +2830,7 @@
     ]
    },
    {
-    "rank": 21,
+    "rank": 22,
     "name": "Damon Ferguson Jr.",
     "pos": "RB",
     "school": "Pittsburgh",
@@ -2780,30 +2851,6 @@
      267,
      285,
      288
-    ]
-   },
-   {
-    "rank": 22,
-    "name": "Derrek Cooper",
-    "pos": "RB",
-    "school": "Texas",
-    "class_year": "Fr.",
-    "class_note": null,
-    "height": null,
-    "weight": null,
-    "hs_rank": "ESPN No. 11 overall (2026)",
-    "stats_2026": "11 g (cfbstats, through Dec. 5): 54 rush, 204 yds, 2 TD (3.8 YPC); 4 rec, 43 yds, 1 TD",
-    "stats_2025": null,
-    "tier": 4,
-    "nfl_comp": null,
-    "notes": "His role shrank to 1-2 carries a game in November, and his efficiency is poor. He keeps his pedigree, but he drops from 15th to 22nd. Dec. 8: No. 5 Texas (vs Boise State, Dec. 19) is in the College Football Playoff.",
-    "sources": [
-     2,
-     12,
-     57,
-     276,
-     288,
-     294
     ]
    },
    {
@@ -2915,7 +2962,7 @@
     "stats_2025": null,
     "tier": 5,
     "nfl_comp": null,
-    "notes": "He exited the Kent State game on Sept 19 with an injury and has had a small role behind Bo Jackson. He has elite speed and a long-term path if Jackson declares.",
+    "notes": "He exited the Kent State game on Sept 19 with an injury and has had a small role behind Bo Jackson. He has elite speed and a long-term path if Jackson declares. Dec. 22: Ohio State opted out of its bowl game, so his season is over.",
     "sources": [
      2,
      10,
@@ -2923,7 +2970,8 @@
      79,
      280,
      286,
-     288
+     288,
+     298
     ]
    },
    {
@@ -4438,11 +4486,116 @@
    "title": "ClutchPoints: Drew Mestemaker's best career move, 2027 NFL Draft vs transfer",
    "url": "https://clutchpoints.com/ncaa-football/oklahoma-state-qb-drew-mestemaker-best-career-move-2027-nfl-draft-vs-2-transfer-portal-destinations",
    "date": "2026-12-01"
+  },
+  {
+   "title": "NCAA.com: Ohio State's Jeremiah Smith wins 2026 Heisman Trophy",
+   "url": "https://www.ncaa.com/news/football/article/2026-12-12/ohio-states-jeremiah-smith-wins-2026-heisman-trophy",
+   "date": "2026-12-12"
+  },
+  {
+   "title": "Fox19: Ohio State opts out of bowl game",
+   "url": "https://www.fox19.com/2026/12/04/ohio-state-opts-out-bowl-game/",
+   "date": "2026-12-04"
+  },
+  {
+   "title": "Field Level Media: Oklahoma State QB Drew Mestemaker declaring for 2027 NFL Draft",
+   "url": "https://fieldlevelmedia.com/ncaaf/oklahoma-state-qb-drew-mestemaker-declaring-for-2027-nfl-draft/",
+   "date": "2026-12-12"
+  },
+  {
+   "title": "WAFB: LSU star TE officially declares for the 2027 NFL Draft",
+   "url": "https://www.wafb.com/2026/12/11/lsu-star-te-officially-declares-2027-nfl-draft/?outputType=amp",
+   "date": "2026-12-11"
+  },
+  {
+   "title": "Field Level Media: Alabama WR Ryan Coleman-Williams declares for NFL draft",
+   "url": "https://fieldlevelmedia.com/ncaaf/alabama-wr-ryan-coleman-williams-declares-for-nfl-draft/",
+   "date": "2026-12-14"
+  },
+  {
+   "title": "Draftanomics: 2027 NFL Draft declarations tracker",
+   "url": "https://draftanomics.com/declarations",
+   "date": "2026-12-22"
+  },
+  {
+   "title": "247Sports: 2027 NFL Draft underclassmen tracker",
+   "url": "https://247sports.com/article/2027-nfl-draft-underclassmen-tracker-college-football-players-294077248/",
+   "date": "2026-12-22"
+  },
+  {
+   "title": "KPTV: Ducks QB Dante Moore to return for 2027 season",
+   "url": "https://www.kptv.com/2026/12/15/report-ducks-qb-dante-moore-return-2027-season/",
+   "date": "2026-12-15"
+  },
+  {
+   "title": "Bleacher Report: Dante Moore addresses future amid concussion recovery",
+   "url": "https://bleacherreport.com/articles/25543811-oregons-dante-moore-addresses-future-amid-nfl-draft-rumors-concussion-recovery-chip-kelly-reunion",
+   "date": "2026-12-10"
+  },
+  {
+   "title": "WRDW: LaNorris Sellers returning to South Carolina for final season",
+   "url": "https://www.wrdw.com/2026/12/15/lanorris-sellers-returning-south-carolina-final-season/",
+   "date": "2026-12-15"
+  },
+  {
+   "title": "News Tribune/AP: Ohio State quarterback Sayin returning for 2027 season",
+   "url": "https://www.newstribune.com/news/2026/dec/14/ohio-state-quarterback-sayin-returning-for-2027-season/",
+   "date": "2026-12-14"
+  },
+  {
+   "title": "FOX Sports: College football transfer portal tracker",
+   "url": "https://foxsports.com/stories/college-football/college-football-transfer-portal-tracker-bowl-skip-2026",
+   "date": "2026-12-22"
+  },
+  {
+   "title": "Yahoo Sports: Michigan quarterback Bryce Underwood to enter transfer portal",
+   "url": "https://sports.yahoo.com/college-football/articles/michigan-quarterback-bryce-underwood-enter-210000033.html",
+   "date": "2026-12-21"
+  },
+  {
+   "title": "ClutchPoints: Tavien St. Clair enters transfer portal",
+   "url": "https://clutchpoints.com/ncaa-football/ohio-state-football-news-tavien-st-clair-enters-transfer-portal",
+   "date": "2026-12-09"
+  },
+  {
+   "title": "NCAA.com: CFP first round recaps and scores",
+   "url": "https://www.ncaa.com/live-updates/football/fbs/college-football-playoff-recaps-highlights-scores-first-round",
+   "date": "2026-12-20"
+  },
+  {
+   "title": "Bleacher Report: Miami eliminates Texas Tech in 2OT, box score",
+   "url": "https://bleacherreport.com/articles/25547194-miami-eliminates-texas-tech-cfp-2ot-box-score-player-stats-highlights-mensah-toney",
+   "date": "2026-12-20"
+  },
+  {
+   "title": "Bleacher Report: Texas eliminates Boise State, box score",
+   "url": "https://bleacherreport.com/articles/25547064-arch-manning-texas-eliminate-boise-state-box-score-player-stats-highlights-cfp",
+   "date": "2026-12-20"
+  },
+  {
+   "title": "Bleacher Report: BYU eliminates Indiana, box score",
+   "url": "https://bleacherreport.com/articles/25546805-byu-eliminates-indiana-cfp-playoffs-box-score-player-stats-highlights-hoover-becker",
+   "date": "2026-12-19"
+  },
+  {
+   "title": "Bleacher Report: Iowa eliminates Tennessee, box score",
+   "url": "https://bleacherreport.com/articles/25546989-iowa-eliminates-tennessee-cfp-box-score-stats-highlights-brown-macintyre",
+   "date": "2026-12-20"
+  },
+  {
+   "title": "ClutchPoints: Mario Cristobal on Javian Mallory injury",
+   "url": "https://clutchpoints.com/ncaa-football/miami-football-news-mario-cristobal-javian-mallory-injury-update",
+   "date": "2026-12-20"
+  },
+  {
+   "title": "Bleacher Report: Mel Kiper's Dec. 4 2027 big board (Mensah, Carr rise)",
+   "url": "https://bleacherreport.com/articles/25541218-mel-kiper-jr-drops-new-2027-nfl-draft-big-board-darian-mensah-cj-carr-rise-rankings",
+   "date": "2026-12-04"
   }
  ],
  "method_by_year": {
-  "2027": "The 2027 class is players who will be draft eligible for the April 2027 NFL draft: mainly 2024 HS grads (true juniors and redshirt sophomores in 2026) plus older players who returned after the 2026 draft or transferred, with anyone drafted in April 2026 excluded. We started from Draft Sharks' superflex rookie board (Oct. 1), The Big Board superflex rankings (Oct. 26), KeepTradeCut devy values, TWSN's August superflex list, and NFL big boards from Mel Kiper (Oct. 15) and The Game Haus (Oct. 28). We moved players off consensus only when the 2026 season clearly changed the picture: injuries (Moore, Sayin, Hardy, Lacy, Coleman-Williams), a jump in NFL draft stock (Mestemaker, Mensah, Simmons), or a big production gain or drop. QBs who project as first- or second-round picks get a superflex bump, and players likely to return to school are marked down and flagged in class_note. 2026 stats come from cfbstats.com team pages (through Oct. 23-29), with StatSniper used for some QB rushing lines. Nov. 25 refresh: 2026 stat lines were refreshed from cfbstats.com team and national leader pages covering games through Saturday, Nov. 21, 2026 (Week 12), pulled Nov. 24-25, 2026. Ranks, tiers and notes use Kiper's Nov. 19 big board, PFN's Nov. 21 seven-round mock, Draft Sharks' Nov. 4 superflex rookie rankings, and injury and return-to-school reports from Oct. 28 to Nov. 17, 2026. Dec. 8 refresh: 2026 stat lines now cover the full regular season and conference championship week, from cfbstats.com team pages through Dec. 5, 2026 (pulled Dec. 8). Ranks, tiers and notes use Kiper's Dec. 4 big board, the Dec. 6 CFP bracket, the Dec. 7 Heisman finalists, and draft declarations through Dec. 7 (PFN tracker). Austin Simmons moved from 33 to 7 after declaring, and Reed Harris moved ahead of Marsh, Coleman and Duff after Kiper's update.",
-  "2028": " Nov. 25 refresh: Stats were refreshed on 2026-11-25 from cfbstats.com player game logs and season pages (most lines run through Week 12, 11/21/2026; where a page lagged, the line says which week it runs through), with injury and depth-chart news from Oct 3 to Nov 19, 2026 reports. Rankings were checked against KeepTradeCut's live superflex devy rankings (Week 12, 2026). Aneyas Williams was dropped because he is a 2024 recruit (2027 draft eligible). Jesse Legree, Tristen Keys and Keisean Henderson were not added because they are 2026 enrollees (2029 class). Dec. 8 refresh: Stats were refreshed from cfbstats.com team pages through Dec. 5, 2026 (regular season plus conference title games), pulled Dec. 8. Caleb Hawkins and Jaron-Keawe Sagapolutele swapped places (7 and 8) on final-season production.",
-  "2029": " Nov. 25 refresh: Refreshed Nov 25, 2026 from Ourlads and cfbstats game logs (most through Nov 21, Week 13), FOX Sports/StatMuse player pages, team and news reports from Nov 2026, ESPN's Nov 6 top-40 freshmen list, and KeepTradeCut's live devy board. I could not find October-November 2026 updates from FantasyPros, Draft Sharks or FantraxHQ, so their older ranks in the notes are from the prior refresh. Dec. 8 refresh: Stats were refreshed from cfbstats.com team pages through Dec. 5, 2026 (regular season plus conference title games), pulled Dec. 8, replacing the Ourlads and StatMuse lines where cfbstats now lists the player. Ranks were unchanged; CFP teams are noted."
+  "2027": "The 2027 class is players who will be draft eligible for the April 2027 NFL draft: mainly 2024 HS grads (true juniors and redshirt sophomores in 2026) plus older players who returned after the 2026 draft or transferred, with anyone drafted in April 2026 excluded. We started from Draft Sharks' superflex rookie board (Oct. 1), The Big Board superflex rankings (Oct. 26), KeepTradeCut devy values, TWSN's August superflex list, and NFL big boards from Mel Kiper (Oct. 15) and The Game Haus (Oct. 28). We moved players off consensus only when the 2026 season clearly changed the picture: injuries (Moore, Sayin, Hardy, Lacy, Coleman-Williams), a jump in NFL draft stock (Mestemaker, Mensah, Simmons), or a big production gain or drop. QBs who project as first- or second-round picks get a superflex bump, and players likely to return to school are marked down and flagged in class_note. 2026 stats come from cfbstats.com team pages (through Oct. 23-29), with StatSniper used for some QB rushing lines. Nov. 25 refresh: 2026 stat lines were refreshed from cfbstats.com team and national leader pages covering games through Saturday, Nov. 21, 2026 (Week 12), pulled Nov. 24-25, 2026. Ranks, tiers and notes use Kiper's Nov. 19 big board, PFN's Nov. 21 seven-round mock, Draft Sharks' Nov. 4 superflex rookie rankings, and injury and return-to-school reports from Oct. 28 to Nov. 17, 2026. Dec. 8 refresh: 2026 stat lines now cover the full regular season and conference championship week, from cfbstats.com team pages through Dec. 5, 2026 (pulled Dec. 8). Ranks, tiers and notes use Kiper's Dec. 4 big board, the Dec. 6 CFP bracket, the Dec. 7 Heisman finalists, and draft declarations through Dec. 7 (PFN tracker). Austin Simmons moved from 33 to 7 after declaring, and Reed Harris moved ahead of Marsh, Coleman and Duff after Kiper's update. Dec. 22 refresh: Regular-season lines still come from cfbstats.com through Dec. 5; for players whose teams played in the CFP first round (Dec. 19-20), the game line from Bleacher Report's box scores is appended rather than merged. Notes use the Dec. 12 Heisman result, declaration and return trackers (Draftanomics and 247Sports, pulled Dec. 22) and news through Dec. 21. Dante Moore, LaNorris Sellers and Julian Sayin announced returns to school, so they moved to the 2028 class. Trey'Dez Green moved ahead of Arch Manning after declaring with a first-round ESPN projection.",
+  "2028": " Nov. 25 refresh: Stats were refreshed on 2026-11-25 from cfbstats.com player game logs and season pages (most lines run through Week 12, 11/21/2026; where a page lagged, the line says which week it runs through), with injury and depth-chart news from Oct 3 to Nov 19, 2026 reports. Rankings were checked against KeepTradeCut's live superflex devy rankings (Week 12, 2026). Aneyas Williams was dropped because he is a 2024 recruit (2027 draft eligible). Jesse Legree, Tristen Keys and Keisean Henderson were not added because they are 2026 enrollees (2029 class). Dec. 8 refresh: Stats were refreshed from cfbstats.com team pages through Dec. 5, 2026 (regular season plus conference title games), pulled Dec. 8. Caleb Hawkins and Jaron-Keawe Sagapolutele swapped places (7 and 8) on final-season production. Dec. 22 refresh: Added Dante Moore (3), Julian Sayin (9) and LaNorris Sellers (10) after they chose to return to school for 2027. CFP first-round lines (Dec. 19-20, Bleacher Report box scores) are appended for Toney and Bachmeier. Bryce Underwood dropped from 16 to 20 after entering the transfer portal (Dec. 21); portal entries for St. Clair and Andrew Marsh are noted.",
+  "2029": " Nov. 25 refresh: Refreshed Nov 25, 2026 from Ourlads and cfbstats game logs (most through Nov 21, Week 13), FOX Sports/StatMuse player pages, team and news reports from Nov 2026, ESPN's Nov 6 top-40 freshmen list, and KeepTradeCut's live devy board. I could not find October-November 2026 updates from FantasyPros, Draft Sharks or FantraxHQ, so their older ranks in the notes are from the prior refresh. Dec. 8 refresh: Stats were refreshed from cfbstats.com team pages through Dec. 5, 2026 (regular season plus conference title games), pulled Dec. 8, replacing the Ourlads and StatMuse lines where cfbstats now lists the player. Ranks were unchanged; CFP teams are noted. Dec. 22 refresh: CFP first-round lines (Dec. 19-20, Bleacher Report box scores) are appended for Mallory, Cooper and Keys. Javian Mallory's Dec. 19 leg injury is noted, and Derrek Cooper moved from 22 to 19 after a 143-yard CFP game."
  }
 }
