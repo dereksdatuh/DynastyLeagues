@@ -982,3 +982,11 @@ def test_no_regular_weeks_left_once_playoffs_start():
     state = {"season": "2026", "week": 16, "season_type": "regular"}
     league = {"season": "2026", "status": "post_season", "settings": {"playoff_week_start": 15, "start_week": 1}}
     assert record.remaining_weeks(league, state) == []
+
+
+def test_fixed_order_keeps_a_team_with_no_manager():
+    from engine import draft
+    teams = [{"roster_id": 1, "owner": "a"}, {"roster_id": 2, "owner": None}]
+    rounds = [["a", "gone"], ["gone", "a"]]
+    assert draft.fixed_round_orders(rounds, teams) is None
+    assert draft.fixed_round_orders(rounds, teams, {"gone": 2}) == {1: [1, 2], 2: [2, 1]}

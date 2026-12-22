@@ -512,9 +512,9 @@ def build_league(config: dict, shared: Shared, me: str | None = None) -> dict:
     # (`fixed`: year -> one list of original owners per round). Then every pick of that
     # draft sits at its listed slot, whatever the standings do.
     fixed_rounds = (stated.get("fixed") or {}).get(str(first_year)) if first_year else None
-    round_orders = draft.fixed_round_orders(fixed_rounds, teams) if fixed_rounds else None
+    round_orders = draft.fixed_round_orders(fixed_rounds, teams, stated.get("roster_ids")) if fixed_rounds else None
     if fixed_rounds and not round_orders:
-        known = {(t.get("owner") or "").lower() for t in teams}
+        known = {(t.get("owner") or "").lower() for t in teams} | {str(k).lower() for k in stated.get("roster_ids") or {}}
         missing = sorted({str(nm) for r in fixed_rounds for nm in r if str(nm).lstrip("@").lower() not in known})
         print(f"  {config['id']}: fixed {first_year} draft order not used; names not matched to a team: {missing or 'none (a round lists a team twice or misses one)'}")
     if kicker_slots:
