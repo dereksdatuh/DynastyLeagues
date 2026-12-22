@@ -975,3 +975,10 @@ def test_played_playoff_games_stand():
                               results=results)
     assert sum(counts[6][:8]) == 0 and sum(counts[6][8:]) == 300  # 1.09-1.12 only
     assert sum(counts[5][6:8]) == 300 and sum(counts[1][6:8]) == 300  # 5th-place game
+
+
+def test_no_regular_weeks_left_once_playoffs_start():
+    from engine import record
+    state = {"season": "2026", "week": 16, "season_type": "regular"}
+    league = {"season": "2026", "status": "post_season", "settings": {"playoff_week_start": 15, "start_week": 1}}
+    assert record.remaining_weeks(league, state) == []
