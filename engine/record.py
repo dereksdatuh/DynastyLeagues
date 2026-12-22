@@ -234,7 +234,8 @@ def remaining_weeks(league: dict, state: dict) -> list[int]:
     """Regular-season weeks still to play for this league."""
     last = int((league.get("settings") or {}).get("playoff_week_start") or DEFAULT_PLAYOFF_WEEK) - 1
     status = league.get("status")
-    if status == "complete":
+    # Playoffs under way (post_season) or done: no regular-season week is left.
+    if status in ("complete", "post_season"):
         return []
     same_season = str(league.get("season")) == str(state.get("league_season") or state.get("season"))
     if status == "in_season" and same_season and state.get("season_type") in ("regular", "post"):
