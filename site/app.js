@@ -1813,6 +1813,10 @@ function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
     return [pts, Math.max(pts, x.maxMean + err[rid] * x.share + x.maxSd * z)];
   };
   const po = (sch.playoff_weeks || []).filter((w) => !(w in (sch.weeks || {})));
+  // Playoff games already played stand in every run (engine/record.py playoff_results).
+  const played = new Map((sch.playoff_results || []).map(([w, l]) => [[w, l].sort((x, y) => x - y).join("-"), w]));
+  const winnerOf = (a, b, w) => { const k = played.get([a, b].sort((x, y) => x - y).join("-")); return k != null ? k : score(a, w) >= score(b, w) ? a : b; };
+  const lockedOrder = rd.rule && Array.isArray(rd.rule.locked_order) ? rd.rule.locked_order : null;
   const lastWeek = Math.max(...Object.keys(sch.weeks || {}).map(Number), 0);
   const ids = teams.map((t) => t.roster_id);
   const acc = {};
@@ -1861,7 +1865,7 @@ function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
         for (let i = 0; i < alive.length; i += 2) {
           const a = alive[i], b = alive[i + 1];
           if (a == null || b == null) { next.push(a ?? b); continue; }
-          const win = score(a, w) >= score(b, w) ? a : b;
+          const win = winnerOf(a, b, w);
           next.push(win); out.push(win === a ? b : a);
         }
         outByRound.push({ out, w });
@@ -1876,7 +1880,7 @@ function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
         for (let i = 0; i < grp.length; i += 2) {
           if (i + 1 >= grp.length) { ordered.push(grp[i]); continue; }
           const a = grp[i], b = grp[i + 1];
-          const aw = score(a, w) >= score(b, w);
+          const aw = winnerOf(a, b, w) === a;
           ordered.push(aw ? a : b, aw ? b : a);
         }
         ordered.forEach((r) => (place[r] = nextPlace++));
@@ -1887,8 +1891,11 @@ function simulateOdds(sims = ODDS_SIMS, picks = {}, overrides = {}) {
     }
     // First-round draft order.
     if (!fixed) {
-      const playoff = seeds.slice(0, P), rest = seeds.slice(P);
-      rest.sort(rule === "max_pf" ? (a, b) => st[a].maxPF - st[b].maxPF : (a, b) => st[a].wins - st[b].wins || st[a].maxPF - st[b].maxPF);
+      const playoff = seeds.slice(0, P);
+      let rest = seeds.slice(P);
+      // Once the regular season is over, the league's locked order is the non-playoff order.
+      if (lockedOrder && lockedOrder.length === rest.length && lockedOrder.every((r) => rest.includes(r))) rest = lockedOrder.slice();
+      else rest.sort(rule === "max_pf" ? (a, b) => st[a].maxPF - st[b].maxPF : (a, b) => st[a].wins - st[b].wins || st[a].maxPF - st[b].maxPF);
       const order = new Array(n).fill(null);
       if (slotsFor) {
         playoff.forEach((r) => (order[slotsFor[place[r] - 1] - 1] = r));
