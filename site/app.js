@@ -152,6 +152,8 @@ async function login(name) {
     $("main").classList.remove("hidden");
     status.textContent = "";
     renderBank();
+    // A board link from another device (#tf=...) opens The Trading Floor.
+    if (/^#tf=/.test(location.hash)) { const tf = state.leagues.find((l) => isTradingFloor(l)); if (tf) sel.value = tf.key; }
     await loadLeague(sel.value);
     const want = new URLSearchParams(location.search).get("tab");
     const tabBtn = want && document.querySelector(`.tabs button[data-tab="${CSS.escape(want)}"]:not(.hidden)`);

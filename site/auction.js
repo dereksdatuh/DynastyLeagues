@@ -88,7 +88,7 @@ async function tfSyncMembers() {
     Object.assign(tfLeague, { names, me: mine, at: Date.now() });
   } catch (e) { console.error(`trading floor members: ${e.message || e}`); }
 }
-const tfView = { pos: "ALL", q: "", sold: false, sort: "plan", msg: "", pasteMsg: "" };
+const tfView = { pos: "ALL", q: "", sold: false, sort: "plan", msg: "", pasteMsg: "", syncMsg: "" };
 
 function tfLoad() {
   const blank = () => ({ names: [], mine: null, sales: [], moves: [], targets: [], avoid: [], strategy: "value", budget: null });
@@ -96,6 +96,66 @@ function tfLoad() {
   catch { return blank(); }
 }
 function tfSave(s) { localStorageSet(TF.store, JSON.stringify(s)); }
+
+// ---------- Moving your board between devices ----------
+// Targets, avoids and the sale log live in this browser. "Send to another device" packs
+// them into a link (compressed, in the part after #, which browsers never send to any
+// server); opening that link on the other device merges them in. Nothing is stored online.
+const tfN = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function tfPack(obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream === "undefined") return `j${b64u(raw)}`;
+  const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+  let out = "";
+  for (let i = 0; i < z.length; i += 8192) out += String.fromCharCode(...z.subarray(i, i + 8192));
+  return `z${btoa(out).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
+}
+async function tfUnpack(code) {
+  const bytes = unb64u(code.slice(1));
+  const raw = code[0] === "z" ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()) : bytes;
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+async function tfLink() {
+  const x = tfLoad();
+  const keep = { names: x.names, mine: x.mine, sales: x.sales, moves: x.moves, targets: x.targets, avoid: x.avoid, strategy: x.strategy, budget: x.budget };
+  const u = new URL(location.href);
+  u.search = ""; u.hash = "";
+  if (state.user) u.searchParams.set("user", state.user.username || state.user.display_name);
+  u.searchParams.set("tab", "auction");
+  return `${u.toString()}#tf=${await tfPack(keep)}`;
+}
+// Merge what came from the other device: its targets win on the same player, sales and
+// avoids are combined (no duplicates), and the rest only fills in what's missing here.
+function tfMerge(here, inc) {
+  const out = { ...here };
+  const tg = new Map((here.targets || []).map((t) => [t.id, t]));
+  (inc.targets || []).forEach((t) => tg.set(t.id, t));
+  const avoid = new Set([...(here.avoid || []), ...(inc.avoid || [])]);
+  out.targets = [...tg.values()].filter((t) => !avoid.has(t.id));
+  out.avoid = [...avoid];
+  const sales = new Map((here.sales || []).map((x) => [x.id, x]));
+  (inc.sales || []).forEach((x) => { if (!sales.has(x.id)) sales.set(x.id, x); });
+  out.sales = [...sales.values()].sort((a, b) => (a.at || 0) - (b.at || 0));
+  const mv = new Map((here.moves || []).map((m) => [JSON.stringify(m), m]));
+  (inc.moves || []).forEach((m) => mv.set(JSON.stringify(m), m));
+  out.moves = [...mv.values()];
+  out.names = (here.names || []).slice();
+  (inc.names || []).forEach((n, i) => { if (n && !out.names[i]) out.names[i] = n; });
+  if (out.mine == null) out.mine = inc.mine ?? null;
+  if (inc.strategy) out.strategy = inc.strategy;
+  if (inc.budget != null) out.budget = inc.budget;
+  return out;
+}
+let tfIncoming = null; // a link from another device waiting to be loaded
+async function tfReadHash() {
+  const m = /^#tf=(.+)$/.exec(location.hash);
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  try { tfIncoming = await tfUnpack(m[1]); }
+  catch (e) { tfView.syncMsg = `That device link didn't open (${e.message || e}). Send it again.`; }
+}
 const tfTeamName = (s, i) => (s.names[i] || "").trim() || `Team ${i + 1}`;
 const tfPickLabel = (o) => `${Math.ceil(o / TF.teams)}.${String(((o - 1) % TF.teams) + 1).padStart(2, "0")}`;
 const tfMoney = (n) => `$${Math.round(n).toLocaleString()}`;
@@ -567,6 +627,14 @@ async function renderAuction() {
     } catch (e) { tfMirage = { players: new Map(), picks: [] }; console.error(`mirage draft: ${e.message || e}`); }
   }
   await tfSyncMembers();
+  await tfReadHash();
+  if (tfIncoming) {
+    const inc = tfIncoming; tfIncoming = null;
+    const before = tfLoad();
+    const merged = tfMerge(before, inc);
+    tfSave(merged);
+    tfView.syncMsg = `Loaded from your other device: ${tfN((inc.targets || []).length, "target")}, ${tfN((inc.sales || []).length, "sale")}. You now have ${tfN(merged.targets.length, "target")} and ${tfN(merged.sales.length, "sale")} here.`;
+  }
   const s = tfLoad();
   const fromSleeper = (i) => !!tfLeague.names[i];
   tfLeague.names.forEach((n, i) => { if (n) s.names[i] = n; });
@@ -612,6 +680,9 @@ async function renderAuction() {
     <div class="pills"><span class="pill green">$${TF.budget} budget</span><span class="pill blue">3 on the block</span><span class="pill">24h clock</span>
       <span class="pill">${TF.regular} + ${TF.kickerSpots} kicker spots</span><span class="pill orange">${TF.picks} pick kickers (1.01-4.14)</span><span class="pill">Max ${TF.firstCap} firsts</span></div>
     <p class="muted">League Tycoon has no public data feed, so this board can't sync on its own. Log each sale below (or paste a batch) and every team's money, max bid and the live prices update. The log saves in this browser; use Copy log to share it or move it to another device.</p>
+    <div class="card"><b>Your targets and log save on this device only.</b> To use them on your phone or computer, press Send to another device, then open the link there (text or email it to yourself). It adds this device's targets, avoids and sales to that one.
+      <div class="toolbar" style="margin-top:8px"><button id="tf-send" class="chip active">Send to another device</button><span id="tf-sync" class="${tfView.syncMsg && /didn't/.test(tfView.syncMsg) ? "down" : "muted"}">${esc(tfView.syncMsg || "")}</span></div>
+      <textarea id="tf-send-box" rows="2" style="width:100%" class="hidden" readonly></textarea></div>
 
     <div class="stats">
       <div><label>Sold</label><b>${s.sales.length} / ${A.n}</b></div>
@@ -734,6 +805,16 @@ async function renderAuction() {
   el.querySelectorAll("[data-sort]").forEach((b) => (b.onclick = () => { tfView.sort = b.dataset.sort; redraw(); }));
   $("#tf-q").addEventListener("change", (e) => { tfView.q = e.target.value; redraw(); });
   $("#tf-sold").onchange = (e) => { tfView.sold = e.target.checked; redraw(); };
+  $("#tf-send").onclick = async () => {
+    const link = await tfLink();
+    const t = tfLoad();
+    const what = `${tfN((t.targets || []).length, "target")}, ${tfN((t.sales || []).length, "sale")}`;
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      try { await navigator.share({ title: "Trading Floor board", url: link }); $("#tf-sync").textContent = `Shared (${what}). Open the link on your other device.`; return; } catch { /* fall back to copy */ }
+    }
+    try { await navigator.clipboard.writeText(link); $("#tf-sync").textContent = `Link copied (${what}). Text or email it to yourself and open it on your other device.`; }
+    catch { const box = $("#tf-send-box"); box.classList.remove("hidden"); box.value = link; box.select(); $("#tf-sync").textContent = "Copy the link in the box."; }
+  };
   $("#tf-copy").onclick = async () => {
     const text = JSON.stringify(tfLoad());
     try { await navigator.clipboard.writeText(text); $("#tf-io").textContent = "Copied. Paste it into Import log on another device."; }
