@@ -20,60 +20,19 @@ from . import draft, record
 SIMS = 3000
 
 
-def _bracket_finish(seeds: list, score, rng, weeks: list | None = None) -> list:
-    """Playoff teams in finishing order (champion first). `score(rid, week)` draws one
-    team's score; round i is played in weeks[i] when the league's playoff weeks are known."""
-    size = 1
-    while size < len(seeds):
-        size *= 2
-    # Standard bracket positions: 1 v size, 2 v size-1, ...; missing seeds are byes.
-    alive = seeds + [None] * (size - len(seeds))
-    pos = [0]
-    while len(pos) < size:
-        n = len(pos) * 2
-        pos = [x for p in pos for x in (p, n - 1 - p)]
-    alive = [alive[p] for p in pos]
-    out_by_round = []
-    rnd = [0]
-
-    def play(a, b):
-        if a is None:
-            return b, a
-        if b is None:
-            return a, b
-        week = weeks[min(rnd[0], len(weeks) - 1)] if weeks else None
-        sa, sb = score(a, week), score(b, week)
-        return (a, b) if sa >= sb else (b, a)
-    while len(alive) > 1:
-        nxt, losers = [], []
-        for i in range(0, len(alive), 2):
-            w, l = play(alive[i], alive[i + 1])
-            nxt.append(w)
-            if l is not None:
-                losers.append(l)
-        # Teams knocked out in the same round play for placement.
-        placed = []
-        rest = sorted(losers, key=lambda r: seeds.index(r))
-        while len(rest) >= 2:
-            a, b = rest.pop(0), rest.pop(0)
-            w, l = play(a, b)
-            placed += [w, l]
-        placed += rest
-        out_by_round.append(placed)
-        alive = nxt
-        rnd[0] += 1
-    finish = [alive[0]]
-    for placed in reversed(out_by_round):
-        finish += placed
-    return finish
+def _bracket_finish(seeds: list, score, rng, weeks: list | None = None, known: dict | None = None) -> list:
+    """Playoff teams in finishing order (champion first); see record.bracket_finish."""
+    return record.bracket_finish(seeds, score, rng, weeks, known)
 
 
 def simulate(teams: list, schedule: dict, median_game: bool, sigma: float, rule: str, playoff_teams: int,
              playoff_slots, divisions: dict, sims: int = SIMS, seed: int = 11, weekly: dict | None = None,
-             playoff_weeks: list | None = None, locked: list | None = None) -> dict:
+             playoff_weeks: list | None = None, locked: list | None = None,
+             results: dict | None = None) -> dict:
     """{roster_id: [count of first-round slot 1, 2, ...]} over `sims` seasons.
     `locked` is the final non-playoff order once the regular season is over; then
-    only the playoff bracket is still played out.
+    only the playoff bracket is still played out. `results` {frozenset((a, b)): winner}
+    are playoff games already played: they stand in every season.
     weekly {rid: {week: {"mean", "sd"}}} from engine/weeks.py; without it every week
     is the rest-of-season lineup points with the league's one spread."""
     rng = random.Random(seed)
@@ -126,7 +85,7 @@ def simulate(teams: list, schedule: dict, median_game: bool, sigma: float, rule:
             others.sort(key=lambda r: st[r]["max_pf"])
         else:
             others.sort(key=lambda r: (st[r]["wins"], st[r]["max_pf"]))
-        finish = _bracket_finish(playoff, score, rng, playoff_weeks) if playoff else []
+        finish = _bracket_finish(playoff, score, rng, playoff_weeks, results) if playoff else []
         if use_slots:
             order = [None] * n
             for place, rid in enumerate(finish):

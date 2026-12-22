@@ -76,6 +76,13 @@ for (const [id, liteRun] of runs) {
     console.log(`  startup draft: ${(await page.$$eval("#sd-mock tbody tr", (r) => r.length))} mock picks, ${(await page.$$eval("#sd-best tbody tr", (r) => r.length))} best available`);
     await page.click('button[data-tab="rankings"]');
   }
+  // The Trading Floor opens on its auction board: check the board and the team table
+  // (names come from the league's Sleeper members), then go on from Rankings.
+  if (await page.$('.tabs button[data-tab="auction"]:not(.hidden)')) {
+    await page.waitForSelector("#tf-board tbody tr", { timeout: 60000 });
+    console.log(`  auction board: ${await page.$$eval("#tf-board tbody tr", (r) => r.length)} lots shown, ${await page.$eval("#auction", (e) => (e.innerText.match(/\d+ of 14 joined/i) || ["no Sleeper members"])[0])}`);
+    await page.click('button[data-tab="rankings"]');
+  }
   // Player page: open the top player, check the pieces, close it.
   await page.click("#rankings .player-link");
   await page.waitForSelector("#player-modal:not(.hidden) .buyers tbody tr");
