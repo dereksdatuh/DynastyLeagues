@@ -537,6 +537,7 @@ document.querySelectorAll(".tabs button").forEach((btn) =>
     if (btn.dataset.tab === "lineups") safely("lineups", renderLab);
     if (btn.dataset.tab === "draft") refreshStartup();
     if (btn.dataset.tab === "auction") safely("auction", renderAuction);
+    if (btn.dataset.tab === "managers") safely("managers", renderManagers);
     // Odds and picks drawn before this week's live scores came in: draw them again.
     if (L && L.at && btn.dataset.tab === "odds" && state.data._oddsAt !== L.at) safely("odds", renderOdds);
     if (L && L.at && btn.dataset.tab === "picks" && state.data._picksAt !== L.at) safely("picks", renderPickProj);
