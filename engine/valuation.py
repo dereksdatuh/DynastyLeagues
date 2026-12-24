@@ -211,6 +211,8 @@ def value_players(
             "sites_avg": _sites_avg(mkt),
             "spread": mkt.get("spread", 0),
             "trend": mkt.get("trend"),
+            # Team news: misses next season ("out") or done for good ("retired").
+            **({"next_season": info["next_season"]} if info.get("next_season") else {}),
         })
     out = [p for p in out if p["value"] > 0 or p["id"] in rostered]
     rank(out)
