@@ -24,11 +24,10 @@
       "name": "Terry McLaurin",
       "status": "IR",
       "body_part": "Knee",
-      "note": "Torn left patellar tendon (10-20), surgery; at 31, likely to miss the start of 2027. Counted at half of next season.",
-      "next_season": 0.5,
+      "note": "Torn left patellar tendon (10-20), surgery, at 31. Derek (12-17): he won't play again, so he counts at zero in every future season.",
+      "next_season": "retired",
       "reported": "2026-10-20",
-      "source": "https://www.commanders.com/news/terry-mclaurin-knee-injury-commanders",
-      "season": "2026"
+      "source": "https://www.commanders.com/news/terry-mclaurin-knee-injury-commanders"
     }
   }
 }
