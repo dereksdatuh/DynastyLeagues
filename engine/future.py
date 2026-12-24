@@ -1,6 +1,9 @@
 """Future power rankings: each roster's best lineup one, two and three seasons out.
 
-Every player's points a game are aged forward with the model's age curves
+Every player starts from his healthy points a game (the season blend, not rest of
+season, so a player hurt now isn't counted as hurt next year), pulled toward an
+ordinary starter by his position's stability (as site/app.js settledPPG), and is
+aged forward with the model's age curves
 (model.age_multiplier). Young players who haven't produced yet (YOUNG or younger)
 are credited with the points their value implies: the points of the established
 player at the same value rank at their position, times IMPLIED_SHARE. Draft picks
@@ -10,13 +13,33 @@ season and IMPLIED_SHARE after.
 """
 from __future__ import annotations
 
-from .model import age_multiplier
+from .model import STABILITY, age_multiplier
+from .outlook import starter_levels
 from .team_value import _lineup_points
 
 YEARS = 3
 YOUNG = 24
 IMPLIED_SHARE = 0.85
 ROOKIE_SHARE = 0.6
+
+
+def settled_ppg(p: dict, levels: dict, stability: dict | None = None) -> float:
+    """Healthy points a game, keeping only the stable share of an edge over a starter."""
+    ppg = p.get("ppg") or 0.0
+    mean = levels.get(p["pos"])
+    if not mean or ppg <= mean:
+        return ppg
+    return mean + (stability or STABILITY).get(p["pos"], 0.85) * (ppg - mean)
+
+
+def season_share(p: dict, years_ahead: int) -> float:
+    """Share of that season team news expects him to play (data/injury_overrides.json)."""
+    ns = p.get("next_season")
+    if ns == "retired":
+        return 0.0
+    if years_ahead != 1 or ns is None:
+        return 1.0
+    return 0.0 if ns == "out" else float(ns)
 
 
 def _implied_ppg(players: list) -> dict:
@@ -45,9 +68,11 @@ def _pick_ppg(players: list):
     return ppg
 
 
-def project(teams: list, players: list, slots: list, season: int, picks: list | None = None) -> dict:
+def project(teams: list, players: list, slots: list, season: int, picks: list | None = None,
+            stability: dict | None = None) -> dict:
     """{roster_id: {"years": [{"year", "ppg", "rank"}...], "best_year", "trend"}}"""
     by_id = {p["id"]: p for p in players}
+    levels = starter_levels(players, slots, len(teams))
     implied = _implied_ppg(players)
     pick_ppg = _pick_ppg(players)
     picks_of = {}
@@ -62,9 +87,12 @@ def project(teams: list, players: list, slots: list, season: int, picks: list | 
                 p = by_id.get(pid)
                 if not p:
                     continue
-                base = p.get("ros_ppg") or p.get("ppg") or 0
+                share = season_share(p, y)
+                if not share:
+                    continue
+                base = settled_ppg(p, levels, stability) * share
                 if (p.get("age") or 99) <= YOUNG:
-                    base = max(base, IMPLIED_SHARE * implied.get(pid, 0))
+                    base = max(base, IMPLIED_SHARE * implied.get(pid, 0) * share)
                 roster.append({"id": pid, "pos": p["pos"], "ros_ppg": base * age_multiplier(p["pos"], p.get("age"), y)})
             for pk in picks_of.get(t["roster_id"], []):
                 seasons_in = season + y - pk["year"] + 1  # 1 = rookie year
