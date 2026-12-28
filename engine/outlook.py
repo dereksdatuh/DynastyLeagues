@@ -35,8 +35,11 @@ NEAREST = 5          # veterans used to turn a prospect's value into points per 
 def next_ppg(p: dict, starter_ppg: dict) -> float:
     """A player's points per game next season."""
     ppg = p.get("ppg") or 0.0
-    if ppg <= 0:
+    ns = p.get("next_season")
+    if ppg <= 0 or ns in ("retired", "out"):
         return 0.0
+    if isinstance(ns, (int, float)):
+        ppg *= ns
     aged = ppg * age_multiplier(p["pos"], p.get("age"), 1)
     stab = STABILITY.get(p["pos"], 0.85)
     mean = starter_ppg.get(p["pos"], aged)
