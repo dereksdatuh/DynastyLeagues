@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-23T12:59:34+00:00",
- "build": "0605518",
+ "generated_at": "2026-12-28T15:22:59+00:00",
+ "build": "632ac04",
  "leagues": [
   {
    "id": "league-1",
@@ -53,10 +53,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 399,
-     "matched": 399,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 399,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -67,14 +67,23 @@
     {
      "source": "dynastyprocess",
      "ok": true,
-     "players": 571,
-     "matched": 571,
+     "players": 567,
+     "matched": 567,
      "picks": 85,
-     "shared_with_reference": 391,
+     "shared_with_reference": 393,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 903,
+     "matched": 903,
+     "picks": 45,
+     "shared_with_reference": 377,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-23T12:58:57+00:00"
+   "generated_at": "2026-12-28T15:22:04+00:00"
   },
   {
    "id": "league-2",
@@ -115,10 +124,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 399,
-     "matched": 399,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 399,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -129,14 +138,23 @@
     {
      "source": "dynastyprocess",
      "ok": true,
-     "players": 571,
-     "matched": 571,
+     "players": 567,
+     "matched": 567,
      "picks": 85,
-     "shared_with_reference": 391,
+     "shared_with_reference": 393,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 903,
+     "matched": 903,
+     "picks": 45,
+     "shared_with_reference": 377,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-23T12:59:09+00:00"
+   "generated_at": "2026-12-28T15:22:23+00:00"
   },
   {
    "id": "league-3",
@@ -177,10 +195,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 399,
-     "matched": 399,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 399,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -191,14 +209,23 @@
     {
      "source": "dynastyprocess",
      "ok": true,
-     "players": 571,
-     "matched": 571,
+     "players": 567,
+     "matched": 567,
      "picks": 85,
-     "shared_with_reference": 391,
+     "shared_with_reference": 393,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 903,
+     "matched": 903,
+     "picks": 45,
+     "shared_with_reference": 377,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-23T12:59:13+00:00"
+   "generated_at": "2026-12-28T15:22:29+00:00"
   },
   {
    "id": "league-4",
@@ -239,10 +266,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 399,
-     "matched": 399,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 399,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -253,14 +280,23 @@
     {
      "source": "dynastyprocess",
      "ok": true,
-     "players": 571,
-     "matched": 571,
+     "players": 567,
+     "matched": 567,
      "picks": 85,
-     "shared_with_reference": 391,
+     "shared_with_reference": 393,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 903,
+     "matched": 903,
+     "picks": 45,
+     "shared_with_reference": 377,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-23T12:59:21+00:00"
+   "generated_at": "2026-12-28T15:22:41+00:00"
   },
   {
    "id": "league-5",
@@ -300,10 +336,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 399,
-     "matched": 399,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 399,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -314,14 +350,23 @@
     {
      "source": "dynastyprocess",
      "ok": true,
-     "players": 571,
-     "matched": 571,
+     "players": 567,
+     "matched": 567,
      "picks": 85,
-     "shared_with_reference": 391,
+     "shared_with_reference": 393,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 903,
+     "matched": 903,
+     "picks": 45,
+     "shared_with_reference": 377,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-23T12:59:25+00:00"
+   "generated_at": "2026-12-28T15:22:47+00:00"
   },
   {
    "id": "league-6",
@@ -362,10 +407,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 399,
-     "matched": 399,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 399,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -376,14 +421,23 @@
     {
      "source": "dynastyprocess",
      "ok": true,
-     "players": 571,
-     "matched": 571,
+     "players": 567,
+     "matched": 567,
      "picks": 85,
-     "shared_with_reference": 391,
+     "shared_with_reference": 393,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 903,
+     "matched": 903,
+     "picks": 45,
+     "shared_with_reference": 377,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-23T12:59:29+00:00"
+   "generated_at": "2026-12-28T15:22:53+00:00"
   },
   {
    "id": "league-7",
@@ -424,10 +478,10 @@
     {
      "source": "fantasycalc",
      "ok": true,
-     "players": 399,
-     "matched": 399,
+     "players": 397,
+     "matched": 397,
      "picks": 24,
-     "shared_with_reference": 399,
+     "shared_with_reference": 397,
      "reference": "fantasycalc"
     },
     {
@@ -438,14 +492,23 @@
     {
      "source": "dynastyprocess",
      "ok": true,
-     "players": 571,
-     "matched": 571,
+     "players": 567,
+     "matched": 567,
      "picks": 85,
-     "shared_with_reference": 391,
+     "shared_with_reference": 393,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 903,
+     "matched": 903,
+     "picks": 45,
+     "shared_with_reference": 377,
      "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-23T12:59:34+00:00"
+   "generated_at": "2026-12-28T15:22:59+00:00"
   }
  ]
 }
