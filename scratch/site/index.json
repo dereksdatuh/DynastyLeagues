@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-28T15:24:53+00:00",
- "build": "6e569d1",
+ "generated_at": "2026-12-28T17:09:07+00:00",
+ "build": "b4bb998",
  "leagues": [
   {
    "id": "league-1",
@@ -72,9 +72,18 @@
      "picks": 85,
      "shared_with_reference": 393,
      "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 906,
+     "matched": 906,
+     "picks": 45,
+     "shared_with_reference": 377,
+     "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-28T15:24:20+00:00"
+   "generated_at": "2026-12-28T17:08:12+00:00"
   },
   {
    "id": "league-2",
@@ -134,9 +143,18 @@
      "picks": 85,
      "shared_with_reference": 393,
      "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 906,
+     "matched": 906,
+     "picks": 45,
+     "shared_with_reference": 377,
+     "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-28T15:24:29+00:00"
+   "generated_at": "2026-12-28T17:08:29+00:00"
   },
   {
    "id": "league-3",
@@ -196,9 +214,18 @@
      "picks": 85,
      "shared_with_reference": 393,
      "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 906,
+     "matched": 906,
+     "picks": 45,
+     "shared_with_reference": 377,
+     "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-28T15:24:32+00:00"
+   "generated_at": "2026-12-28T17:08:34+00:00"
   },
   {
    "id": "league-4",
@@ -258,9 +285,18 @@
      "picks": 85,
      "shared_with_reference": 393,
      "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 906,
+     "matched": 906,
+     "picks": 45,
+     "shared_with_reference": 377,
+     "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-28T15:24:39+00:00"
+   "generated_at": "2026-12-28T17:08:46+00:00"
   },
   {
    "id": "league-5",
@@ -319,9 +355,18 @@
      "picks": 85,
      "shared_with_reference": 393,
      "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 906,
+     "matched": 906,
+     "picks": 45,
+     "shared_with_reference": 377,
+     "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-28T15:24:44+00:00"
+   "generated_at": "2026-12-28T17:08:51+00:00"
   },
   {
    "id": "league-6",
@@ -381,9 +426,18 @@
      "picks": 85,
      "shared_with_reference": 393,
      "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 906,
+     "matched": 906,
+     "picks": 45,
+     "shared_with_reference": 377,
+     "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-28T15:24:48+00:00"
+   "generated_at": "2026-12-28T17:08:56+00:00"
   },
   {
    "id": "league-7",
@@ -443,9 +497,87 @@
      "picks": 85,
      "shared_with_reference": 393,
      "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 906,
+     "matched": 906,
+     "picks": 45,
+     "shared_with_reference": 377,
+     "reference": "fantasycalc"
     }
    ],
-   "generated_at": "2026-12-28T15:24:53+00:00"
+   "generated_at": "2026-12-28T17:09:01+00:00"
+  },
+  {
+   "id": "league-8",
+   "name": "The Trading Floor",
+   "season": "2027",
+   "format": {
+    "num_teams": 14,
+    "superflex": true,
+    "num_qbs": 2,
+    "ppr": 0.0,
+    "te_premium": 1.75,
+    "pass_td": 6.0,
+    "idp": false,
+    "starting_slots": [
+     "QB",
+     "RB",
+     "RB",
+     "WR",
+     "WR",
+     "WR",
+     "TE",
+     "FLEX",
+     "FLEX",
+     "FLEX",
+     "SUPER_FLEX"
+    ],
+    "roster_size": 24,
+    "taxi_slots": 4,
+    "draft_rounds": 4
+   },
+   "sleeper_league_id": "1437917541270843392",
+   "buy_in": 250,
+   "payouts": {},
+   "teams": 14,
+   "sources": [
+    {
+     "source": "fantasycalc",
+     "ok": true,
+     "players": 397,
+     "matched": 397,
+     "picks": 24,
+     "shared_with_reference": 397,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "ktc",
+     "ok": false,
+     "error": "ValueError: KTC now loads its player list in the browser (playersArray is empty)"
+    },
+    {
+     "source": "dynastyprocess",
+     "ok": true,
+     "players": 567,
+     "matched": 567,
+     "picks": 85,
+     "shared_with_reference": 393,
+     "reference": "fantasycalc"
+    },
+    {
+     "source": "rosteraudit",
+     "ok": true,
+     "players": 906,
+     "matched": 906,
+     "picks": 45,
+     "shared_with_reference": 377,
+     "reference": "fantasycalc"
+    }
+   ],
+   "generated_at": "2026-12-28T17:09:07+00:00"
   }
  ]
 }
