@@ -200,6 +200,8 @@ async function loadLeague(key) {
   let data;
   try {
     data = entry.built && !forceLite ? await getJSON(`data/${entry.built}.json`) : await buildLite(entry);
+    // An auction startup has its own board (TF Auction tab); the snake-draft tab doesn't apply.
+    if (data.startup && data.startup.type === "auction") delete data.startup;
   } catch (e) {
     if ($("#league-select").value !== entry.key) return;
     $("#updated").textContent = "";
