@@ -224,6 +224,10 @@ def fake_responses(world, league):
         "fantasycalc": fc,
         "keeptradecut": ktc_html,
         "values.csv": dp_csv,
+        "ra/v1/rankings/values": {**{p["player_id"]: {"sf": _market_value(p, world, True, lambda x: x * 24), "1qb": _market_value(p, world, False, lambda x: x * 24)}
+                                     for p in offense}, "attribution": "Values by RosterAudit.com", "attribution_url": "https://rosteraudit.com"},
+        "ra/v1/picks": {"picks": [{"label": f"{y} {t} {['', '1st', '2nd'][r]}", "val_sf": b * m * tm, "val_1qb": b * m * tm}
+                                  for y, b in ((2027, 6500), (2028, 5600)) for r, m in ((1, 1), (2, 0.4)) for t, tm in (("Early", 1.2), ("Mid", 1.0), ("Late", 0.85))]},
         "db_playerids": "sleeper_id,fantasypros_id,ktc_id,mfl_id\n",
     }
 

@@ -537,6 +537,7 @@ document.querySelectorAll(".tabs button").forEach((btn) =>
     if (btn.dataset.tab === "lineups") safely("lineups", renderLab);
     if (btn.dataset.tab === "draft") refreshStartup();
     if (btn.dataset.tab === "auction") safely("auction", renderAuction);
+    if (btn.dataset.tab === "managers") safely("managers", renderManagers);
     // Odds and picks drawn before this week's live scores came in: draw them again.
     if (L && L.at && btn.dataset.tab === "odds" && state.data._oddsAt !== L.at) safely("odds", renderOdds);
     if (L && L.at && btn.dataset.tab === "picks" && state.data._picksAt !== L.at) safely("picks", renderPickProj);
@@ -658,7 +659,7 @@ function renderRankings() {
     })
     .join("");
   table.innerHTML = `<thead><tr><th>#</th><th>Player</th><th>Pos</th><th>Team</th><th class="num">Age</th>
-    <th class="num" title="League value: what trades and verdicts use">League value</th><th class="num" title="Plain average of each site's own number (KTC, FantasyCalc, DynastyProcess)">Sites avg</th><th class="num" title="Consensus across sites on our shared scale">Market</th>
+    <th class="num" title="League value: what trades and verdicts use">League value</th><th class="num" title="Plain average of each site's own number (FantasyCalc, DynastyProcess, RosterAudit; KTC when it loads)">Sites avg</th><th class="num" title="Consensus across sites on our shared scale">Market</th>
     <th class="num" title="League scoring production model">Model</th><th title="Scoring fit">Fit</th>
     <th class="num" title="Points per game in this league's scoring / projected this week">PPG / Wk</th><th>Owner</th></tr></thead><tbody>${body}</tbody>`;
 }
@@ -989,7 +990,7 @@ function fillDatalists() {
 // The calculator can price a deal with this league's values (the engine) or with one
 // site's own numbers. Sites don't price picks on this scale, so picks (and anyone a
 // site doesn't list) take the league value times that site's typical ratio to it.
-const CALC_SOURCES = [["engine", "Dynasty engine"], ["ktc", "KTC"], ["fantasycalc", "FantasyCalc"], ["dynastyprocess", "DynastyProcess"], ["sites", "Sites avg"]];
+const CALC_SOURCES = [["engine", "Dynasty engine"], ["ktc", "KTC"], ["fantasycalc", "FantasyCalc"], ["dynastyprocess", "DynastyProcess"], ["rosteraudit", "RosterAudit"], ["sites", "Sites avg"]];
 const calc = { source: localStorageGet("calc.source") || "engine", ratio: null, ratioFor: null };
 function calcSourceName() {
   const n = (CALC_SOURCES.find(([k]) => k === calc.source) || CALC_SOURCES[0])[1];
@@ -3831,7 +3832,7 @@ function renderLeague() {
     <h3>Scoring settings</h3><div class="scoring">${scoring}</div>
     <h3>How values are built</h3>
     <ol class="muted">
-      <li>Market: FantasyCalc (queried for this exact team count, QB format and PPR), KeepTradeCut and DynastyProcess/FantasyPros values, each rescaled onto one curve and averaged.</li>
+      <li>Market: FantasyCalc (queried for this exact team count, QB format and PPR), KeepTradeCut, DynastyProcess/FantasyPros and <a href="https://rosteraudit.com" target="_blank" rel="noopener">RosterAudit</a> (values from real Sleeper trades) values, each rescaled onto one curve and averaged.</li>
       <li>Scoring fit: each player's points per game under this league's exact scoring vs. generic scoring adjusts market value (TE premium, 6pt pass TDs, rush attempt and first-down points, etc.).</li>
       <li>Model: points over replacement, with replacement set by filling every lineup in this league, projected five years with age curves, then put on the market scale. IDP and kickers, which no market prices, come from this alone.</li>
       <li>Final value blends the scoring-adjusted market (60%) and the model (40%).</li>
