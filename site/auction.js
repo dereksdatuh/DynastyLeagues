@@ -222,7 +222,8 @@ function tfStarters(players, teams) {
 }
 function tfAssets(d, mirage) {
   const out = tfOutlook(d);
-  const players = d.players.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos) && p.value > 0)
+  // Retired players (data/injury_overrides.json next_season) aren't for sale.
+  const players = d.players.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos) && p.value > 0 && p.next_season !== "retired")
     .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, ...(({ ppg, why, avail }) => ({ ppg, why, avail }))(out.one(p)), ppg26: (p.games || {}).ppg ?? p.ppg ?? 0,
       share: Math.min(1, (((p.games || {}).games || 0) + 0.5 * ((p.games || {}).games_last || 0)) / (Math.max(1, (Number(d.week) || 14) - 1) + 8.5)), kind: "player" }));
   // 2027 picks: stretch the source league's linear slot curve over 56 slots.

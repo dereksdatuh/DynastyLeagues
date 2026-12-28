@@ -204,9 +204,9 @@ def value_players(
             "situation": _situation_out(r["sit"]),
             "proj_week": round(fantasy_points((wk or {}).get("stats"), fmt.scoring, g), 2) if wk else None,
             "proj_season": round(fantasy_points((sp or {}).get("stats"), fmt.scoring, g), 1) if sp else None,
-            "sources": {k: mkt[k] for k in ("fantasycalc", "ktc", "dynastyprocess") if k in mkt},
+            "sources": {k: mkt[k] for k in ("fantasycalc", "ktc", "dynastyprocess", "rosteraudit") if k in mkt},
             # Each site's own number, before it is put on the shared scale.
-            "sources_raw": {k: round(mkt[f"{k}_raw"]) for k in ("fantasycalc", "ktc", "dynastyprocess") if f"{k}_raw" in mkt},
+            "sources_raw": {k: round(mkt[f"{k}_raw"]) for k in ("fantasycalc", "ktc", "dynastyprocess", "rosteraudit") if f"{k}_raw" in mkt},
             # Plain average of the sites' own numbers, for display next to the league value.
             "sites_avg": _sites_avg(mkt),
             "spread": mkt.get("spread", 0),

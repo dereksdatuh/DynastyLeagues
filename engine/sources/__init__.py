@@ -7,10 +7,11 @@ Values are in the source's own scale; `engine.market` puts them on one scale.
 A source that fails is reported and skipped, never fatal.
 """
 
-from . import dynastyprocess, fantasycalc, ktc
+from . import dynastyprocess, fantasycalc, ktc, rosteraudit
 
 SOURCES = {
     "fantasycalc": fantasycalc.fetch,
     "ktc": ktc.fetch,
     "dynastyprocess": dynastyprocess.fetch,
+    "rosteraudit": rosteraudit.fetch,
 }
