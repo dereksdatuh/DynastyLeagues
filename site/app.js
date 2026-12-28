@@ -1472,7 +1472,7 @@ function seasonModel(overrides = {}) {
     if (!o.length) return 0.5;
     const h = Math.floor(o.length / 2), mid = o.length % 2 ? o[h] : (o[h - 1] + o[h]) / 2;
     const [mu, sd] = total(rid, w);
-    return 0.5 * (1 + erf((mu - mid) / (sd * Math.SQRT2)));
+    return sd > 0 ? 0.5 * (1 + erf((mu - mid) / (sd * Math.SQRT2))) : mu === mid ? 0.5 : +(mu > mid);
   };
   return { wk, bias, ppg, ids, week, total, game, field, median };
 }
