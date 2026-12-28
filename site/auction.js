@@ -425,15 +425,29 @@ function tfBestLineup(assets) {
   const bench = assets.filter((a) => !used.has(a.id));
   return { slots, bench, pts: slots.reduce((t, x) => t + (x.a?.ppg || 0), 0) };
 }
+// Roster spots the way the bylaws count them (7.17, 7.27): 20 regular spots for anyone,
+// plus 4 spots that only pick kickers can use. A 5th pick kicker or later takes a regular spot.
+function tfSpotUse(assets) {
+  const picks = assets.filter((a) => a.kind === "pick").length, players = assets.length - picks;
+  const kicker = Math.min(TF.kickerSpots, picks), regular = players + picks - kicker;
+  return { players, picks, kicker, regular, regOpen: TF.regular - regular, kickOpen: TF.kickerSpots - kicker,
+    open: Math.max(0, TF.regular - regular) + TF.kickerSpots - kicker, over: Math.max(0, regular - TF.regular) };
+}
 function tfComplete(base, cash, open, firsts, pool, priceOf, key) {
   const st = TF_STRATS[key] || TF_STRATS.value;
   const roster = base.slice(), bought = [];
-  let money = cash, spots = open, nFirsts = firsts;
-  const ok = (a) => (!st.ok || st.ok(a)) && (a.kind !== "pick" || a.round > 1 || nFirsts < TF.firstCap);
-  const take = (a) => { const p = priceOf(a); roster.push(a); bought.push(a); money -= p; spots -= 1; if (a.kind === "pick" && a.round === 1) nFirsts += 1; used.add(a.id); };
+  // Open spots come from the roster itself, so a plan never goes past 20 players + 4 pick kickers.
+  const u0 = tfSpotUse(roster);
+  let money = cash, regLeft = Math.max(0, u0.regOpen), kickLeft = u0.kickOpen, spots = regLeft + kickLeft, nFirsts = firsts;
+  const fits = (a) => (a.kind === "pick" ? regLeft + kickLeft > 0 : regLeft > 0);
+  const ok = (a) => fits(a) && (!st.ok || st.ok(a)) && (a.kind !== "pick" || a.round > 1 || nFirsts < TF.firstCap);
+  const take = (a) => {
+    const p = priceOf(a); roster.push(a); bought.push(a); money -= p; if (a.kind === "pick" && a.round === 1) nFirsts += 1; used.add(a.id);
+    if (a.kind === "pick" && kickLeft > 0) kickLeft -= 1; else regLeft -= 1;
+    spots = regLeft + kickLeft;
+  };
   const used = new Set(roster.map((a) => a.id));
-  const picksHave = roster.filter((a) => a.kind === "pick").length;
-  const pickNeed = Math.max(0, TF.kickerSpots - picksHave);
+  const pickNeed = kickLeft;
   // Starter slots still empty after what you already have.
   const empty = tfBestLineup(roster).slots.map((x, i) => (x.a ? null : i)).filter((i) => i != null);
   const reserve = () => Math.max(0, spots - 1); // $1 for every other open spot
@@ -449,8 +463,8 @@ function tfComplete(base, cash, open, firsts, pool, priceOf, key) {
     else if (st.stars) share = Math.min(share, 10);
     if (st.cap) share = Math.min(share, st.cap);
     const cap = Math.max(1, Math.min(money - reserve(), share * 1.15 + 1));
-    const fits = TF_SLOTS[i][0] === "SF" ? ["QB"] : TF_SLOTS[i][1]; // superflex: buy a QB for it
-    const c = pool.filter((a) => !used.has(a.id) && a.kind === "player" && fits.includes(a.pos) && ok(a) && priceOf(a) <= cap)
+    const can = TF_SLOTS[i][0] === "SF" ? ["QB"] : TF_SLOTS[i][1]; // superflex: buy a QB for it
+    const c = pool.filter((a) => !used.has(a.id) && a.kind === "player" && can.includes(a.pos) && ok(a) && priceOf(a) <= cap)
       .sort((a, b) => st.score(b, priceOf(b)) - st.score(a, priceOf(a)))[0];
     wsum -= w;
     if (c) { pot -= priceOf(c); take(c); if (starsLeft > 0) starsLeft -= 1; } else { pot -= 0; }
@@ -487,13 +501,13 @@ function tfPlanner(s, A, teams, L) {
   const targets = (s.targets || []).filter((t) => t.tier !== "backup").map((t) => ({ t, a: A.byId.get(t.id) })).filter((x) => x.a && !L.sold.has(x.a.id));
   const tgtCost = targets.reduce((t, x) => t + (x.t.max || priceLive(x.a)), 0);
   const cash = me ? me.left : TF.budget;
-  const open = me ? me.open : TF_SPOTS;
-  const free = cash - tgtCost - Math.max(0, open - targets.length);
   const base = won.concat(targets.map((x) => ({ ...x.a, paid: x.t.max || priceLive(x.a), target: true })));
+  const U = tfSpotUse(base), open = U.open;
+  const free = cash - tgtCost - open;
   const firsts = base.filter((a) => a.kind === "pick" && a.round === 1).length;
   const avoid = new Set(s.avoid || []);
   const pool = A.all.filter((a) => !L.sold.has(a.id) && !avoid.has(a.id) && !base.some((b) => b.id === a.id));
-  const plans = Object.keys(TF_STRATS).map((k) => ({ k, ...tfComplete(base, cash - tgtCost, open - targets.length, firsts, pool, priceLive, k) }));
+  const plans = Object.keys(TF_STRATS).map((k) => ({ k, ...tfComplete(base, cash - tgtCost, open, firsts, pool, priceLive, k) }));
   const sel = plans.find((p) => p.k === s.strategy) || plans[0];
   // Two contrasting finishes beside yours: young core and win now (or value when you picked one of those).
   const others = ["young", "win", "value"].filter((k) => k !== sel.k).slice(0, 2).map((k) => plans.find((p) => p.k === k));
@@ -526,12 +540,13 @@ function tfPlanner(s, A, teams, L) {
     <div class="stats">
       <div><label>Money left</label><b>${tfMoney(cash)}</b></div>
       <div><label>On targets</label><b>${tfMoney(tgtCost)}</b></div>
-      <div><label>$1 reserve</label><b>${tfMoney(Math.max(0, open - targets.length))}</b></div>
+      <div><label>$1 reserve</label><b>${tfMoney(open)}</b></div>
       <div><label>Free to spend</label><b class="${free < 0 ? "down" : "up"}">${tfMoney(free)}</b></div>
-      <div><label>Open spots</label><b>${open}</b></div>
+      <div><label>Open spots</label><b class="${U.over ? "down" : ""}">${U.over ? `${U.over} over` : `${Math.max(0, U.regOpen)} + ${U.kickOpen} K`}</b></div>
       <div><label>1sts (cap ${TF.firstCap})</label><b class="${firsts > TF.firstCap ? "down" : ""}">${firsts}</b></div>
     </div>
     ${free < 0 ? `<p class="down">Your targets cost more than you can spend. Lower a max bid or drop a target.</p>` : ""}
+    ${U.over ? `<p class="down">Too many players: your wins and targets need ${U.regular} regular spots and the bylaws allow ${TF.regular} (plus ${TF.kickerSpots} for pick kickers only). Move ${U.over} to Backup.</p>` : ""}
     ${tRows ? "" : `<p class="muted">No targets yet. Star players in the Draft planner above, or tap a suggestion below.</p>`}
     ${gone.length ? `<p class="muted">Sold to someone else: ${gone.map((a) => esc(a.name)).join(", ")}. The plan has moved on without them.</p>` : ""}
     ${(s.avoid || []).length ? `<p class="muted">Avoiding: ${(s.avoid || []).map((id) => A.byId.get(id)).filter(Boolean).map((a) => `<button class="chip tf-xdel" data-id="${esc(a.id)}">${esc(a.name)} ×</button>`).join(" ")}</p>` : ""}
@@ -588,15 +603,15 @@ function tfDesk(s, A, teams, L) {
   const all = (s.targets || []).map((t) => ({ t, a: A.byId.get(t.id) })).filter((x) => x.a && !L.sold.has(x.a.id));
   const counted = all.filter((x) => (x.t.tier || "want") !== "backup");
   const backups = all.filter((x) => x.t.tier === "backup");
-  const cash = me ? me.left : TF.budget, open = me ? me.open : TF_SPOTS;
+  const cash = me ? me.left : TF.budget;
   const committed = counted.reduce((t, x) => t + (x.t.max || live(x.a)), 0);
-  const reserve = Math.max(0, open - counted.length);
-  const free = cash - committed - reserve;
   const mine = won.concat(counted.map((x) => ({ ...x.a, paid: x.t.max || live(x.a), target: true, tier: x.t.tier || "want" })));
+  const U = tfSpotUse(mine), reserve = U.open;
+  const free = cash - committed - reserve;
   const avoid = new Set(s.avoid || []);
   const pool = A.all.filter((a) => !L.sold.has(a.id) && !avoid.has(a.id) && !mine.some((b) => b.id === a.id));
   const firsts = mine.filter((a) => a.kind === "pick" && a.round === 1).length;
-  const plan = tfComplete(mine, cash - committed, open - counted.length, firsts, pool, live, s.strategy || "value");
+  const plan = tfComplete(mine, cash - committed, reserve, firsts, pool, live, s.strategy || "value");
   const own = tfBestLineup(mine);
   const ownPts = own.pts;
   const ids = new Set(mine.map((a) => a.id));
@@ -621,7 +636,7 @@ function tfDesk(s, A, teams, L) {
   return `
   <h3>Draft planner</h3>
   <p class="muted">Star anyone to make them a target, set your max bid and how badly you want them. Your lineup (beside the board, or below it on a phone) fills in as you go; grey names are what the ${esc((TF_STRATS[s.strategy] || TF_STRATS.value).label.toLowerCase())} strategy would buy for the slots you haven't planned (change it under Finish the build). Backups don't count toward your money, they're who you chase if a target goes elsewhere.</p>
-  <div class="tf-deskbar card small"><span><b>${own.slots.filter((x) => x.a).length}/11</b> starters planned · ${ownPts.toFixed(1)} pts/wk</span><span class="${free < 0 ? "down" : "up"}"><b>${tfMoney(free)}</b> free</span><a href="#tf-lineup">Lineup ↓</a></div>
+  <div class="tf-deskbar card small"><span><b>${own.slots.filter((x) => x.a).length}/11</b> starters · ${ownPts.toFixed(1)} pts/wk · <b class="${U.over ? "down" : ""}">${U.regular}/${TF.regular}</b> spots</span><span class="${free < 0 ? "down" : "up"}"><b>${tfMoney(free)}</b> free</span><a href="#tf-lineup">Lineup ↓</a></div>
   <div class="tf-desk">
     <div class="tf-desk-main">
       <div class="toolbar" style="flex-wrap:wrap"><div class="chips">${posChips}</div></div>
@@ -645,7 +660,9 @@ function tfDesk(s, A, teams, L) {
       <p class="muted small" style="margin:8px 0 2px">Bench and picks (${bench.length})</p>
       <ul>${bench.map((a) => `<li><span><span class="pos pos-${a.pos}">${a.pos === "PICK" ? "K" : a.pos}</span> ${esc(a.name)}</span><span>${a.ppg ? `${a.ppg.toFixed(1)} · ` : ""}${tag(a)}</span></li>`).join("") || `<li class="muted">none yet</li>`}</ul>
       ${backups.length ? `<p class="muted small" style="margin:8px 0 2px">Backups</p><ul>${Object.entries(byPos).map(([p, xs]) => `<li><span><span class="pos pos-${p}">${p}</span> ${xs.map((a) => esc(a.name)).join(", ")}</span><span class="muted small">~${tfMoney(xs.reduce((t, a) => t + live(a), 0) / xs.length)} avg</span></li>`).join("")}</ul>` : ""}
-      <p class="small muted" style="margin:8px 0 0">QB ${posCount("QB")} · RB ${posCount("RB")} · WR ${posCount("WR")} · TE ${posCount("TE")} · Picks ${posCount("PICK")} (1sts ${firsts}/${TF.firstCap}) · ${mine.length} of ${TF_SPOTS} spots</p>
+      <p class="small muted" style="margin:8px 0 0">QB ${posCount("QB")} · RB ${posCount("RB")} · WR ${posCount("WR")} · TE ${posCount("TE")} · Picks ${posCount("PICK")} (1sts ${firsts}/${TF.firstCap})</p>
+      <p class="small ${U.over ? "down" : "muted"}" style="margin:2px 0 0"><b>${U.regular} of ${TF.regular}</b> regular spots · <b>${U.kicker} of ${TF.kickerSpots}</b> kicker spots${U.picks > TF.kickerSpots ? ` <span class="muted">(picks past ${TF.kickerSpots} use regular spots)</span>` : ""}</p>
+      ${U.over ? `<p class="down small">Too many players: the bylaws allow ${TF.regular} regular spots, and the other ${TF.kickerSpots} hold pick kickers only. Move ${U.over} to Backup or drop ${U.over === 1 ? "one" : U.over}.</p>` : ""}
       ${firsts > TF.firstCap ? `<p class="down small">That's more than ${TF.firstCap} firsts; the cap voids the extra one.</p>` : ""}
     </aside>
   </div>`;
