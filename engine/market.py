@@ -9,8 +9,8 @@ shared player is worth in the reference.
 
 from bisect import bisect_left
 
-SOURCE_WEIGHTS = {"fantasycalc": 1.0, "ktc": 1.0, "dynastyprocess": 0.8}
-REFERENCE_ORDER = ["fantasycalc", "ktc", "dynastyprocess"]
+SOURCE_WEIGHTS = {"fantasycalc": 1.0, "ktc": 1.0, "dynastyprocess": 0.8, "rosteraudit": 0.9}
+REFERENCE_ORDER = ["fantasycalc", "ktc", "dynastyprocess", "rosteraudit"]
 MIN_SHARED = 25
 
 
