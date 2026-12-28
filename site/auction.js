@@ -88,7 +88,9 @@ async function tfSyncMembers() {
     Object.assign(tfLeague, { names, me: mine, at: Date.now() });
   } catch (e) { console.error(`trading floor members: ${e.message || e}`); }
 }
-const tfView = { pos: "ALL", q: "", sold: false, sort: "plan", msg: "", pasteMsg: "" };
+const tfView = { pos: "ALL", q: "", sold: false, sort: "plan", msg: "", pasteMsg: "",
+  // Draft planner board filters.
+  d: { pos: "ALL", q: "", max: "", age: "", only: "all", sort: "plan", limit: 80 } };
 
 function tfLoad() {
   const blank = () => ({ names: [], mine: null, sales: [], moves: [], targets: [], avoid: [], strategy: "value", budget: null });
@@ -482,7 +484,7 @@ function tfPlanner(s, A, teams, L) {
   const me = s.mine != null ? teams[s.mine] : null;
   const priceLive = (a) => Math.max(1, Math.round(L.live.get(a.id) ?? a.base));
   const won = me ? me.players.concat(me.picks).map((a) => ({ ...a, paid: a.price })) : [];
-  const targets = (s.targets || []).map((t) => ({ t, a: A.byId.get(t.id) })).filter((x) => x.a && !L.sold.has(x.a.id));
+  const targets = (s.targets || []).filter((t) => t.tier !== "backup").map((t) => ({ t, a: A.byId.get(t.id) })).filter((x) => x.a && !L.sold.has(x.a.id));
   const tgtCost = targets.reduce((t, x) => t + (x.t.max || priceLive(x.a)), 0);
   const cash = me ? me.left : TF.budget;
   const open = me ? me.open : TF_SPOTS;
@@ -519,7 +521,7 @@ function tfPlanner(s, A, teams, L) {
   const stratChips = Object.entries(TF_STRATS).map(([k, v]) => `<button class="chip ${sel.k === k ? "active" : ""}" data-strat="${k}">${v.label}</button>`).join("");
   const sugg = sel.bought.filter((a) => a.kind === "player").slice(0, 8).map((a) => `<button class="chip tf-tadd" data-id="${esc(a.id)}" title="Add as a target">+ ${esc(a.name)} ~${tfMoney(priceLive(a))}</button>`).join("");
   return `
-    <h3>Your plan</h3>
+    <h3>Finish the build</h3>
     ${me ? "" : `<p class="muted">Pick your team under Teams below so the planner uses your money, spots and wins. Until then it plans a fresh $${TF.budget}, ${TF_SPOTS}-spot roster.</p>`}
     <div class="stats">
       <div><label>Money left</label><b>${tfMoney(cash)}</b></div>
@@ -530,10 +532,7 @@ function tfPlanner(s, A, teams, L) {
       <div><label>1sts (cap ${TF.firstCap})</label><b class="${firsts > TF.firstCap ? "down" : ""}">${firsts}</b></div>
     </div>
     ${free < 0 ? `<p class="down">Your targets cost more than you can spend. Lower a max bid or drop a target.</p>` : ""}
-    <div class="toolbar"><input id="tf-tq" list="tf-asset-list" placeholder="Add a target (player or 1.03)" style="min-width:200px" />
-      <input id="tf-tm" type="number" min="1" inputmode="numeric" placeholder="max $" style="width:80px" />
-      <button id="tf-tgo" class="chip active">Add target</button><button id="tf-xgo" class="chip" title="Never suggest this one">Avoid</button><span id="tf-tmsg" class="muted"></span></div>
-    ${tRows ? `<ul class="card">${tRows}</ul>` : `<p class="muted">No targets yet. Add the players you want with your max bid, or tap a suggestion below.</p>`}
+    ${tRows ? "" : `<p class="muted">No targets yet. Star players in the Draft planner above, or tap a suggestion below.</p>`}
     ${gone.length ? `<p class="muted">Sold to someone else: ${gone.map((a) => esc(a.name)).join(", ")}. The plan has moved on without them.</p>` : ""}
     ${(s.avoid || []).length ? `<p class="muted">Avoiding: ${(s.avoid || []).map((id) => A.byId.get(id)).filter(Boolean).map((a) => `<button class="chip tf-xdel" data-id="${esc(a.id)}">${esc(a.name)} ×</button>`).join(" ")}</p>` : ""}
     <div class="toolbar"><span class="muted">Strategy</span><div class="chips">${stratChips}</div></div>
@@ -541,6 +540,153 @@ function tfPlanner(s, A, teams, L) {
     ${sugg ? `<div class="chips">${sugg}</div>` : ""}
     <div class="cols">${lineupHtml(sel, `${TF_STRATS[sel.k].label} plan`, "Your wins and targets, completed at live prices")}
       ${others.map((p) => lineupHtml(p, TF_STRATS[p.k].label, "Same targets, another way to finish")).join("")}</div>`;
+}
+
+
+// ---------- Draft planner: a filterable board you star targets from, beside the lineup
+// those targets make. Each target has a max bid and a priority: Must have and Want count
+// toward your budget and lineup; Backup is a fallback you'd chase if a target goes
+// elsewhere (listed under its position, not counted). Open starter slots show what the
+// chosen strategy would buy there at live prices, so the lineup is always whole.
+const TF_PRIO = [["must", "Must have"], ["want", "Want"], ["backup", "Backup"]];
+function tfDeskRows(s, A, L) {
+  const f = tfView.d, q = f.q.trim().toLowerCase();
+  const tg = new Map((s.targets || []).map((t) => [t.id, t]));
+  const avoid = new Set(s.avoid || []);
+  const live = (a) => Math.max(1, Math.round(L.live.get(a.id) ?? a.base));
+  const maxP = Number(f.max) || 0, maxAge = Number(f.age) || 0;
+  let rows = A.all.filter((a) => !L.sold.has(a.id)
+    && (f.pos === "ALL" || a.pos === f.pos)
+    && (!q || a.name.toLowerCase().includes(q) || (a.team || "").toLowerCase() === q)
+    && (!maxP || live(a) <= maxP)
+    && (!maxAge || a.kind === "pick" || (a.age || 99) <= maxAge)
+    && (f.only === "all" ? !avoid.has(a.id) : f.only === "targets" ? tg.has(a.id) : f.only === "avoid" ? avoid.has(a.id) : f.only === "edge" ? a.edge >= 3 && !avoid.has(a.id) : true));
+  const key = { plan: (a) => -a.base, edge: (a) => -a.edge, ppg: (a) => -(a.ppg || 0), age: (a) => a.age || 99, value: (a) => -a.value }[f.sort] || ((a) => -a.base);
+  rows.sort((a, b) => key(a) - key(b) || a.rank - b.rank);
+  const total = rows.length;
+  rows = rows.slice(0, f.limit);
+  const html = rows.map((a) => {
+    const t = tg.get(a.id), lp = live(a);
+    return `<tr class="${t ? "mine-row" : ""}" data-id="${esc(a.id)}">
+      <td><button class="chip tf-star ${t ? "active" : ""}" data-id="${esc(a.id)}" title="${t ? "Remove target" : "Add as a target"}" aria-label="${t ? "Remove" : "Add"} ${esc(a.name)}">${t ? "★" : "☆"}</button></td>
+      <td class="name" style="white-space:normal"><b>${esc(a.name)}</b><br><span class="muted small"><span class="pos pos-${a.pos}">${a.pos}</span> ${esc(a.team || "")}${a.age ? ` · ${Number(a.age).toFixed(0)}` : ""}${a.ppg ? ` · ${a.ppg.toFixed(1)} ppg` : ""}</span></td>
+      <td class="num"><b>${tfMoney(lp)}</b>${Math.abs(lp - a.base) >= 1 ? `<br><span class="muted small">plan ${tfMoney(a.base)}</span>` : ""}</td>
+      <td class="num hide-sm muted">${tfMoney(a.fair)}</td>
+      <td class="num ${a.edge >= 3 ? "up" : a.edge <= -3 ? "down" : "muted"}">${a.edge >= 0 ? "+" : "−"}${tfMoney(Math.abs(a.edge))}</td>
+      <td>${t ? `<input class="tf-dmax" data-id="${esc(a.id)}" type="number" min="1" inputmode="numeric" value="${t.max || lp}" style="width:62px" aria-label="Max bid" />
+        <select class="tf-dprio" data-id="${esc(a.id)}" aria-label="Priority">${TF_PRIO.map(([k, l]) => `<option value="${k}" ${(t.tier || "want") === k ? "selected" : ""}>${l}</option>`).join("")}</select>`
+        : `<button class="chip tf-davoid" data-id="${esc(a.id)}" title="${avoid.has(a.id) ? "Stop avoiding" : "Never plan for this one"}">${avoid.has(a.id) ? "Unavoid" : "Avoid"}</button>`}</td></tr>`;
+  }).join("");
+  return { html, total, shown: rows.length };
+}
+
+function tfDesk(s, A, teams, L) {
+  const f = tfView.d;
+  const me = s.mine != null ? teams[s.mine] : null;
+  const live = (a) => Math.max(1, Math.round(L.live.get(a.id) ?? a.base));
+  const won = me ? me.players.concat(me.picks).map((a) => ({ ...a, paid: a.price, won: true })) : [];
+  const all = (s.targets || []).map((t) => ({ t, a: A.byId.get(t.id) })).filter((x) => x.a && !L.sold.has(x.a.id));
+  const counted = all.filter((x) => (x.t.tier || "want") !== "backup");
+  const backups = all.filter((x) => x.t.tier === "backup");
+  const cash = me ? me.left : TF.budget, open = me ? me.open : TF_SPOTS;
+  const committed = counted.reduce((t, x) => t + (x.t.max || live(x.a)), 0);
+  const reserve = Math.max(0, open - counted.length);
+  const free = cash - committed - reserve;
+  const mine = won.concat(counted.map((x) => ({ ...x.a, paid: x.t.max || live(x.a), target: true, tier: x.t.tier || "want" })));
+  const avoid = new Set(s.avoid || []);
+  const pool = A.all.filter((a) => !L.sold.has(a.id) && !avoid.has(a.id) && !mine.some((b) => b.id === a.id));
+  const firsts = mine.filter((a) => a.kind === "pick" && a.round === 1).length;
+  const plan = tfComplete(mine, cash - committed, open - counted.length, firsts, pool, live, s.strategy || "value");
+  const own = tfBestLineup(mine);
+  const ownPts = own.pts;
+  const ids = new Set(mine.map((a) => a.id));
+  const tag = (a) => a.won ? `<span class="up small">won ${tfMoney(a.paid)}</span>` : a.target ? `<span class="small ${a.tier === "must" ? "up" : ""}">${a.tier === "must" ? "must" : "want"} ≤${tfMoney(a.paid)}</span>` : `<span class="muted small">suggested ~${tfMoney(live(a))}</span>`;
+  const slotRow = (x) => {
+    const a = x.a, sugg = a && !ids.has(a.id);
+    return `<li class="starter" style="${sugg ? "opacity:.6" : ""}"><span><span class="pos pos-${x.label === "SF" ? "SF" : x.label === "FLEX" ? "FLEX" : x.label}">${x.label}</span> ${a ? `${sugg ? "<i>" : "<b>"}${esc(a.name)}${sugg ? "</i>" : "</b>"}` : `<span class="muted">open</span>`}</span>
+      <span>${a ? `${(a.ppg || 0).toFixed(1)} · ${tag(a)}` : ""}</span></li>`;
+  };
+  const posCount = (p) => mine.filter((a) => a.pos === p).length;
+  const bench = mine.filter((a) => !own.slots.some((x) => x.a && x.a.id === a.id));
+  const byPos = {};
+  backups.forEach((x) => (byPos[x.a.pos] = byPos[x.a.pos] || []).push(x.a));
+  const used = TF.budget - cash + committed;
+  const pct = Math.max(0, Math.min(100, (100 * used) / TF.budget));
+  const R = tfDeskRows(s, A, L);
+  const posChips = ["ALL", "QB", "RB", "WR", "TE", "PICK"].map((p) => `<button class="chip ${f.pos === p ? "active" : ""}" data-dpos="${p}">${p === "ALL" ? "All" : p === "PICK" ? "Picks" : p}</button>`).join("");
+  const onlyChips = [["all", "Everyone"], ["targets", `My targets (${all.length})`], ["edge", "Bargains"], ["avoid", `Avoided (${(s.avoid || []).length})`]]
+    .map(([k, l]) => `<button class="chip ${f.only === k ? "active" : ""}" data-donly="${k}">${l}</button>`).join("");
+  const sortSel = [["plan", "Price"], ["edge", "Best edge"], ["ppg", "2027 points"], ["value", "Value"], ["age", "Youngest"]]
+    .map(([k, l]) => `<option value="${k}" ${f.sort === k ? "selected" : ""}>${l}</option>`).join("");
+  return `
+  <h3>Draft planner</h3>
+  <p class="muted">Star anyone to make them a target, set your max bid and how badly you want them. Your lineup (beside the board, or below it on a phone) fills in as you go; grey names are what the ${esc((TF_STRATS[s.strategy] || TF_STRATS.value).label.toLowerCase())} strategy would buy for the slots you haven't planned (change it under Finish the build). Backups don't count toward your money, they're who you chase if a target goes elsewhere.</p>
+  <div class="tf-deskbar card small"><span><b>${own.slots.filter((x) => x.a).length}/11</b> starters planned · ${ownPts.toFixed(1)} pts/wk</span><span class="${free < 0 ? "down" : "up"}"><b>${tfMoney(free)}</b> free</span><a href="#tf-lineup">Lineup ↓</a></div>
+  <div class="tf-desk">
+    <div class="tf-desk-main">
+      <div class="toolbar" style="flex-wrap:wrap"><div class="chips">${posChips}</div></div>
+      <div class="toolbar" style="flex-wrap:wrap"><div class="chips">${onlyChips}</div></div>
+      <div class="toolbar" style="flex-wrap:wrap">
+        <input id="tf-dq" type="search" placeholder="Search name or NFL team" value="${esc(f.q)}" style="flex:1 1 220px;min-width:0" />
+        <label class="muted small">Max $ <input id="tf-dmaxp" type="number" min="1" inputmode="numeric" value="${esc(f.max)}" style="width:62px" /></label>
+        <label class="muted small">Age ≤ <input id="tf-dage" type="number" min="20" inputmode="numeric" value="${esc(f.age)}" style="width:52px" /></label>
+        <label class="muted small">Sort <select id="tf-dsort">${sortSel}</select></label>
+      </div>
+      <div class="table-wrap" id="tf-desk-wrap" style="max-height:70vh;overflow:auto"><table id="tf-desk-board"><thead><tr><th></th><th>Player</th><th class="num" title="Live price (plan price under it when the room has moved it)">Live $</th><th class="num hide-sm" title="What our engine says he's worth">Fair $</th><th class="num" title="Fair minus plan: plus is a likely bargain">Edge</th><th>Your bid</th></tr></thead>
+        <tbody id="tf-desk-rows">${R.html}</tbody></table></div>
+      <p class="muted small" id="tf-desk-count">${R.shown} of ${R.total} shown${R.total > R.shown ? ` <button class="chip" id="tf-dmore">Show more</button>` : ""}</p>
+    </div>
+    <aside class="tf-desk-side card" id="tf-lineup">
+      <h4 style="margin:0 0 6px">Your lineup <span class="muted">· ${ownPts.toFixed(1)} pts/wk planned${plan.lineup.pts > ownPts + 0.05 ? `, ${plan.lineup.pts.toFixed(1)} filled` : ""}</span></h4>
+      <div style="height:8px;border-radius:4px;background:var(--hi);overflow:hidden;margin:4px 0"><div style="height:100%;width:${pct}%;background:${free < 0 ? "var(--bad)" : "var(--green)"}"></div></div>
+      <p class="small" style="margin:0 0 8px">${tfMoney(used)} of ${tfMoney(TF.budget)} planned · <b class="${free < 0 ? "down" : "up"}">${tfMoney(free)} free</b> <span class="muted">after $1 for ${reserve} other spot${reserve === 1 ? "" : "s"}</span></p>
+      ${free < 0 ? `<p class="down small">Over budget: lower a max bid or move someone to Backup.</p>` : ""}
+      <ul>${plan.lineup.slots.map(slotRow).join("")}</ul>
+      <p class="muted small" style="margin:8px 0 2px">Bench and picks (${bench.length})</p>
+      <ul>${bench.map((a) => `<li><span><span class="pos pos-${a.pos}">${a.pos === "PICK" ? "K" : a.pos}</span> ${esc(a.name)}</span><span>${a.ppg ? `${a.ppg.toFixed(1)} · ` : ""}${tag(a)}</span></li>`).join("") || `<li class="muted">none yet</li>`}</ul>
+      ${backups.length ? `<p class="muted small" style="margin:8px 0 2px">Backups</p><ul>${Object.entries(byPos).map(([p, xs]) => `<li><span><span class="pos pos-${p}">${p}</span> ${xs.map((a) => esc(a.name)).join(", ")}</span><span class="muted small">~${tfMoney(xs.reduce((t, a) => t + live(a), 0) / xs.length)} avg</span></li>`).join("")}</ul>` : ""}
+      <p class="small muted" style="margin:8px 0 0">QB ${posCount("QB")} · RB ${posCount("RB")} · WR ${posCount("WR")} · TE ${posCount("TE")} · Picks ${posCount("PICK")} (1sts ${firsts}/${TF.firstCap}) · ${mine.length} of ${TF_SPOTS} spots</p>
+      ${firsts > TF.firstCap ? `<p class="down small">That's more than ${TF.firstCap} firsts; the cap voids the extra one.</p>` : ""}
+    </aside>
+  </div>`;
+}
+
+function tfDeskBind(el, A, L, save0, s) {
+  const redraw = () => safely("auction", renderAuction);
+  const f = tfView.d;
+  // Starring redraws the tab; keep the board where it was scrolled.
+  const wrap = $("#tf-desk-wrap");
+  if (wrap && f.scroll) wrap.scrollTop = f.scroll;
+  const save = (fn) => { if (wrap) f.scroll = wrap.scrollTop; save0(fn); };
+  const live = (id) => { const a = A.byId.get(id); return a ? Math.max(1, Math.round(L.live.get(id) ?? a.base)) : 1; };
+  const bindRows = () => {
+    el.querySelectorAll(".tf-star").forEach((b) => (b.onclick = () => save((x) => {
+      const has = (x.targets || []).some((t) => t.id === b.dataset.id);
+      x.targets = has ? x.targets.filter((t) => t.id !== b.dataset.id) : (x.targets || []).concat([{ id: b.dataset.id, max: live(b.dataset.id), tier: "want" }]);
+      x.avoid = (x.avoid || []).filter((id) => id !== b.dataset.id);
+    })));
+    el.querySelectorAll(".tf-davoid").forEach((b) => (b.onclick = () => save((x) => {
+      const has = (x.avoid || []).includes(b.dataset.id);
+      x.avoid = has ? x.avoid.filter((id) => id !== b.dataset.id) : [...new Set((x.avoid || []).concat(b.dataset.id))];
+    })));
+    el.querySelectorAll(".tf-dmax").forEach((inp) => inp.addEventListener("change", () => save((x) => { const t = (x.targets || []).find((y) => y.id === inp.dataset.id); if (t) t.max = Math.max(1, Math.round(Number(inp.value)) || 1); })));
+    el.querySelectorAll(".tf-dprio").forEach((sel) => sel.addEventListener("change", () => save((x) => { const t = (x.targets || []).find((y) => y.id === sel.dataset.id); if (t) t.tier = sel.value; })));
+  };
+  // Typing filters redraw just the board, so the box keeps focus.
+  const rows = () => {
+    const R = tfDeskRows(tfLoad(), A, L);
+    $("#tf-desk-rows").innerHTML = R.html;
+    $("#tf-desk-count").innerHTML = `${R.shown} of ${R.total} shown${R.total > R.shown ? ` <button class="chip" id="tf-dmore">Show more</button>` : ""}`;
+    bindMore(); bindRows();
+  };
+  const bindMore = () => { const m = $("#tf-dmore"); if (m) m.onclick = () => { f.limit += 120; rows(); }; };
+  $("#tf-dq").addEventListener("input", (e) => { f.q = e.target.value; f.limit = 80; rows(); });
+  $("#tf-dmaxp").addEventListener("input", (e) => { f.max = e.target.value; rows(); });
+  $("#tf-dage").addEventListener("input", (e) => { f.age = e.target.value; rows(); });
+  $("#tf-dsort").onchange = (e) => { f.sort = e.target.value; rows(); };
+  el.querySelectorAll("[data-dpos]").forEach((b) => (b.onclick = () => { f.pos = b.dataset.dpos; f.limit = 80; f.scroll = 0; redraw(); }));
+  el.querySelectorAll("[data-donly]").forEach((b) => (b.onclick = () => { f.only = b.dataset.donly; f.limit = 80; f.scroll = 0; redraw(); }));
+  bindMore(); bindRows();
 }
 
 async function renderAuction() {
@@ -622,6 +768,7 @@ async function renderAuction() {
     </div>
 
     ${tfRoomRead(s, A, teams, L)}
+    ${tfDesk(s, A, teams, L)}
     ${tfPlanner(s, A, teams, L)}
 
     <h3>Log a sale</h3>
@@ -717,13 +864,13 @@ async function renderAuction() {
   el.querySelectorAll("[data-pos]").forEach((b) => (b.onclick = () => { tfView.pos = b.dataset.pos; redraw(); }));
   const tfIdOf = (txt) => tfMatch(A, txt);
   const tmsg = (t) => { const m = $("#tf-tmsg"); if (m) m.textContent = t; };
-  $("#tf-tgo").onclick = () => {
+  if ($("#tf-tgo")) $("#tf-tgo").onclick = () => {
     const a = tfIdOf($("#tf-tq").value); if (!a) { tmsg("No player or pick by that name."); return; }
     if (L.sold.has(a.id)) { tmsg(`${a.name} is already sold.`); return; }
     const mx = Math.round(Number($("#tf-tm").value)) || Math.round(L.live.get(a.id) ?? a.base);
     save((x) => { x.targets = (x.targets || []).filter((t) => t.id !== a.id).concat([{ id: a.id, max: mx }]); x.avoid = (x.avoid || []).filter((id) => id !== a.id); });
   };
-  $("#tf-xgo").onclick = () => {
+  if ($("#tf-xgo")) $("#tf-xgo").onclick = () => {
     const a = tfIdOf($("#tf-tq").value); if (!a) { tmsg("No player or pick by that name."); return; }
     save((x) => { x.avoid = [...new Set((x.avoid || []).concat(a.id))]; x.targets = (x.targets || []).filter((t) => t.id !== a.id); });
   };
@@ -731,6 +878,7 @@ async function renderAuction() {
   el.querySelectorAll(".tf-tdel").forEach((b) => (b.onclick = () => save((x) => { x.targets = (x.targets || []).filter((t) => t.id !== b.dataset.id); })));
   el.querySelectorAll(".tf-xdel").forEach((b) => (b.onclick = () => save((x) => { x.avoid = (x.avoid || []).filter((id) => id !== b.dataset.id); })));
   el.querySelectorAll(".tf-tmax").forEach((inp) => inp.addEventListener("change", () => save((x) => { const t = (x.targets || []).find((y) => y.id === inp.dataset.id); if (t) t.max = Math.max(1, Math.round(Number(inp.value)) || 1); })));
+  tfDeskBind(el, A, L, save, s);
   el.querySelectorAll("[data-strat]").forEach((b) => (b.onclick = () => save((x) => { x.strategy = b.dataset.strat; })));
   el.querySelectorAll("[data-sort]").forEach((b) => (b.onclick = () => { tfView.sort = b.dataset.sort; redraw(); }));
   $("#tf-q").addEventListener("change", (e) => { tfView.q = e.target.value; redraw(); });

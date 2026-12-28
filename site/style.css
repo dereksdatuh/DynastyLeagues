@@ -471,3 +471,18 @@ table.league-map th, table.league-map td { padding: 3px 6px; text-align: center;
 .future-picks li:last-child { border-bottom: 0; padding-bottom: 0; }
 .pick-player { font-size: 0.85rem; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lineup tr.bench-row td { opacity: 0.75; border-top: 1px dashed var(--border); }
+
+/* TF Auction draft planner: board and lineup side by side, stacked on phones. */
+.tf-desk { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start; }
+.tf-desk-side { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+.tf-desk-side ul { list-style: none; margin: 0; padding: 0; }
+.tf-desk-side li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+#tf-desk-board td { vertical-align: middle; }
+.tf-deskbar { display: none; position: sticky; top: 0; z-index: 5; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 10px; margin-bottom: 8px; }
+#tf-desk-board select { max-width: 96px; }
+@media (max-width: 860px) {
+  .tf-desk { grid-template-columns: 1fr; }
+  .tf-desk-side { position: static; max-height: none; }
+  .tf-deskbar { display: flex !important; }
+  .hide-sm { display: none; }
+}
