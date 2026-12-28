@@ -13,5 +13,4 @@ SOURCES = {
     "fantasycalc": fantasycalc.fetch,
     "ktc": ktc.fetch,
     "dynastyprocess": dynastyprocess.fetch,
-    "rosteraudit": rosteraudit.fetch,
 }
