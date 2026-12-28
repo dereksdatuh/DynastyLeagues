@@ -657,10 +657,10 @@ def test_future_ages_rosters_and_counts_picks():
     from engine import future
 
     slots = ["QB", "RB", "WR", "FLEX"]
-    players = [{"id": "oldrb", "pos": "RB", "age": 29, "value": 3000, "ros_ppg": 18},
-               {"id": "youngwr", "pos": "WR", "age": 22, "value": 6000, "ros_ppg": 10},
-               {"id": "qb", "pos": "QB", "age": 27, "value": 5000, "ros_ppg": 20},
-               {"id": "vetwr", "pos": "WR", "age": 26, "value": 5500, "ros_ppg": 17}]
+    players = [{"id": "oldrb", "pos": "RB", "age": 29, "value": 3000, "ppg": 18, "ros_ppg": 18},
+               {"id": "youngwr", "pos": "WR", "age": 22, "value": 6000, "ppg": 10, "ros_ppg": 10},
+               {"id": "qb", "pos": "QB", "age": 27, "value": 5000, "ppg": 20, "ros_ppg": 20},
+               {"id": "vetwr", "pos": "WR", "age": 26, "value": 5500, "ppg": 17, "ros_ppg": 17}]
     teams = [{"roster_id": 1, "players": ["oldrb", "qb"], "ros_ppg": 38},
              {"roster_id": 2, "players": ["youngwr"], "ros_ppg": 10}]
     picks = [{"id": "pick:2027:1:2", "roster_id": 2, "year": 2027, "value": 5600}]
@@ -670,6 +670,37 @@ def test_future_ages_rosters_and_counts_picks():
     assert old[0] > old[1] > old[2]           # the 29-year-old RB fades
     assert young[0] > 10                       # value-implied points plus the 2027 rookie
     assert out[1]["now"]["rank"] == 1 and [y["year"] for y in out[1]["years"]] == [2027, 2028, 2029]
+
+
+def test_future_uses_healthy_points_and_team_news():
+    from engine import future
+
+    slots = ["QB", "WR"]
+    players = [{"id": "qb", "pos": "QB", "age": 27, "value": 5000, "ppg": 20, "ros_ppg": 20},
+               # Hurt now: rest of season is low, but next year he's back to his usual.
+               {"id": "hurt", "pos": "WR", "age": 26, "value": 5000, "ppg": 15, "ros_ppg": 3},
+               {"id": "gone", "pos": "WR", "age": 25, "value": 5000, "ppg": 15, "ros_ppg": 15, "next_season": "retired"},
+               {"id": "half", "pos": "WR", "age": 26, "value": 5000, "ppg": 15, "ros_ppg": 3, "next_season": 0.5}]
+    teams = [{"roster_id": 1, "players": ["qb", "hurt"], "ros_ppg": 23},
+             {"roster_id": 2, "players": ["qb", "gone"], "ros_ppg": 35},
+             {"roster_id": 3, "players": ["qb", "half"], "ros_ppg": 23}]
+    out = future.project(teams, players, slots, 2026)
+    y = {r: [x["ppg"] for x in out[r]["years"]] for r in out}
+    assert y[1][0] > 30                       # the injured receiver counts healthy
+    assert y[2][0] < y[1][0] - 10 and y[2][1] < y[1][1] - 10  # retired: QB only, every year
+    assert y[1][0] > y[3][0] > y[2][0]        # half a season sits between
+    assert y[3][1] == pytest.approx(y[1][1])  # and he's whole the year after
+
+
+def test_injury_override_marks_next_season(tmp_path):
+    from engine.build import apply_injury_overrides
+    f = tmp_path / "o.json"
+    f.write_text(json.dumps({"players": {"1": {"status": "Out", "next_season": "retired"},
+                                         "2": {"status": "IR", "next_season": 0.5, "season": "2026"},
+                                         "3": {"status": "IR", "next_season": 0.5, "season": "2025"}}}))
+    db = {k: {"injury_status": None} for k in "123"}
+    apply_injury_overrides(db, 16, f, season="2026")
+    assert db["1"]["next_season"] == "retired" and db["2"]["next_season"] == 0.5 and "next_season" not in db["3"]
 
 
 def test_upcoming_weekly_projections_lead_rest_of_season():

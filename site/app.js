@@ -213,6 +213,8 @@ async function loadLeague(key) {
   }
   if ($("#league-select").value !== entry.key) return; // switched while loading
   markMe(data);
+  { const rdy = data.rookie_draft && data.rookie_draft.year ? data.rookie_draft.year : (Number(data.league && data.league.season) || new Date().getFullYear()) + 1;
+    const ob = $("#outlook-tab"); if (ob) { ob.textContent = `${rdy} Outlook`; ob.classList.toggle("hidden", !!data.lite); } }
   state.data = data;
   if (data.lite) finishLite(data);
   state.assetMap = new Map(assets().map((a) => [a.id, a]));
@@ -538,6 +540,7 @@ document.querySelectorAll(".tabs button").forEach((btn) =>
     if (btn.dataset.tab === "draft") refreshStartup();
     if (btn.dataset.tab === "auction") safely("auction", renderAuction);
     if (btn.dataset.tab === "managers") safely("managers", renderManagers);
+    if (btn.dataset.tab === "outlook") safely("outlook", renderOutlook);
     // Odds and picks drawn before this week's live scores came in: draw them again.
     if (L && L.at && btn.dataset.tab === "odds" && state.data._oddsAt !== L.at) safely("odds", renderOdds);
     if (L && L.at && btn.dataset.tab === "picks" && state.data._picksAt !== L.at) safely("picks", renderPickProj);
@@ -3114,7 +3117,7 @@ function projectedPickPlayers() {
     const mock = runMock(rd).filter((m) => m.pick);
     const add = (rid, year, label, pl) => {
       if (!out.byTeam.has(rid)) out.byTeam.set(rid, []);
-      out.byTeam.get(rid).push({ year, label, name: pl.name, pos: pl.pos });
+      out.byTeam.get(rid).push({ ...pl, year, label, name: pl.name, pos: pl.pos });
     };
     mock.forEach((m) => { if (m.pick_id) out.byPick.set(m.pick_id, m.pick); add(m.roster_id, rd.year, m.label, m.pick); });
     const coming = (rid) => mock.filter((m) => m.roster_id === rid).map((m) => ({ ...m.pick, label: m.label }));
@@ -3523,12 +3526,44 @@ function buildCard(t) {
     <p class="muted">Why: ${b.reasons.map(esc).join("; ")}.</p>
     <h4>Playbook</h4><ul class="plan">${b.plan.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
 }
-// Future power rankings (engine/future.py): each roster aged one to three seasons,
-// with picks turned into rookies from their draft year.
+// Every team's best lineup for the next three seasons, the same way the calculator's
+// Future lineups and the Rookie Mock draw one team's: healthy points a game pulled toward
+// a starter by position stability, aged on the age curves, team news applied, and the
+// rookies each team's picks project to (the Rookie Mock for the coming draft, the
+// future mock after it). Cached per league load. Null without a full build.
+let outlookCache = null;
+function outlookAll() {
+  if (outlookCache && outlookCache.data === state.data) return outlookCache.out;
+  outlookCache = { data: state.data, out: null };
+  if (state.data.lite || !state.data.players || !state.data.teams) return null;
+  const rd = state.data.rookie_draft;
+  const rdYear = rd && rd.year ? rd.year : (Number(state.data.league.season) || new Date().getFullYear()) + 1;
+  const pp = rd ? projectedPickPlayers() : { byTeam: new Map() };
+  const pr = pendingRosters();
+  const teams = state.data.teams.map((t) => {
+    const rookies = (pp.byTeam.get(t.roster_id) || []).map((r) => ({ ...r, year: r.year === rdYear ? null : r.year }));
+    return { t, years: futureLineups(t.roster_id, rookies, rdYear, pr[t.roster_id] || rosterOf(t.roster_id)), rookies: pp.byTeam.get(t.roster_id) || [] };
+  });
+  const years = teams.length ? teams[0].years.map((y) => y.year) : [];
+  years.forEach((yr, k) => teams.slice().sort((a, b) => b.years[k].total - a.years[k].total).forEach((x, i) => (x.years[k].rank = i + 1)));
+  outlookCache.out = { rdYear, years, teams };
+  return outlookCache.out;
+}
+
+// Future power rankings: each roster's best lineup one to three seasons out (outlookAll),
+// or engine/future.py's numbers when the page has no full build.
 function renderFuture() {
   const el = $("#future");
   if (!el) return;
-  const teams = state.data.teams.filter((t) => t.future);
+  const ol = safeHtml(() => outlookAll()) || null;
+  const teams = state.data.teams.filter((t) => t.future).map((t) => {
+    const o = ol && ol.teams.find((x) => x.t.roster_id === t.roster_id);
+    if (!o) return t;
+    const years = o.years.map((y) => ({ year: y.year, ppg: y.total, rank: y.rank }));
+    const now = t.future.now, all = [now, ...years];
+    const best = all.slice().sort((a, b) => a.rank - b.rank || a.year - b.year)[0];
+    return { ...t, future: { now, years, best_year: best.year, trend: years[years.length - 1].rank - now.rank } };
+  });
   if (!teams.length) { el.innerHTML = ""; return; }
   const avg = (t) => t.future.years.reduce((s, y) => s + y.rank, 0) / t.future.years.length;
   const mine = myTeam();
@@ -3544,7 +3579,67 @@ function renderFuture() {
   el.innerHTML = `<h3>Future power rankings <span class="muted">(best lineup points a week, rosters aged with the age curves; picks become rookies from their draft year)</span></h3>
     <div class="table-wrap"><table id="future-table"><thead><tr><th>#</th><th>Team</th><th>Build</th><th class="num">Now</th>${years.map((y) => `<th class="num">${y}</th>`).join("")}
       <th class="num" title="Rank change from now to ${years[years.length - 1]}">Trend</th><th title="Season this roster ranks highest">Window</th><th class="num">Pick value</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted">Sorted by average rank over the next ${years.length} seasons. Young players who haven't produced yet are credited with the points their value implies, so treat later years as a direction, not a forecast.</p>`;
+    <p class="muted">Sorted by average rank over the next ${years.length} seasons. Same math as the ${years[0]} Outlook tab: healthy points a game, aged, with each team's projected rookies. Treat later years as a direction, not a forecast.</p>`;
+}
+
+// ---------- next-season outlook ----------
+// Every team's projected lineup next season (outlookAll), points a week, the record that
+// strength gives over a season of games against the rest of the league, and how each
+// position room ranks.
+const OUTLOOK_GAMES = 14;
+const normCdf = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
+  const q = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - q : q; };
+const outlookState = { open: null };
+function renderOutlook() {
+  const el = $("#outlook");
+  if (!el || !state.data) return;
+  const ol = outlookAll();
+  if (!ol || !ol.teams.length) { el.innerHTML = `<p class="muted">The outlook needs this league's full build.</p>`; return; }
+  const yr = ol.years[0], mine = myTeam();
+  const rows = ol.teams.map((x) => {
+    const y = x.years[0];
+    const sd = Math.sqrt(y.lineup.reduce((t, { p }) => t + Math.pow(p.rookie ? 6 : ((p.games || {}).sd || 7), 2), 0));
+    const rooms = {};
+    ["QB", "RB", "WR", "TE"].forEach((pos) => (rooms[pos] = y.lineup.filter(({ p }) => p.pos === pos).reduce((t, { p }) => t + p.fppg, 0)));
+    const age = y.lineup.filter(({ p }) => p.fage).map(({ p }) => p.fage);
+    return { ...x, y, sd, rooms, age: age.length ? age.reduce((a, b) => a + b, 0) / age.length : null };
+  }).sort((a, b) => b.y.total - a.y.total);
+  rows.forEach((r) => {
+    const others = rows.filter((o) => o !== r);
+    r.wins = OUTLOOK_GAMES * others.reduce((t, o) => t + normCdf((r.y.total - o.y.total) / Math.sqrt(r.sd ** 2 + o.sd ** 2 || 1)), 0) / Math.max(1, others.length);
+  });
+  const roomPos = ["QB", "RB", "WR", "TE"].filter((pos) => rows.some((r) => r.rooms[pos] > 0));
+  roomPos.forEach((pos) => rows.slice().sort((a, b) => b.rooms[pos] - a.rooms[pos]).forEach((r, i) => ((r.roomRank = r.roomRank || {})[pos] = i + 1)));
+  const n = rows.length;
+  const chip = (pos, k) => `<span class="chip small ${k <= Math.ceil(n / 4) ? "up" : k > n - Math.ceil(n / 4) ? "down" : ""}">${pos} ${ordinal(k)}</span>`;
+  const flag = (p) => {
+    const f = [];
+    if (p.next_season === "retired") f.push("retired, counted 0");
+    else if (p.next_season != null && p.next_season !== "out") f.push(`counted for ${Math.round(Number(p.next_season) * 100)}% of the season`);
+    else if (p.injury && ["IR", "Out", "PUP", "Sus", "Doubtful"].includes(p.injury)) f.push(`${p.injury} now, counted healthy`);
+    if (p.fage && p.fage >= 33) f.push("age risk");
+    return f.length ? ` · ${esc(f.join(", "))}` : "";
+  };
+  const card = (r, i) => {
+    const y = r.y, me = mine && r.t.roster_id === mine.roster_id;
+    const out = (r.t.players || []).map((id) => state.data.players.find((p) => p.id === id)).filter((p) => p && p.next_season && seasonShare(p, 1) === 0 && (p.ppg || 0) > 0);
+    const rk = r.rookies.filter((k) => !k.year || k.year === yr);
+    return `<details class="card outlook-team ${me ? "mine-row" : ""}" data-rid="${r.t.roster_id}" ${outlookState.open === r.t.roster_id ? "open" : ""}>
+      <summary><b>${i + 1}.</b> ${teamHtml(r.t.roster_id)} <span class="strong">${y.total.toFixed(1)}</span> <span class="muted">pts/wk · about ${Math.round(r.wins)}-${OUTLOOK_GAMES - Math.round(r.wins)}</span>
+        <div class="chips">${roomPos.map((pos) => chip(pos, r.roomRank[pos])).join("")}</div></summary>
+      <div class="table-wrap"><table class="lineup"><tbody>
+        ${y.lineup.map(({ slot, p }) => `<tr class="${p.rookie ? "mine-row" : ""}"><td class="muted">${SLOT_SHORT[slot] || slot}</td><td class="name" style="white-space:normal">${esc(p.name)}<br><span class="muted small">${p.pos}${p.fage ? ` · age ${p.fage}` : ""}${p.rookie ? ` · rookie ${esc(p.label || "")}` : ""}${flag(p)}</span></td><td class="num strong">${p.fppg.toFixed(1)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="muted small">Bench: ${y.bench.slice(0, 6).map((p) => `${esc(p.name)} ${p.fppg.toFixed(1)}`).join(", ") || "none"}</p>
+      ${rk.length ? `<p class="muted small">Projected ${yr} rookies: ${rk.map((k) => `${esc(k.label)} ${esc(k.name)} (${esc(k.pos)})`).join(", ")}</p>` : ""}
+      ${out.length ? `<p class="muted small">Not counted: ${out.map((p) => `${esc(p.name)} (${p.next_season === "retired" ? "retired" : "out next season"})`).join(", ")}</p>` : ""}
+      <p class="muted small">Starters' average age ${r.age ? r.age.toFixed(1) : "–"} · ${ol.years.slice(1).map((yy, k) => `${yy}: ${r.years[k + 1].total.toFixed(1)} (${ordinal(r.years[k + 1].rank)})`).join(" · ")}</p>
+    </details>`;
+  };
+  el.innerHTML = `<h2>${yr} Outlook</h2>
+    <p class="muted">Each team's best ${yr} lineup from today's roster plus the rookies its picks project to. Points are healthy points a game (a player hurt now counts at his usual level), pulled toward an ordinary starter by how much each position repeats year to year, then aged a year. Records come from that strength against every other team over ${OUTLOOK_GAMES} games. Tap a team for its lineup. Same numbers as Future lineups in the trade calculator and the Teams tab's future rankings. No trades, cuts or free agents after today.</p>
+    ${rows.map(card).join("")}`;
+  el.querySelectorAll("details.outlook-team").forEach((d) => d.addEventListener("toggle", () => { if (d.open) outlookState.open = Number(d.dataset.rid); }));
 }
 
 function renderBuildLegend() {
@@ -5138,13 +5233,22 @@ function settledPPG(p) {
   return mean + stab * (ppg - mean);
 }
 
+// Team news (data/injury_overrides.json next_season): retired = never again, out = misses
+// next season, a number = the share of next season he should play. As engine/future.py.
+function seasonShare(p, ahead) {
+  const ns = p.next_season;
+  if (ns === "retired") return 0;
+  if (ahead !== 1 || ns == null) return 1;
+  return ns === "out" ? 0 : Number(ns);
+}
+
 function futureLineups(rid, rookies, rdYear, roster = null) {
   const season = Number(state.data.league.season) || rdYear - 1;
   const years = [rdYear, rdYear + 1, rdYear + 2];
   const vets = (roster || rosterOf(rid)).filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos));
   return years.map((y) => {
     const ahead = y - season;
-    const pool = vets.map((p) => ({ ...p, fppg: settledPPG(p) * ageAhead(p, ahead), fage: p.age ? p.age + ahead : null }))
+    const pool = vets.map((p) => ({ ...p, fppg: settledPPG(p) * ageAhead(p, ahead) * seasonShare(p, ahead), fage: p.age ? p.age + ahead : null }))
       // A rookie joins in his own draft year (later drafts' picks from the trade calculator).
       .concat(rookies.filter((r) => (r.year || rdYear) <= y).map((r) => {
         const from = r.year || rdYear, k = Math.min(y - from, 2);

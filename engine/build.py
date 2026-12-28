@@ -221,7 +221,9 @@ def apply_injury_overrides(players_db: dict, week: int, path: Path = INJURY_FILE
     game) is marked out until then, everywhere the build reads his
     status. An override stops applying once its return week arrives, or once a new
     season starts when the entry names its season, so a stale entry can't keep a
-    healthy player out. back_week past the last week (19) means out for the season."""
+    healthy player out. back_week past the last week (19) means out for the season.
+    next_season "out" (misses next season), "retired", or a share of next season he plays
+    marks him down in future lineups."""
     try:
         rows = json.loads(path.read_text()).get("players") or {}
     except FileNotFoundError:
@@ -249,6 +251,11 @@ def apply_injury_overrides(players_db: dict, week: int, path: Path = INJURY_FILE
             info["out_until"] = back
             if o.get("out_from"):
                 info["out_from"] = int(o["out_from"])  # first week missed, when the injury came mid-week
+        # "retired" counts him at zero in every later season; "out" in next season only;
+        # a number is the share of next season he's expected to play.
+        ns = o.get("next_season")
+        if ns in ("retired", "out") or (isinstance(ns, (int, float)) and 0 <= ns < 1):
+            info["next_season"] = ns
         used.append(pid)
     return used
 
