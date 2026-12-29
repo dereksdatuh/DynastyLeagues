@@ -67,6 +67,38 @@ const tfAdpWeight = (a) => (a.kind === "pick" ? 0.25 : (a.age || 30) <= 25 ? 0.3
 // 14-team replacement, mapped by rank onto the value scale.
 const TF_FAIR_2027 = 0.3;
 let tfMirage = null;
+// KeepTradeCut board pasted by the user (crowdsourced superflex values). Kept in this
+// browser only, never in the repo. It counts TF_KTC.weight of Plan $ the day it's pasted,
+// fading to nothing after TF_KTC.days, so an old paste can't go stale in the prices.
+const TF_KTC = { store: "tf-ktc-board", weight: 0.4, days: 30 };
+const tfKtcKey = (n) => String(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
+function tfKtcLoad() { try { const k = JSON.parse(localStorageGet(TF_KTC.store) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
+function tfKtcWeight(k, now = Date.now()) {
+  if (!k) return 0;
+  const days = (now - new Date(k.date).getTime()) / 864e5;
+  return days >= TF_KTC.days || !(days > -2) ? 0 : TF_KTC.weight * (1 - Math.max(0, days) / TF_KTC.days);
+}
+// Reads the text of KTC's dynasty rankings page as copied from a browser: a player name with
+// his team stuck on the end, then "WR1•24.8 y.o.", a tier, the 30-day trend and the value.
+// Picks read "2027 Early 1st", "PICK". Also takes plain "name, value" lines.
+function tfKtcParse(text) {
+  const L = String(text || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const head = (x) => /^(QB|RB|WR|TE)\d+\s*•\s*[\d.]+ y\.o\.$/.test(x) || x === "PICK";
+  const at = L.map((x, i) => (head(x) && /^Tier/.test(L[i + 1] || "") ? i : -1)).filter((i) => i > 0);
+  const rows = [], seen = new Set();
+  at.forEach((i, n) => {
+    const stop = n + 1 < at.length ? at[n + 1] - 2 : L.length;
+    const blk = [];
+    for (let j = i + 2; j < Math.min(stop, i + 14); j++) { if (/^\d+$/.test(L[j])) blk.push(Number(L[j])); else if (blk.length) break; }
+    const value = Math.max(...blk.slice(0, 2), 0);
+    const pos = L[i] === "PICK" ? "PICK" : L[i].slice(0, 2);
+    const name = pos === "PICK" ? L[i - 1] : L[i - 1].replace(/(R?[A-Z]{2,3}|FA)$/, "");
+    if (!value || seen.has(name)) return;
+    seen.add(name); rows.push({ name, pos, value });
+  });
+  if (!rows.length) L.forEach((x) => { const m = x.match(/^(.+?)[,\t]\s*(\d{2,5})$/); if (m && !seen.has(m[1])) { seen.add(m[1]); rows.push({ name: m[1].trim(), pos: /^20\d\d /.test(m[1]) ? "PICK" : "", value: Number(m[2]) }); } });
+  return rows;
+}
 // Price tiers by planned cost.
 const TF_TIERS = [[100, "Elite"], [50, "Core"], [20, "Starter"], [5, "Depth"], [0, "Dart"]];
 const tfTier = (p) => TF_TIERS.find(([min]) => p >= min)[1];
@@ -342,12 +374,38 @@ function tfAssets(d, mirage) {
     const w = a.kind === "pick" ? TF_VILLAINS.pickWeight : TF_VILLAINS.playerWeight;
     a.base = (1 - w) * a.base + w * a.vil.now;
   });
+  // KTC board (if pasted): its values are much flatter than auction money, so read them by
+  // order. Matched players' values, best first, take matched players' prices, best first;
+  // anything in between is interpolated. Picks: KTC's Early/Mid/Late of a round sets that
+  // group's level (slots 1-4, 5-10, 11-14), keeping our spread inside the group.
+  const ktc = tfKtcLoad(), kw = tfKtcWeight(ktc);
+  if (kw > 0) {
+    const byKey = new Map(ktc.rows.filter((r) => r.pos !== "PICK").map((r) => [tfKtcKey(r.name), r]));
+    const hit = players.map((a) => [a, byKey.get(tfKtcKey(a.name))]).filter((x) => x[1]);
+    const ps = hit.map((x) => x[0].base).sort((x, y) => y - x), vs = hit.map((x) => x[1].value).sort((x, y) => y - x);
+    const toPrice = (v) => {
+      if (v >= vs[0]) return ps[0];
+      for (let i = 1; i < vs.length; i++) if (v >= vs[i]) return vs[i - 1] === vs[i] ? ps[i] : ps[i] + ((ps[i - 1] - ps[i]) * (v - vs[i])) / (vs[i - 1] - vs[i]);
+      return ps[ps.length - 1] || 1;
+    };
+    hit.forEach(([a, r]) => { a.ktc = { value: r.value, price: toPrice(r.value) }; });
+    const grp = (a) => `${["1st", "2nd", "3rd", "4th"][a.round - 1]}:${(a.overall - 1) % TF.teams < 4 ? "Early" : (a.overall - 1) % TF.teams < 10 ? "Mid" : "Late"}`;
+    const kp = new Map(ktc.rows.filter((r) => r.pos === "PICK").map((r) => { const m = r.name.match(/^2027 (Early|Mid|Late) (1st|2nd|3rd|4th)/); return m ? [`${m[2]}:${m[1]}`, r.value] : null; }).filter(Boolean));
+    const gm = new Map();
+    picks.forEach((a) => { const g = grp(a); gm.set(g, (gm.get(g) || []).concat(a)); });
+    gm.forEach((xs, g) => {
+      if (!kp.has(g)) return;
+      const mean = xs.reduce((t, a) => t + a.base, 0) / xs.length, target = toPrice(kp.get(g));
+      xs.forEach((a) => { a.ktc = { value: kp.get(g), price: 1 + (a.base - 1) * ((target - 1) / Math.max(0.01, mean - 1)) }; });
+    });
+    all.forEach((a) => { if (a.ktc) { a.ktc.before = a.base; a.base = (1 - kw) * a.base + kw * a.ktc.price; } });
+  }
   const over = all.reduce((t, a) => t + Math.max(0, a.base - 1), 0) || 1;
   all.forEach((a) => { a.base = 1 + (Math.max(0, a.base - 1) * pool) / over; });
   const repl = price("fairScore", "fair");
   all.sort((a, b) => b.base - a.base || b.value - a.value);
   all.forEach((a, i) => { a.rank = i + 1; a.edge = a.fair - a.base; a.tier = tfTier(a.base); });
-  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take };
+  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take, ktc: kw > 0 ? { date: ktc.date, weight: kw, rows: ktc.rows.length } : null, ktcStale: !!ktc && kw === 0 };
 }
 
 // Each team's money, spots and picks from the log.
@@ -595,6 +653,7 @@ function tfWarRoom(s, A, teams, L) {
         <div><p class="small" style="margin:6px 0 2px"><b>Fallers since September</b></p><ul>${down}</ul></div></div></details>
     <details><summary><b>Rules of thumb</b> <span class="muted small">from the research</span></summary><ul>${rules}</ul>
       <p class="small muted">Sources: <a href="https://dynastyleaguefootball.com/2019/05/24/salary-cap-confidential-startup-auction-strategies/" target="_blank" rel="noopener">Dynasty League Football</a>, <a href="https://www.legendaryupside.com/a-legendary-dynasty-auction-draft-and-strategy/" target="_blank" rel="noopener">Legendary Upside</a>, <a href="https://fantasy.fangraphs.com/thinking-about-auctions-fast-and-slow-strategy" target="_blank" rel="noopener">FanGraphs</a>, <a href="https://www.thefantasyfootballers.com/analysis/superflex-auction-draft-roster-construction-strategies-fantasy-football/" target="_blank" rel="noopener">Fantasy Footballers</a>, <a href="https://www.fantasylife.com/articles/fantasy/auction-fantasy-football-strategy-budgeting-your-draft" target="_blank" rel="noopener">Fantasy Life</a>, plus The Boneyard's $500 startup.</p></details>
+    ${tfKtcSection(A)}
     <details><summary><b>Load or copy a plan</b> <span class="muted small">move your targets between your phone and computer</span></summary>
       <p class="small muted">One per line: player or pick, max bid, priority (must, want or backup). Example: <code>Jaxon Smith-Njigba, 130, must</code> or <code>1.02, 62, backup</code>.</p>
       <textarea id="tf-plan-box" rows="6" style="width:100%">${esc(plan)}</textarea>
@@ -602,7 +661,35 @@ function tfWarRoom(s, A, teams, L) {
   </div>`;
 }
 
+function tfKtcSection(A) {
+  const k = A.ktc, d = (x) => new Date(x).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const moved = A.all.filter((a) => a.ktc && a.kind === "player" && Math.max(a.base, a.ktc.price) >= 8);
+  const li = (a) => `<li><span><span class="pos pos-${a.pos}">${a.pos}</span> ${esc(a.name)}</span><span class="small">KTC ${tfMoney(a.ktc.price)} · ours ${tfMoney(a.ktc.before)} → plan <b>${tfMoney(a.base)}</b></span></li>`;
+  const up = moved.slice().sort((x, y) => (y.ktc.price - y.ktc.before) - (x.ktc.price - x.ktc.before)).slice(0, 10).map(li).join("");
+  const down = moved.slice().sort((x, y) => (x.ktc.price - x.ktc.before) - (y.ktc.price - y.ktc.before)).slice(0, 10).map(li).join("");
+  const status = k ? `KTC board from ${d(k.date)} (${k.rows} players and picks) counts ${Math.round(k.weight * 100)}% of Plan $ today, fading to 0 by ${d(new Date(k.date).getTime() + TF_KTC.days * 864e5)}.`
+    : A.ktcStale ? `Your pasted KTC board is over ${TF_KTC.days} days old, so it no longer counts. Paste a fresh one.` : "No KTC board loaded.";
+  return `<details><summary><b>KTC board</b> <span class="muted small">paste today's crowdsourced values</span></summary>
+      <p class="small muted">On keeptradecut.com open Dynasty Rankings (Superflex, TE+), select the whole list and paste it here (add more pages by pasting them all together). It stays in this browser only. KTC is how people see value, so it counts ${Math.round(TF_KTC.weight * 100)}% of Plan $ the day you paste it and fades over ${TF_KTC.days} days. Its values are read by order, so the room's total money doesn't change.</p>
+      <p class="small"><b>${esc(status)}</b></p>
+      <textarea id="tf-ktc-box" rows="4" style="width:100%" placeholder="Paste the KTC rankings page here"></textarea>
+      <div class="toolbar"><button id="tf-ktc-load" class="chip active">Use this board</button>${k || A.ktcStale ? `<button id="tf-ktc-clear" class="chip">Remove</button>` : ""}<span id="tf-ktc-msg" class="muted small">${esc(tfView.ktcMsg || "")}</span></div>
+      ${k ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
+        <div><p class="small" style="margin:6px 0 2px"><b>KTC higher than our board</b></p><ul>${up}</ul></div>
+        <div><p class="small" style="margin:6px 0 2px"><b>KTC lower than our board</b></p><ul>${down}</ul></div></div>` : ""}</details>`;
+}
+
 function tfWarBind(A, save) {
+  const kl = $("#tf-ktc-load");
+  if (kl) kl.onclick = () => {
+    const rows = tfKtcParse($("#tf-ktc-box").value);
+    if (rows.length < 20) { $("#tf-ktc-msg").textContent = rows.length ? `Only found ${rows.length} entries. Copy the whole rankings list.` : "Couldn't read any players from that."; return; }
+    localStorageSet(TF_KTC.store, JSON.stringify({ date: new Date().toISOString(), rows }));
+    tfView.ktcMsg = `Loaded ${rows.length} players and picks.`;
+    save(() => {});
+  };
+  const kc = $("#tf-ktc-clear");
+  if (kc) kc.onclick = () => { localStorageSet(TF_KTC.store, ""); tfView.ktcMsg = "Removed."; save(() => {}); };
   const load = $("#tf-plan-load");
   if (!load) return;
   load.onclick = () => {
