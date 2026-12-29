@@ -79,6 +79,7 @@ for (const [id, liteRun] of runs) {
   // The Trading Floor opens on its auction board: check the board and the team table
   // (names come from the league's Sleeper members), then go on from Rankings.
   if (await page.$('.tabs button[data-tab="auction"]:not(.hidden)')) {
+    await page.click('button[data-tab="auction"]');
     await page.waitForSelector("#tf-board tbody tr", { timeout: 60000 });
     console.log(`  auction board: ${await page.$$eval("#tf-board tbody tr", (r) => r.length)} lots shown, ${await page.$eval("#auction", (e) => (e.innerText.match(/\d+ of 14 joined/i) || ["no Sleeper members"])[0])}`);
     await page.click('button[data-tab="rankings"]');

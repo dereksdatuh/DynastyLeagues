@@ -392,6 +392,15 @@
           ]
         }
       }
+    },
+    {
+      "id": "league-8",
+      "name": "The Trading Floor",
+      "sleeper_league_id": "1437917541270843392",
+      "buy_in": 250,
+      "currency": "USD",
+      "payouts": {},
+      "notes": "14-team SF startup auction (pre-draft). Built on its own scoring: RB 0.5/catch, 0.5 per RB first down, TE 1.75."
     }
   ]
 }
