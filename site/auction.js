@@ -44,10 +44,13 @@ const TF_BONEYARD = "126,123,120,118,117x2,113x2,110,106,103x2,100,99x2,98,96,92
 // (fit over 183 players at $5+, r = 0.93), so a price today = paid x ratio^0.82, rescaled to
 // TF's money. Picks: the kickers are matched to picks by price (highest = 1.01), an assumption,
 // since the board doesn't say which kicker was which pick; their ratio is DP's Early/Mid/Late
-// pick value for that round. Villains has 14 teams like TF, so its curve gets more weight than
+// pick value for that round. Scoring: Villains is full PPR (RB 1.25, TE 2.0 per catch, no
+// first-down bonus), so each player's third field is his points per game in TF scoring over
+// Villains scoring (both from this site's builds), divided by the median of those ratios and
+// held to 0.75-1.25; prices move by it to the same 0.82 power. Villains has 14 teams like TF, so its curve gets more weight than
 // The Boneyard's 12-team one.
 const TF_VILLAINS = {
-  players: "4943:84:0.87;8183:131:1.23;5870:39:0.73;11563:151:0.61;4881:206:0.79;11560:250:1.06;6904:167:0.82;12507:170:0.51;11586:15:3.91;9509:261:1.02;9221:323:1.01;8150:69:0.82;12534:21:1.29;6813:141:0.96;6790:51:1.71;12469:5:1.51;8151:88:1.74;5892:50:0.35;11584:53:1.13;8132:5:1.35;7543:50:0.62;6794:171:0.94;9493:228:0.94;8112:132:0.98;4983:36:0.96;7564:261:0.95;7547:191:1.0;7569:60:0.87;11631:73:0.57;9488:231:1.04;8144:56:1.02;2133:15:0.87;11628:46:0.26;13274:6:3.15;11620:83:1.03;12508:178:0.55;6770:221:1.06;7523:171:1.11;6797:206:0.66;11564:260:0.99;11566:244:0.8;4984:250:1.0;8138:140:1.11;12529:74:0.36;12527:235:0.95;12481:70:0.58;4034:94:1.08;8228:39:1.79;13287:224:0.77;3198:41:0.53;7611:14:1.15;9226:178:0.9;7594:31:4.52;4866:67:0.36;4199:6:1.63;12512:81:0.74;8137:80:0.93;11632:173:1.03;6801:49:1.17;6786:156:1.06;5859:81:0.58;12526:130:1.01;9997:89:1.23;7526:41:0.52;12519:82:1.08;8148:44:1.06;11635:58:0.64;8146:69:0.86;7525:66:0.98;9756:26:0.87;9500:22:1.12;12514:131:0.65;5872:1:2.42;2216:25:0.84;13294:59:0.69;11637:1:3.55;5045:14:0.27;8110:25:0.32;7002:5:0.86;12517:180:0.86;11604:292:1.03;8131:35:2.22;8130:212:0.97;9484:95:0.46;3214:8:0.71;10229:57:0.55;12490:67:2.79;10236:16:1.04;12533:20:1.17;13330:50:0.9;1466:16:1.03;6806:20:0.31;11603:5:0.77;10859:41:1.01;5001:6:0.53;11624:14:0.6;9482:1:6.26;5850:82:0.47;12489:20:0.73;7828:1:0.86;4217:30:1.11;8676:3:0.65;8121:6:0.74;11571:1:0.95;7021:16:0.78;5927:41:0.35;13279:68:1.12;8142:48:0.51;9487:30:2.99;10222:9:0.37;8167:29:2.0;8126:13:0.37;5022:10:0.48;12506:81:1.08;6865:1:1.46;5844:7:3.51;4066:2:0.72;12518:196:0.88;7553:96:0.5;7588:51:1.67;7567:10:0.72;9224:81:0.56;10232:16:1.39;8155:81:0.79;13281:73:0.91;5012:12:0.23;13286:66:0.49;9508:4:0.86;6826:2:0.49;8180:8:0.35;8408:5:0.95;8210:23:1.45;8111:3:0.68;5967:20:1.84;13349:32:0.64;11625:1:2.87;11610:1:4.4;13298:20:1.58;8172:9:0.43;7600:3:2.08;4017:10:2.67;11592:1:0.5;6768:10:0.06;421:51:0.49;9758:91:1.74;13269:114:1.13;4892:74:0.53;12521:4:0.24;11618:3:0.29;12487:2:1.48;9228:50:3.27;6819:12:0.34;13413:1:0.92;11559:10:2.02;10219:6:1.06;13417:7:2.07;3257:7:1.8;9754:15:0.39;13302:1:1.98;4981:1:0.28;5906:1:1.1;12474:6:0.99;8225:1:1.5;12493:57:0.45;9480:30:0.82;3294:129:0.89;3163:134:0.97;5849:93:0.5;6804:110:1.23;12545:150:1.49;4046:165:0.96;11583:32:0.39;12522:100:1.68;11597:1:0.23;96:19:0.0;1373:5:0.92;11581:1:0.82;5846:19:0.59;8161:60:0.56;8119:1:2.69;4035:3:0.87;4993:3:1.49;5947:10:0.72;13293:4:1.17;13307:1:3.99;11834:1:3.39;7571:1:1.27;10213:2:6.48;11646:13:2.89;12503:1:0.31;7049:2:0.27;4147:1:2.87;12455:1:0.6;8136:11:0.75;2449:2:1.54;11256:1:51.67;3321:1:0.68;12495:1:5.95;8134:4:1.24;11783:2:3.54;13282:1:2.0;13296:1:9.32;9479:1:4.54;12718:1:5.79;13346:17:2.1;7090:1:0.49;9757:1:1.69;12492:1:4.39;7528:1:0.21;11577:1:3.16;9753:18:2.27;12483:1:0.99;11579:1:2.56;13420:1:0.84;13317:3:1.81;11655:7:0.5;7543:1:0.62;4033:3:0.54;4037:9:0.33;7694:1:24.0;12509:4:1.31;12498:2:1.72;13311:9:2.17;12524:8:1.93;12501:14:8.85;13434:1:0.33;11629:1:1.06;5995:1:2.86;6783:3:0.51;4039:2:0.64;9504:2:0.58;12502:7:1.03;10226:1:0.54;11650:1:0.26;13301:8:2.86;9501:1:4.35;9509:3:1.02;8147:1:0.4;13285:9:3.73;13276:17:1.37;12499:1:1.2;13329:1:0.51;12547:1:0.75;12535:1:0.97;11576:2:6.31;8188:1:0.95;9486:1:1.51;13421:3:4.26;12505:1:0.77;13278:2:0.89;2306:1:25.0;9225:3:0.63;13477:1:2.98;11647:1:1.58;13411:1:0.46;5854:1:1.5;11575:1:1.8;8205:5:0.3;8698:2:0.5;6813:1:0.96;7527:2:0.83;6803:3:0.36;12540:1:0.98;11638:13:0.66;13400:4:0.07;13533:1:2.0;12738:1:1.0;9502:2:2.43;9481:1:0.5;11569:1:0.12;12471:1:0.71;12500:1:0.06;11199:1:0.37;13288:9:0.61;13320:5:0.41;1166:5:4.98;13275:32:1.02;13293:1:1.17;11435:1:1.97;9511:5:0.52;8917:1:0.19;11627:2:0.31;13305:6:2.38;9506:1:0.61;12485:1:0.55;12457:2:0.1;12536:2:0.74;9494:1:0.73;6039:1:2.1;13337:6:3.94;8135:1:6.6;13270:1:0.67;13345:24:5.63;8800:1:0.44;12497:2:0.38;13272:7:0.59;12544:1:0.25;7585:1:1.0;4137:1:0.4;13414:3:5.13;11643:1:0.9;8117:2:0.31;13289:4:0.03;13429:1:0.17;4950:1:0.33;12467:3:0.71;7587:1:0.23;11370:1:0.71;12504:2:2.23;6136:1:1.0;13402:1:0.28;13268:4:0.25;11637:2:3.55;12511:1:0.06;13403:1:1.0;11565:5:4.07;12476:1:0.08;11589:1:0.61;12510:2:1.53;13404:1:0.09;12470:1:0.67;11557:1:46.0;12484:12:0.75;9229:2:2.25;13353:3:0.7;13347:6:0.24;13419:1:0.67;7591:1:0.86;11600:1:0.31;13380:1:0.29;13405:5:0.36;11616:1:1.5;12543:1:0.5;12048:1:1.0;13423:2:0.26;13408:1:0.48;13319:3:0.96;13335:1:0.09;4464:1:0.5;8143:1:0.12;13424:1:4.06;8116:1:2.0;9230:2:1.0;13333:1:0.33;7610:1:1.0;13324:1:1.85;13306:1:0.1;9505:1:;13303:1:0.75;13416:1:0.29",
+  players: "4943:84:0.87:1.04;8183:131:1.23:1.07;5870:39:0.73:0.94;11563:151:0.61:1.02;4881:206:0.79:1.06;11560:250:1.06:1.04;6904:167:0.82:1.04;12507:170:0.51:0.90;11586:15:3.91:0.97;9509:261:1.02:0.92;9221:323:1.01:0.96;8150:69:0.82:0.90;12534:21:1.29:0.97;6813:141:0.96:0.90;6790:51:1.71:0.90;12469:5:1.51:0.82;8151:88:1.74:0.96;5892:50:0.35:0.84;11584:53:1.13:0.93;8132:5:1.35:0.91;7543:50:0.62:0.85;6794:171:0.94:1.04;9493:228:0.94:1.03;8112:132:0.98:1.02;4983:36:0.96:1.04;7564:261:0.95:1.04;7547:191:1.0:1.05;7569:60:0.87:1.04;11631:73:0.57:1.05;9488:231:1.04:1.08;8144:56:1.02:1.02;2133:15:0.87:1.04;11628:46:0.26:1.04;13274:6:3.15:1.03;11620:83:1.03:1.04;12508:178:0.55:1.02;6770:221:1.06:1.05;7523:171:1.11:1.03;6797:206:0.66:0.99;11564:260:0.99:1.00;11566:244:0.8:1.00;4984:250:1.0:1.01;8138:140:1.11:0.98;12529:74:0.36:0.86;12527:235:0.95:0.86;12481:70:0.58:0.91;4034:94:1.08:0.94;8228:39:1.79:0.91;13287:224:0.77:0.83;3198:41:0.53:0.91;7611:14:1.15:0.88;9226:178:0.9:0.82;7594:31:4.52:0.95;4866:67:0.36:0.93;4199:6:1.63:0.88;12512:81:0.74:0.86;8137:80:0.93:1.03;11632:173:1.03:1.03;6801:49:1.17:1.03;6786:156:1.06:1.04;5859:81:0.58:1.01;12526:130:1.01:1.04;9997:89:1.23:1.06;7526:41:0.52:1.03;12519:82:1.08:1.07;8148:44:1.06:1.05;11635:58:0.64:1.03;8146:69:0.86:1.03;7525:66:0.98:1.09;9756:26:0.87:1.04;9500:22:1.12:1.02;12514:131:0.65:1.03;5872:1:2.42:1.08;2216:25:0.84:1.02;13294:59:0.69:1.04;11637:2:3.55:1.04;5045:14:0.27:1.03;8110:25:0.32:1.00;7002:5:0.86:0.98;12517:180:0.86:0.98;11604:292:1.03:0.98;8131:35:2.22:1.00;8130:212:0.97:0.98;9484:95:0.46:0.97;3214:8:0.71:0.97;10229:57:0.55:1.04;12490:67:2.79:0.92;10236:16:1.04:0.98;12533:20:1.17:0.93;13330:50:0.9:0.98;1466:16:1.03:0.98;6806:20:0.31:0.87;11603:5:0.77:0.97;10859:41:1.01:0.98;5001:6:0.53:0.98;11624:14:0.6:1.03;9482:1:6.26:0.96;5850:82:0.47:0.89;12489:20:0.73:0.85;7828:1:0.86:0.97;4217:30:1.11:1.01;8676:3:0.65:1.02;8121:6:0.74:1.04;11571:1:0.95:;7021:16:0.78:0.82;5927:41:0.35:1.03;13279:68:1.12:1.06;8142:48:0.51:0.99;9487:30:2.99:1.07;10222:9:0.37:1.05;8167:29:2.0:1.08;8126:13:0.37:1.04;5022:10:0.48:0.98;12506:81:1.08:0.98;6865:1:1.46:0.96;5844:7:3.51:0.98;4066:2:0.72:0.97;12518:196:0.88:0.97;7553:96:0.5:1.00;7588:51:1.67:0.91;7567:10:0.72:0.88;9224:81:0.56:0.82;10232:16:1.39:1.02;8155:81:0.79:0.89;13281:73:0.91:1.02;5012:12:0.23:0.96;13286:66:0.49:0.84;9508:4:0.86:0.75;6826:2:0.49:0.98;8180:8:0.35:;8408:5:0.95:0.93;8210:23:1.45:0.96;8111:3:0.68:0.96;5967:20:1.84:0.91;13349:32:0.64:0.95;11625:1:2.87:1.05;11610:1:4.4:1.02;13298:20:1.58:1.07;8172:9:0.43:0.96;7600:3:2.08:0.99;4017:10:2.67:1.02;11592:1:0.5:0.97;6768:10:0.06:;421:51:0.49:1.02;9758:91:1.74:1.05;13269:114:1.13:1.07;4892:74:0.53:0.99;12521:4:0.24:;11618:3:0.29:1.04;12487:2:1.48:1.00;9228:50:3.27:1.09;6819:12:0.34:1.03;13413:1:0.92:1.04;11559:10:2.02:0.97;10219:6:1.06:0.99;13417:7:2.07:0.96;3257:7:1.8:1.01;9754:15:0.39:1.09;13302:1:1.98:;4981:1:0.28:;5906:1:1.1:0.97;12474:6:0.99:0.85;8225:1:1.5:0.98;12493:57:0.45:0.99;9480:30:0.82:0.97;3294:129:0.89:1.04;3163:134:0.97:1.06;5849:93:0.5:0.99;6804:110:1.23:1.07;12545:150:1.49:1.00;4046:165:0.96:1.04;11583:32:0.39:0.89;12522:100:1.68:1.04;11597:1:0.23:;96:19:0.0:1.05;1373:5:0.92:1.07;11581:1:0.82:0.84;5846:19:0.59:1.03;8161:60:0.56:1.02;8119:1:2.69:1.03;4035:3:0.87:0.83;4993:3:1.49:1.00;5947:10:0.72:1.02;13293:4:1.17:1.00;13307:1:3.99:1.00;11834:1:3.39:1.04;7571:1:1.27:1.07;10213:2:6.48:1.04;11646:13:2.89:1.05;12503:1:0.31:;7049:2:0.27:;4147:1:2.87:0.94;12455:1:0.6:;8136:11:0.75:0.86;2449:2:1.54:1.04;11256:1:51.67:0.82;3321:1:0.68:0.99;12495:1:5.95:0.89;8134:4:1.24:1.04;11783:2:3.54:1.03;13282:1:2.0:0.98;13296:1:9.32:1.06;9479:1:4.54:0.99;12718:1:5.79:1.02;13346:17:2.1:1.06;7090:1:0.49:0.99;9757:1:1.69:0.83;12492:1:4.39:1.04;7528:1:0.21:;11577:1:3.16:0.85;9753:18:2.27:0.91;12483:1:0.99:1.03;11579:1:2.56:0.98;13420:1:0.84:;13317:3:1.81:1.05;11655:7:0.5:0.92;4033:3:0.54:0.96;4037:9:0.33:1.01;7694:1:24.0:1.01;12509:4:1.31:1.03;12498:2:1.72:0.99;13311:9:2.17:1.02;12524:8:1.93:1.04;12501:14:8.85:1.03;13434:1:0.33:;11629:1:1.06:1.02;5995:1:2.86:0.87;6783:3:0.51:1.02;4039:2:0.64:1.04;9504:2:0.58:1.09;12502:7:1.03:0.97;10226:1:0.54:1.01;11650:1:0.26:;13301:8:2.86:1.03;9501:1:4.35:1.04;8147:1:0.4:1.04;13285:9:3.73:1.02;13276:17:1.37:1.04;12499:1:1.2:1.02;13329:1:0.51:;12547:1:0.75:1.05;12535:1:0.97:1.02;11576:2:6.31:0.92;8188:1:0.95:1.02;9486:1:1.51:1.01;13421:3:4.26:1.00;12505:1:0.77:;13278:2:0.89:;2306:1:25.0:0.97;9225:3:0.63:0.83;13477:1:2.98:;11647:1:1.58:0.86;13411:1:0.46:;5854:1:1.5:1.13;11575:1:1.8:;8205:5:0.3:0.90;8698:2:0.5:0.95;7527:2:0.83:0.90;6803:3:0.36:;12540:1:0.98:1.04;11638:13:0.66:;13400:4:0.07:;13533:1:2.0:;12738:1:1.0:;9502:2:2.43:1.05;9481:1:0.5:;11569:1:0.12:;12471:1:0.71:;12500:1:0.06:;11199:1:0.37:;13288:9:0.61:;13320:5:0.41:1.02;1166:5:4.98:1.02;13275:32:1.02:;11435:1:1.97:0.92;9511:5:0.52:0.78;8917:1:0.19:1.02;11627:2:0.31:1.02;13305:6:2.38:0.90;9506:1:0.61:1.00;12485:1:0.55:1.00;12457:2:0.1:;12536:2:0.74:1.02;9494:1:0.73:;6039:1:2.1:0.80;13337:6:3.94:0.94;8135:1:6.6:1.04;13270:1:0.67:;13345:24:5.63:0.90;8800:1:0.44:;12497:2:0.38:;13272:7:0.59:0.94;12544:1:0.25:;7585:1:1.0:;4137:1:0.4:0.89;13414:3:5.13:0.93;11643:1:0.9:;8117:2:0.31:1.03;13289:4:0.03:;13429:1:0.17:;4950:1:0.33:0.99;12467:3:0.71:;7587:1:0.23:;11370:1:0.71:0.83;12504:2:2.23:0.92;6136:1:1.0:;13402:1:0.28:;13268:4:0.25:;12511:1:0.06:;13403:1:1.0:;11565:5:4.07:1.01;12476:1:0.08:;11589:1:0.61:;12510:2:1.53:;13404:1:0.09:;12470:1:0.67:;11557:1:46.0:1.06;12484:12:0.75:;9229:2:2.25:0.98;13353:3:0.7:;13347:6:0.24:;13419:1:0.67:;7591:1:0.86:;11600:1:0.31:;13380:1:0.29:;13405:5:0.36:;11616:1:1.5:;12543:1:0.5:;12048:1:1.0:0.79;13423:2:0.26:;13408:1:0.48:;13319:3:0.96:;13335:1:0.09:;4464:1:0.5:;8143:1:0.12:;13424:1:4.06:1.00;8116:1:2.0:0.75;9230:2:1.0:0.97;13333:1:0.33:;7610:1:1.0:;13324:1:1.85:0.97;13306:1:0.1:;9505:1::;13303:1:0.75:0.96;13416:1:0.29:",
   kickers: "209,169,131,111,97,81,66,58,53,40,38,31,25,20,16,12,11,11,10,10,9,6,4,3,3,3,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
   pickRatio: "1.18,1.18,1.18,1.18,1.23,1.23,1.23,1.23,1.23,1.23,1.26,1.26,1.26,1.26,1.29,1.29,1.29,1.29,1.3,1.3,1.3,1.3,1.3,1.3,1.31,1.31,1.31,1.31,1.31,1.31,1.31,1.31,1.3,1.3,1.3,1.3,1.3,1.3,1.28,1.28,1.28,1.28,1.24,1.24,1.24,1.24,1.21,1.21,1.21,1.21,1.21,1.21,1.27,1.27,1.27,1.27",
   curve: "323,292,261,261,260,250,250,244,235,231,228,224,221,212,209,206,206,196,191,180,178,178,173,171,171,170,169,167,165,156,151,150,141,140,134,132,131,131,131,130,129,114,111,110,100,97,96,95,94,93,91,89,88,84,83,82,82,81,81,81,81,81,81,80,74,74,73,73,70,69,69,68,67,67,66,66,66,60,60,59,58,58,57,57,56,53,53,51,51,51,50,50,50,50,49,48,46,44,41,41,41,41,40,39,39,38,36,35,32,32,32,31,31,30,30,30,29,26,25,25,25,24,23,22,21,20,20,20,20,20,20,19,19,18,17,17,16,16,16,16,16,15,15,15,14,14,14,14,13,13,13,12,12,12,12,11,11,11,10,10,10,10,10,10,10,10,9,9,9,9,9,9,9,8,8,8,8,7,7,7,7,7,7,6,6,6,6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
@@ -64,6 +67,38 @@ const tfAdpWeight = (a) => (a.kind === "pick" ? 0.25 : (a.age || 30) <= 25 ? 0.3
 // 14-team replacement, mapped by rank onto the value scale.
 const TF_FAIR_2027 = 0.3;
 let tfMirage = null;
+// KeepTradeCut board pasted by the user (crowdsourced superflex values). Kept in this
+// browser only, never in the repo. It counts TF_KTC.weight of Plan $ the day it's pasted,
+// fading to nothing after TF_KTC.days, so an old paste can't go stale in the prices.
+const TF_KTC = { store: "tf-ktc-board", weight: 0.4, days: 30 };
+const tfKtcKey = (n) => String(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
+function tfKtcLoad() { try { const k = JSON.parse(localStorageGet(TF_KTC.store) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
+function tfKtcWeight(k, now = Date.now()) {
+  if (!k) return 0;
+  const days = (now - new Date(k.date).getTime()) / 864e5;
+  return days >= TF_KTC.days || !(days > -2) ? 0 : TF_KTC.weight * (1 - Math.max(0, days) / TF_KTC.days);
+}
+// Reads the text of KTC's dynasty rankings page as copied from a browser: a player name with
+// his team stuck on the end, then "WR1•24.8 y.o.", a tier, the 30-day trend and the value.
+// Picks read "2027 Early 1st", "PICK". Also takes plain "name, value" lines.
+function tfKtcParse(text) {
+  const L = String(text || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const head = (x) => /^(QB|RB|WR|TE)\d+\s*•\s*[\d.]+ y\.o\.$/.test(x) || x === "PICK";
+  const at = L.map((x, i) => (head(x) && /^Tier/.test(L[i + 1] || "") ? i : -1)).filter((i) => i > 0);
+  const rows = [], seen = new Set();
+  at.forEach((i, n) => {
+    const stop = n + 1 < at.length ? at[n + 1] - 2 : L.length;
+    const blk = [];
+    for (let j = i + 2; j < Math.min(stop, i + 14); j++) { if (/^\d+$/.test(L[j])) blk.push(Number(L[j])); else if (blk.length) break; }
+    const value = Math.max(...blk.slice(0, 2), 0);
+    const pos = L[i] === "PICK" ? "PICK" : L[i].slice(0, 2);
+    const name = pos === "PICK" ? L[i - 1] : L[i - 1].replace(/(R?[A-Z]{2,3}|FA)$/, "");
+    if (!value || seen.has(name)) return;
+    seen.add(name); rows.push({ name, pos, value });
+  });
+  if (!rows.length) L.forEach((x) => { const m = x.match(/^(.+?)[,\t]\s*(\d{2,5})$/); if (m && !seen.has(m[1])) { seen.add(m[1]); rows.push({ name: m[1].trim(), pos: /^20\d\d /.test(m[1]) ? "PICK" : "", value: Number(m[2]) }); } });
+  return rows;
+}
 // Price tiers by planned cost.
 const TF_TIERS = [[100, "Elite"], [50, "Core"], [20, "Starter"], [5, "Depth"], [0, "Dart"]];
 const tfTier = (p) => TF_TIERS.find(([min]) => p >= min)[1];
@@ -327,21 +362,50 @@ function tfAssets(d, mirage) {
   // Villains comps: what each player or pick sold for there, moved to today's value and TF's money,
   // blended into Plan $ and rescaled so the room's total money is unchanged.
   const vf = pool / vOver, vnow = (paid, r) => 1 + (paid - 1) * vf * Math.pow(r, TF_VILLAINS.exp);
-  const vp = new Map(TF_VILLAINS.players.split(";").map((x) => { const [id, p, r] = x.split(":"); return [id, [Number(p), r === "" ? 1 : Number(r)]]; }));
+  // [paid, value change since Aug, TF/Villains scoring ratio]. One entry per player: where two
+  // board names shared an initial and surname (B. Robinson, J. Taylor), the pricier one is kept.
+  const vp = new Map(TF_VILLAINS.players.split(";").map((x) => { const [id, p, r, sc] = x.split(":"); return [id, [Number(p), r === "" ? 1 : Number(r), sc ? Number(sc) : 1]]; }));
   const vk = TF_VILLAINS.kickers.split(",").map(Number), vr = TF_VILLAINS.pickRatio.split(",").map(Number);
   all.forEach((a) => {
     const x = a.kind === "pick" ? [vk[a.overall - 1], vr[a.overall - 1]] : vp.get(String(a.id));
     if (!x || !x[0] || !(x[1] > 0)) return;
-    a.vil = { paid: x[0], ratio: x[1], then: 1 + (x[0] - 1) * vf, now: vnow(x[0], x[1]) };
+    const sc = x[2] || 1; // scoring: worth more or less here than in Villains' points
+    a.vil = { paid: x[0], ratio: x[1], scoring: sc, then: 1 + (x[0] - 1) * vf * Math.pow(sc, TF_VILLAINS.exp), now: vnow(x[0], x[1] * sc) };
     const w = a.kind === "pick" ? TF_VILLAINS.pickWeight : TF_VILLAINS.playerWeight;
     a.base = (1 - w) * a.base + w * a.vil.now;
   });
+  // KTC board (if pasted): its values are much flatter than auction money, so read them by
+  // order. Matched players' values, best first, take matched players' prices, best first;
+  // anything in between is interpolated. Picks: KTC's Early/Mid/Late of a round sets that
+  // group's level (slots 1-4, 5-10, 11-14), keeping our spread inside the group.
+  const ktc = tfKtcLoad(), kw = tfKtcWeight(ktc);
+  if (kw > 0) {
+    const byKey = new Map(ktc.rows.filter((r) => r.pos !== "PICK").map((r) => [tfKtcKey(r.name), r]));
+    const hit = players.map((a) => [a, byKey.get(tfKtcKey(a.name))]).filter((x) => x[1]);
+    const ps = hit.map((x) => x[0].base).sort((x, y) => y - x), vs = hit.map((x) => x[1].value).sort((x, y) => y - x);
+    const toPrice = (v) => {
+      if (v >= vs[0]) return ps[0];
+      for (let i = 1; i < vs.length; i++) if (v >= vs[i]) return vs[i - 1] === vs[i] ? ps[i] : ps[i] + ((ps[i - 1] - ps[i]) * (v - vs[i])) / (vs[i - 1] - vs[i]);
+      return ps[ps.length - 1] || 1;
+    };
+    hit.forEach(([a, r]) => { a.ktc = { value: r.value, price: toPrice(r.value) }; });
+    const grp = (a) => `${["1st", "2nd", "3rd", "4th"][a.round - 1]}:${(a.overall - 1) % TF.teams < 4 ? "Early" : (a.overall - 1) % TF.teams < 10 ? "Mid" : "Late"}`;
+    const kp = new Map(ktc.rows.filter((r) => r.pos === "PICK").map((r) => { const m = r.name.match(/^2027 (Early|Mid|Late) (1st|2nd|3rd|4th)/); return m ? [`${m[2]}:${m[1]}`, r.value] : null; }).filter(Boolean));
+    const gm = new Map();
+    picks.forEach((a) => { const g = grp(a); gm.set(g, (gm.get(g) || []).concat(a)); });
+    gm.forEach((xs, g) => {
+      if (!kp.has(g)) return;
+      const mean = xs.reduce((t, a) => t + a.base, 0) / xs.length, target = toPrice(kp.get(g));
+      xs.forEach((a) => { a.ktc = { value: kp.get(g), price: 1 + (a.base - 1) * ((target - 1) / Math.max(0.01, mean - 1)) }; });
+    });
+    all.forEach((a) => { if (a.ktc) { a.ktc.before = a.base; a.base = (1 - kw) * a.base + kw * a.ktc.price; } });
+  }
   const over = all.reduce((t, a) => t + Math.max(0, a.base - 1), 0) || 1;
   all.forEach((a) => { a.base = 1 + (Math.max(0, a.base - 1) * pool) / over; });
   const repl = price("fairScore", "fair");
   all.sort((a, b) => b.base - a.base || b.value - a.value);
   all.forEach((a, i) => { a.rank = i + 1; a.edge = a.fair - a.base; a.tier = tfTier(a.base); });
-  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take };
+  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take, ktc: kw > 0 ? { date: ktc.date, weight: kw, rows: ktc.rows.length } : null, ktcStale: !!ktc && kw === 0 };
 }
 
 // Each team's money, spots and picks from the log.
@@ -581,7 +645,7 @@ function tfWarRoom(s, A, teams, L) {
       <ul>${late.map((a) => nomItem(a, `~${tfMoney(live(a))}`)).join("") || `<li class="muted">star some $30-and-under targets</li>`}</ul>
       <p class="small muted">Your star targets: let someone else nominate them when you can, or put them up when two big wallets are tied up on other lots.</p></details>
     <details><summary><b>Villains comps</b> <span class="muted small">a 14-team $1,000 startup auction from September, moved to today</span></summary>
-      <p class="small muted">Dynasty Villains ran the same kind of startup in September: 14 teams, superflex, and 56 kickers standing in for the 2027 picks. Its prices are halved to TF's $500, then moved by how each player's or pick's market value changed from late August to now (DynastyProcess). Arrows read "TF price then → TF price today". The kickers are matched to picks by price, highest = 1.01, since the board doesn't say which was which. Plan $ blends these in (${Math.round(TF_VILLAINS.pickWeight * 100)}% for picks, ${Math.round(TF_VILLAINS.playerWeight * 100)}% for players), and its price-by-rank shape gets ${Math.round(TF_VILLAINS.curveWeight * 100)}% of the curve.</p>
+      <p class="small muted">Dynasty Villains ran the same kind of startup in September: 14 teams, superflex, and 56 kickers standing in for the 2027 picks. Its prices are halved to TF's $500, adjusted for scoring (Villains is full PPR with RBs at 1.25 and TEs at 2.0 per catch and no first-down bonus, so each player moves by his points here against his points there), then moved by how each player's or pick's market value changed from late August to now (DynastyProcess). Arrows read "TF price then → TF price today". The kickers are matched to picks by price, highest = 1.01, since the board doesn't say which was which. Plan $ blends these in (${Math.round(TF_VILLAINS.pickWeight * 100)}% for picks, ${Math.round(TF_VILLAINS.playerWeight * 100)}% for players), and its price-by-rank shape gets ${Math.round(TF_VILLAINS.curveWeight * 100)}% of the curve.</p>
       <p class="small" style="margin:6px 0 2px"><b>2027 picks: then and now.</b> <span class="muted">Every 2027 pick gained market value since August as the class came into focus: 1sts about +15-20%, 2nds and 3rds about +25% in price terms.</span></p>
       <ul>${vPicks}</ul>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
@@ -589,6 +653,7 @@ function tfWarRoom(s, A, teams, L) {
         <div><p class="small" style="margin:6px 0 2px"><b>Fallers since September</b></p><ul>${down}</ul></div></div></details>
     <details><summary><b>Rules of thumb</b> <span class="muted small">from the research</span></summary><ul>${rules}</ul>
       <p class="small muted">Sources: <a href="https://dynastyleaguefootball.com/2019/05/24/salary-cap-confidential-startup-auction-strategies/" target="_blank" rel="noopener">Dynasty League Football</a>, <a href="https://www.legendaryupside.com/a-legendary-dynasty-auction-draft-and-strategy/" target="_blank" rel="noopener">Legendary Upside</a>, <a href="https://fantasy.fangraphs.com/thinking-about-auctions-fast-and-slow-strategy" target="_blank" rel="noopener">FanGraphs</a>, <a href="https://www.thefantasyfootballers.com/analysis/superflex-auction-draft-roster-construction-strategies-fantasy-football/" target="_blank" rel="noopener">Fantasy Footballers</a>, <a href="https://www.fantasylife.com/articles/fantasy/auction-fantasy-football-strategy-budgeting-your-draft" target="_blank" rel="noopener">Fantasy Life</a>, plus The Boneyard's $500 startup.</p></details>
+    ${tfKtcSection(A)}
     <details><summary><b>Load or copy a plan</b> <span class="muted small">move your targets between your phone and computer</span></summary>
       <p class="small muted">One per line: player or pick, max bid, priority (must, want or backup). Example: <code>Jaxon Smith-Njigba, 130, must</code> or <code>1.02, 62, backup</code>.</p>
       <textarea id="tf-plan-box" rows="6" style="width:100%">${esc(plan)}</textarea>
@@ -596,7 +661,35 @@ function tfWarRoom(s, A, teams, L) {
   </div>`;
 }
 
+function tfKtcSection(A) {
+  const k = A.ktc, d = (x) => new Date(x).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const moved = A.all.filter((a) => a.ktc && a.kind === "player" && Math.max(a.base, a.ktc.price) >= 8);
+  const li = (a) => `<li><span><span class="pos pos-${a.pos}">${a.pos}</span> ${esc(a.name)}</span><span class="small">KTC ${tfMoney(a.ktc.price)} · ours ${tfMoney(a.ktc.before)} → plan <b>${tfMoney(a.base)}</b></span></li>`;
+  const up = moved.slice().sort((x, y) => (y.ktc.price - y.ktc.before) - (x.ktc.price - x.ktc.before)).slice(0, 10).map(li).join("");
+  const down = moved.slice().sort((x, y) => (x.ktc.price - x.ktc.before) - (y.ktc.price - y.ktc.before)).slice(0, 10).map(li).join("");
+  const status = k ? `KTC board from ${d(k.date)} (${k.rows} players and picks) counts ${Math.round(k.weight * 100)}% of Plan $ today, fading to 0 by ${d(new Date(k.date).getTime() + TF_KTC.days * 864e5)}.`
+    : A.ktcStale ? `Your pasted KTC board is over ${TF_KTC.days} days old, so it no longer counts. Paste a fresh one.` : "No KTC board loaded.";
+  return `<details><summary><b>KTC board</b> <span class="muted small">paste today's crowdsourced values</span></summary>
+      <p class="small muted">On keeptradecut.com open Dynasty Rankings (Superflex, TE+), select the whole list and paste it here (add more pages by pasting them all together). It stays in this browser only. KTC is how people see value, so it counts ${Math.round(TF_KTC.weight * 100)}% of Plan $ the day you paste it and fades over ${TF_KTC.days} days. Its values are read by order, so the room's total money doesn't change.</p>
+      <p class="small"><b>${esc(status)}</b></p>
+      <textarea id="tf-ktc-box" rows="4" style="width:100%" placeholder="Paste the KTC rankings page here"></textarea>
+      <div class="toolbar"><button id="tf-ktc-load" class="chip active">Use this board</button>${k || A.ktcStale ? `<button id="tf-ktc-clear" class="chip">Remove</button>` : ""}<span id="tf-ktc-msg" class="muted small">${esc(tfView.ktcMsg || "")}</span></div>
+      ${k ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
+        <div><p class="small" style="margin:6px 0 2px"><b>KTC higher than our board</b></p><ul>${up}</ul></div>
+        <div><p class="small" style="margin:6px 0 2px"><b>KTC lower than our board</b></p><ul>${down}</ul></div></div>` : ""}</details>`;
+}
+
 function tfWarBind(A, save) {
+  const kl = $("#tf-ktc-load");
+  if (kl) kl.onclick = () => {
+    const rows = tfKtcParse($("#tf-ktc-box").value);
+    if (rows.length < 20) { $("#tf-ktc-msg").textContent = rows.length ? `Only found ${rows.length} entries. Copy the whole rankings list.` : "Couldn't read any players from that."; return; }
+    localStorageSet(TF_KTC.store, JSON.stringify({ date: new Date().toISOString(), rows }));
+    tfView.ktcMsg = `Loaded ${rows.length} players and picks.`;
+    save(() => {});
+  };
+  const kc = $("#tf-ktc-clear");
+  if (kc) kc.onclick = () => { localStorageSet(TF_KTC.store, ""); tfView.ktcMsg = "Removed."; save(() => {}); };
   const load = $("#tf-plan-load");
   if (!load) return;
   load.onclick = () => {
