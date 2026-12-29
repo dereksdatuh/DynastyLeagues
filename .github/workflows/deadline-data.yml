@@ -48,6 +48,14 @@ jobs:
           keep={k:{f:v.get(f) for f in ('full_name','position','team','age','years_exp','injury_status','birth_date','depth_chart_order','status')} for k,v in p.items() if v.get('position') in ('QB','RB','WR','TE','K')}
           json.dump(keep,open('scratch/players_slim.json','w'))
           PY
+      - name: DynastyProcess value history
+        run: |
+          mkdir -p scratch/dp_hist
+          git clone -q --filter=blob:none --shallow-since=2026-07-15 https://github.com/dynastyprocess/data /tmp/dp || true
+          cd /tmp/dp && for d in 2026-08-15 2026-09-01 2026-09-08 2026-09-15 2026-10-15 2026-11-15 2026-12-29; do
+            c=$(git rev-list -1 --before="$d 23:59" HEAD); [ -n "$c" ] || continue
+            for f in values-players.csv values-picks.csv; do git show $c:files/$f > $GITHUB_WORKSPACE/scratch/dp_hist/${d}_$f 2>/dev/null || true; done
+          done; cd $GITHUB_WORKSPACE; ls scratch/dp_hist
       - name: Build site data
         run: python -m engine.build --out site/data > scratch/build.out 2>&1 || true
       - name: Commit
@@ -55,4 +63,4 @@ jobs:
           mkdir -p scratch/site && cp site/data/*.json scratch/site/ || true
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add -f scratch/ && git commit -qm "scratch data [skip ci]" && git push -q origin HEAD:claude/deadline-data
-# refresh 2026-12-28T17:10 tf-own
+# refresh 2026-12-29T15:00 dp-hist
