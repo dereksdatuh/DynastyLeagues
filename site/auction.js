@@ -70,9 +70,9 @@ let tfMirage = null;
 // KeepTradeCut board pasted by the user (crowdsourced superflex values). Kept in this
 // browser only, never in the repo. It counts TF_KTC.weight of Plan $ the day it's pasted,
 // fading to nothing after TF_KTC.days, so an old paste can't go stale in the prices.
-const TF_KTC = { store: "tf-ktc-board", weight: 0.4, days: 30 };
+const TF_KTC = { store: "tf-ktc-board", devyStore: "tf-ktc-devy", weight: 0.4, days: 30, devyGamma: 0.67 };
 const tfKtcKey = (n) => String(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
-function tfKtcLoad() { try { const k = JSON.parse(localStorageGet(TF_KTC.store) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
+function tfKtcLoad(key = TF_KTC.store) { try { const k = JSON.parse(localStorageGet(key) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
 function tfKtcWeight(k, now = Date.now()) {
   if (!k) return 0;
   const days = (now - new Date(k.date).getTime()) / 864e5;
@@ -80,9 +80,24 @@ function tfKtcWeight(k, now = Date.now()) {
 }
 // Reads the text of KTC's dynasty rankings page as copied from a browser: a player name with
 // his team stuck on the end, then "WR1•24.8 y.o.", a tier, the 30-day trend and the value.
-// Picks read "2027 Early 1st", "PICK". Also takes plain "name, value" lines.
+// Picks read "2027 Early 1st", "PICK". Also takes plain "name, value" lines. The devy page
+// reads name+school, "WR1", the draft year, a tier, the trend and the value: those rows come
+// back with a year (devy: true).
 function tfKtcParse(text) {
   const L = String(text || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const dv = L.map((x, i) => (/^(QB|RB|WR|TE)\d+$/.test(x) && /^20\d\d$/.test(L[i + 1] || "") && /^Tier/.test(L[i + 2] || "") ? i : -1)).filter((i) => i > 0);
+  if (dv.length >= 20) {
+    const out = [], seen = new Set();
+    dv.forEach((i, n) => {
+      const stop = n + 1 < dv.length ? dv[n + 1] - 2 : L.length, blk = [];
+      for (let j = i + 3; j < Math.min(stop, i + 14); j++) { if (/^\d+$/.test(L[j])) blk.push(Number(L[j])); else if (blk.length) break; }
+      const value = Math.max(...blk.slice(0, 2), 0);
+      const name = L[i - 1].replace(/&amp;/g, "&").replace(/[A-Z&]{2,}$/, "").trim();
+      if (!value || !name || seen.has(name)) return;
+      seen.add(name); out.push({ name, pos: L[i].slice(0, 2), year: Number(L[i + 1]), value });
+    });
+    return Object.assign(out, { devy: true });
+  }
   const head = (x) => /^(QB|RB|WR|TE)\d+\s*•\s*[\d.]+ y\.o\.$/.test(x) || x === "PICK";
   const at = L.map((x, i) => (head(x) && /^Tier/.test(L[i + 1] || "") ? i : -1)).filter((i) => i > 0);
   const rows = [], seen = new Set();
@@ -379,16 +394,23 @@ function tfAssets(d, mirage) {
   // anything in between is interpolated. Picks: KTC's Early/Mid/Late of a round sets that
   // group's level (slots 1-4, 5-10, 11-14), keeping our spread inside the group.
   const ktc = tfKtcLoad(), kw = tfKtcWeight(ktc);
+  const devy = tfKtcLoad(TF_KTC.devyStore), dw = tfKtcWeight(devy);
+  // A value -> price reader: KTC's dynasty values when that board is in, else our own market
+  // score. Matched players' values, best first, take matched players' prices, best first;
+  // anything in between is interpolated.
+  const byKey = kw > 0 ? new Map(ktc.rows.filter((r) => r.pos !== "PICK").map((r) => [tfKtcKey(r.name), r])) : null;
+  const pairs = players.map((a) => [a, byKey ? (byKey.get(tfKtcKey(a.name)) || {}).value : a.score]).filter((x) => x[1] > 0);
+  const ps = pairs.map((x) => x[0].base).sort((x, y) => y - x), vs = pairs.map((x) => x[1]).sort((x, y) => y - x);
+  const toPrice = (v) => {
+    if (!vs.length) return 1;
+    if (v >= vs[0]) return ps[0];
+    for (let i = 1; i < vs.length; i++) if (v >= vs[i]) return vs[i - 1] === vs[i] ? ps[i] : ps[i] + ((ps[i - 1] - ps[i]) * (v - vs[i])) / (vs[i - 1] - vs[i]);
+    return ps[ps.length - 1] || 1;
+  };
   if (kw > 0) {
-    const byKey = new Map(ktc.rows.filter((r) => r.pos !== "PICK").map((r) => [tfKtcKey(r.name), r]));
-    const hit = players.map((a) => [a, byKey.get(tfKtcKey(a.name))]).filter((x) => x[1]);
-    const ps = hit.map((x) => x[0].base).sort((x, y) => y - x), vs = hit.map((x) => x[1].value).sort((x, y) => y - x);
-    const toPrice = (v) => {
-      if (v >= vs[0]) return ps[0];
-      for (let i = 1; i < vs.length; i++) if (v >= vs[i]) return vs[i - 1] === vs[i] ? ps[i] : ps[i] + ((ps[i - 1] - ps[i]) * (v - vs[i])) / (vs[i - 1] - vs[i]);
-      return ps[ps.length - 1] || 1;
-    };
-    hit.forEach(([a, r]) => { a.ktc = { value: r.value, price: toPrice(r.value) }; });
+    pairs.forEach(([a, v]) => { a.ktc = { value: v, price: toPrice(v), w: kw }; });
+    // Picks: KTC's Early/Mid/Late of a round sets that group's level (slots 1-4, 5-10,
+    // 11-14), keeping our spread inside the group.
     const grp = (a) => `${["1st", "2nd", "3rd", "4th"][a.round - 1]}:${(a.overall - 1) % TF.teams < 4 ? "Early" : (a.overall - 1) % TF.teams < 10 ? "Mid" : "Late"}`;
     const kp = new Map(ktc.rows.filter((r) => r.pos === "PICK").map((r) => { const m = r.name.match(/^2027 (Early|Mid|Late) (1st|2nd|3rd|4th)/); return m ? [`${m[2]}:${m[1]}`, r.value] : null; }).filter(Boolean));
     const gm = new Map();
@@ -396,16 +418,50 @@ function tfAssets(d, mirage) {
     gm.forEach((xs, g) => {
       if (!kp.has(g)) return;
       const mean = xs.reduce((t, a) => t + a.base, 0) / xs.length, target = toPrice(kp.get(g));
-      xs.forEach((a) => { a.ktc = { value: kp.get(g), price: 1 + (a.base - 1) * ((target - 1) / Math.max(0.01, mean - 1)) }; });
+      xs.forEach((a) => { a.ktc = { value: kp.get(g), price: 1 + (a.base - 1) * ((target - 1) / Math.max(0.01, mean - 1)), w: kw }; });
     });
-    all.forEach((a) => { if (a.ktc) { a.ktc.before = a.base; a.base = (1 - kw) * a.base + kw * a.ktc.price; } });
   }
+  // KTC devy board (if pasted): the 2027-eligible class, best first (Jeremiah Smith always
+  // first), is the shape of the 2027 picks: pick N lands the Nth prospect. Devy values aren't
+  // on the dynasty scale, so the top is pinned to Amon-Ra St. Brown (the user's read of
+  // Smith: a WR4-5 overall) and the rest follow value^gamma. With KTC's dynasty board in,
+  // gamma is fitted so the class's Early/Mid/Late averages match KTC's own 2027 pick values;
+  // otherwise TF_KTC.devyGamma.
+  let devyFit = null;
+  if (dw > 0) {
+    const ref = players.find((a) => tfKtcKey(a.name) === "amonrastbrown");
+    const refV = ref && (pairs.find((x) => x[0] === ref) || [])[1];
+    const cls = devy.rows.filter((r) => r.year === 2027).sort((x, y) => y.value - x.value);
+    const js = cls.findIndex((r) => tfKtcKey(r.name) === "jeremiahsmith");
+    if (js > 0) cls.unshift(cls.splice(js, 1)[0]);
+    if (refV && cls.length >= 8) {
+      const v1 = cls[0].value;
+      let gamma = TF_KTC.devyGamma;
+      const kp = kw > 0 ? new Map(ktc.rows.filter((r) => r.pos === "PICK").map((r) => [r.name.replace(/^2027 /, ""), r.value])) : new Map();
+      const groups = [["Early 1st", 0, 4], ["Mid 1st", 4, 8], ["Late 1st", 8, 12], ["Early 2nd", 12, 16], ["Mid 2nd", 16, 20], ["Late 2nd", 20, 24]].filter((g) => kp.has(g[0]) && cls.length >= g[2]);
+      if (groups.length >= 3) {
+        let best = Infinity;
+        for (let g = 0.2; g <= 1.5; g += 0.01) {
+          const err = groups.reduce((t, [k, i, j]) => { const m = cls.slice(i, j).reduce((u, r) => u + refV * Math.pow(r.value / v1, g), 0) / (j - i); return t + Math.log(m / kp.get(k)) ** 2; }, 0);
+          if (err < best) { best = err; gamma = g; }
+        }
+      }
+      devyFit = { gamma, ref: ref.name, n: cls.length };
+      picks.forEach((a) => {
+        const r = cls[a.overall - 1];
+        if (!r) return;
+        a.ktc = { value: r.value, price: toPrice(refV * Math.pow(r.value / v1, gamma)), w: dw, prospect: r.name, ppos: r.pos };
+      });
+    }
+  }
+  all.forEach((a) => { if (a.ktc) { a.ktc.before = a.base; a.base = (1 - a.ktc.w) * a.base + a.ktc.w * a.ktc.price; } });
   const over = all.reduce((t, a) => t + Math.max(0, a.base - 1), 0) || 1;
   all.forEach((a) => { a.base = 1 + (Math.max(0, a.base - 1) * pool) / over; });
   const repl = price("fairScore", "fair");
   all.sort((a, b) => b.base - a.base || b.value - a.value);
   all.forEach((a, i) => { a.rank = i + 1; a.edge = a.fair - a.base; a.tier = tfTier(a.base); });
-  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take, ktc: kw > 0 ? { date: ktc.date, weight: kw, rows: ktc.rows.length } : null, ktcStale: !!ktc && kw === 0 };
+  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take, ktc: kw > 0 ? { date: ktc.date, weight: kw, rows: ktc.rows.length } : null, ktcStale: !!ktc && kw === 0,
+    devy: devyFit && dw > 0 ? { date: devy.date, weight: dw, ...devyFit } : null, devyStale: !!devy && dw === 0 };
 }
 
 // Each team's money, spots and picks from the log.
@@ -667,13 +723,20 @@ function tfKtcSection(A) {
   const li = (a) => `<li><span><span class="pos pos-${a.pos}">${a.pos}</span> ${esc(a.name)}</span><span class="small">KTC ${tfMoney(a.ktc.price)} · ours ${tfMoney(a.ktc.before)} → plan <b>${tfMoney(a.base)}</b></span></li>`;
   const up = moved.slice().sort((x, y) => (y.ktc.price - y.ktc.before) - (x.ktc.price - x.ktc.before)).slice(0, 10).map(li).join("");
   const down = moved.slice().sort((x, y) => (x.ktc.price - x.ktc.before) - (y.ktc.price - y.ktc.before)).slice(0, 10).map(li).join("");
+  const dv = A.devy;
+  const dstatus = dv ? `KTC devy board from ${d(dv.date)} (${dv.n} players in the 2027 class) counts ${Math.round(dv.weight * 100)}% of each 2027 pick's Plan $: pick N gets the Nth prospect, Jeremiah Smith at the 1.01 valued like ${dv.ref}, the rest by KTC's gaps (power ${dv.gamma.toFixed(2)}).`
+    : A.devyStale ? `Your KTC devy board is over ${TF_KTC.days} days old, so it no longer counts.` : "No devy board loaded: paste KTC's Devy Rankings the same way to price the 2027 picks by the class.";
+  const dpicks = dv ? A.all.filter((a) => a.kind === "pick" && a.ktc && a.ktc.prospect && a.round === 1).sort((x, y) => x.overall - y.overall)
+    .map((a) => `<li><span><b>${a.name.replace(/^2027 | pick$/g, "")}</b> ${esc(a.ktc.prospect)} <span class="muted small">${a.ktc.ppos}</span></span><span class="small">class ${tfMoney(a.ktc.price)} · ours ${tfMoney(a.ktc.before)} → plan <b>${tfMoney(a.base)}</b></span></li>`).join("") : "";
   const status = k ? `KTC board from ${d(k.date)} (${k.rows} players and picks) counts ${Math.round(k.weight * 100)}% of Plan $ today, fading to 0 by ${d(new Date(k.date).getTime() + TF_KTC.days * 864e5)}.`
     : A.ktcStale ? `Your pasted KTC board is over ${TF_KTC.days} days old, so it no longer counts. Paste a fresh one.` : "No KTC board loaded.";
-  return `<details><summary><b>KTC board</b> <span class="muted small">paste today's crowdsourced values</span></summary>
+  return `<details><summary><b>KTC board</b> <span class="muted small">paste today's crowdsourced values and devy class</span></summary>
       <p class="small muted">On keeptradecut.com open Dynasty Rankings (Superflex, TE+), select the whole list and paste it here (add more pages by pasting them all together). It stays in this browser only. KTC is how people see value, so it counts ${Math.round(TF_KTC.weight * 100)}% of Plan $ the day you paste it and fades over ${TF_KTC.days} days. Its values are read by order, so the room's total money doesn't change.</p>
       <p class="small"><b>${esc(status)}</b></p>
+      <p class="small"><b>${esc(dstatus)}</b></p>
+      ${dpicks ? `<p class="small" style="margin:6px 0 2px"><b>2027 1st round by the devy board</b></p><ul>${dpicks}</ul>` : ""}
       <textarea id="tf-ktc-box" rows="4" style="width:100%" placeholder="Paste the KTC rankings page here"></textarea>
-      <div class="toolbar"><button id="tf-ktc-load" class="chip active">Use this board</button>${k || A.ktcStale ? `<button id="tf-ktc-clear" class="chip">Remove</button>` : ""}<span id="tf-ktc-msg" class="muted small">${esc(tfView.ktcMsg || "")}</span></div>
+      <div class="toolbar"><button id="tf-ktc-load" class="chip active">Use this board</button>${k || A.ktcStale || dv || A.devyStale ? `<button id="tf-ktc-clear" class="chip">Remove both</button>` : ""}<span id="tf-ktc-msg" class="muted small">${esc(tfView.ktcMsg || "")}</span></div>
       ${k ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
         <div><p class="small" style="margin:6px 0 2px"><b>KTC higher than our board</b></p><ul>${up}</ul></div>
         <div><p class="small" style="margin:6px 0 2px"><b>KTC lower than our board</b></p><ul>${down}</ul></div></div>` : ""}</details>`;
@@ -684,12 +747,12 @@ function tfWarBind(A, save) {
   if (kl) kl.onclick = () => {
     const rows = tfKtcParse($("#tf-ktc-box").value);
     if (rows.length < 20) { $("#tf-ktc-msg").textContent = rows.length ? `Only found ${rows.length} entries. Copy the whole rankings list.` : "Couldn't read any players from that."; return; }
-    localStorageSet(TF_KTC.store, JSON.stringify({ date: new Date().toISOString(), rows }));
-    tfView.ktcMsg = `Loaded ${rows.length} players and picks.`;
+    localStorageSet(rows.devy ? TF_KTC.devyStore : TF_KTC.store, JSON.stringify({ date: new Date().toISOString(), rows: Array.from(rows) }));
+    tfView.ktcMsg = rows.devy ? `Loaded the devy board: ${rows.filter((r) => r.year === 2027).length} players in the 2027 class.` : `Loaded ${rows.length} players and picks.`;
     save(() => {});
   };
   const kc = $("#tf-ktc-clear");
-  if (kc) kc.onclick = () => { localStorageSet(TF_KTC.store, ""); tfView.ktcMsg = "Removed."; save(() => {}); };
+  if (kc) kc.onclick = () => { localStorageSet(TF_KTC.store, ""); localStorageSet(TF_KTC.devyStore, ""); tfView.ktcMsg = "Removed."; save(() => {}); };
   const load = $("#tf-plan-load");
   if (!load) return;
   load.onclick = () => {
