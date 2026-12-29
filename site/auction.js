@@ -36,6 +36,23 @@ const TF_BONEYARD = "126,123,120,118,117x2,113x2,110,106,103x2,100,99x2,98,96,92
   .split(",").flatMap((t) => { const [v, n] = t.split("x"); return Array(Number(n || 1)).fill(Number(v)); });
 // Room habits from Boneyard at half strength (QB 0.84 -> 0.92, RB 1.17 -> 1.085, WR 0.95 ->
 // 0.975) plus the TE premium; 14-team scarcity is applied on top (tfScarcity).
+// Dynasty Villains' startup auction (League Tycoon, Sept 2026): 14 teams, $1,000 each, 30 spots,
+// 56 kickers standing in for the 2027 rookie picks. Read off Derek's draft-board picture; the
+// 420 prices add to $13,998. No team names are kept, only what each player or pick sold for.
+// ratio = DynastyProcess superflex value on 2026-12-25 / on 2026-08-28 (from that repo's git
+// history; value read at each date's ECR on one scale). Villains prices follow DP value^0.82
+// (fit over 183 players at $5+, r = 0.93), so a price today = paid x ratio^0.82, rescaled to
+// TF's money. Picks: the kickers are matched to picks by price (highest = 1.01), an assumption,
+// since the board doesn't say which kicker was which pick; their ratio is DP's Early/Mid/Late
+// pick value for that round. Villains has 14 teams like TF, so its curve gets more weight than
+// The Boneyard's 12-team one.
+const TF_VILLAINS = {
+  players: "4943:84:0.87;8183:131:1.23;5870:39:0.73;11563:151:0.61;4881:206:0.79;11560:250:1.06;6904:167:0.82;12507:170:0.51;11586:15:3.91;9509:261:1.02;9221:323:1.01;8150:69:0.82;12534:21:1.29;6813:141:0.96;6790:51:1.71;12469:5:1.51;8151:88:1.74;5892:50:0.35;11584:53:1.13;8132:5:1.35;7543:50:0.62;6794:171:0.94;9493:228:0.94;8112:132:0.98;4983:36:0.96;7564:261:0.95;7547:191:1.0;7569:60:0.87;11631:73:0.57;9488:231:1.04;8144:56:1.02;2133:15:0.87;11628:46:0.26;13274:6:3.15;11620:83:1.03;12508:178:0.55;6770:221:1.06;7523:171:1.11;6797:206:0.66;11564:260:0.99;11566:244:0.8;4984:250:1.0;8138:140:1.11;12529:74:0.36;12527:235:0.95;12481:70:0.58;4034:94:1.08;8228:39:1.79;13287:224:0.77;3198:41:0.53;7611:14:1.15;9226:178:0.9;7594:31:4.52;4866:67:0.36;4199:6:1.63;12512:81:0.74;8137:80:0.93;11632:173:1.03;6801:49:1.17;6786:156:1.06;5859:81:0.58;12526:130:1.01;9997:89:1.23;7526:41:0.52;12519:82:1.08;8148:44:1.06;11635:58:0.64;8146:69:0.86;7525:66:0.98;9756:26:0.87;9500:22:1.12;12514:131:0.65;5872:1:2.42;2216:25:0.84;13294:59:0.69;11637:1:3.55;5045:14:0.27;8110:25:0.32;7002:5:0.86;12517:180:0.86;11604:292:1.03;8131:35:2.22;8130:212:0.97;9484:95:0.46;3214:8:0.71;10229:57:0.55;12490:67:2.79;10236:16:1.04;12533:20:1.17;13330:50:0.9;1466:16:1.03;6806:20:0.31;11603:5:0.77;10859:41:1.01;5001:6:0.53;11624:14:0.6;9482:1:6.26;5850:82:0.47;12489:20:0.73;7828:1:0.86;4217:30:1.11;8676:3:0.65;8121:6:0.74;11571:1:0.95;7021:16:0.78;5927:41:0.35;13279:68:1.12;8142:48:0.51;9487:30:2.99;10222:9:0.37;8167:29:2.0;8126:13:0.37;5022:10:0.48;12506:81:1.08;6865:1:1.46;5844:7:3.51;4066:2:0.72;12518:196:0.88;7553:96:0.5;7588:51:1.67;7567:10:0.72;9224:81:0.56;10232:16:1.39;8155:81:0.79;13281:73:0.91;5012:12:0.23;13286:66:0.49;9508:4:0.86;6826:2:0.49;8180:8:0.35;8408:5:0.95;8210:23:1.45;8111:3:0.68;5967:20:1.84;13349:32:0.64;11625:1:2.87;11610:1:4.4;13298:20:1.58;8172:9:0.43;7600:3:2.08;4017:10:2.67;11592:1:0.5;6768:10:0.06;421:51:0.49;9758:91:1.74;13269:114:1.13;4892:74:0.53;12521:4:0.24;11618:3:0.29;12487:2:1.48;9228:50:3.27;6819:12:0.34;13413:1:0.92;11559:10:2.02;10219:6:1.06;13417:7:2.07;3257:7:1.8;9754:15:0.39;13302:1:1.98;4981:1:0.28;5906:1:1.1;12474:6:0.99;8225:1:1.5;12493:57:0.45;9480:30:0.82;3294:129:0.89;3163:134:0.97;5849:93:0.5;6804:110:1.23;12545:150:1.49;4046:165:0.96;11583:32:0.39;12522:100:1.68;11597:1:0.23;96:19:0.0;1373:5:0.92;11581:1:0.82;5846:19:0.59;8161:60:0.56;8119:1:2.69;4035:3:0.87;4993:3:1.49;5947:10:0.72;13293:4:1.17;13307:1:3.99;11834:1:3.39;7571:1:1.27;10213:2:6.48;11646:13:2.89;12503:1:0.31;7049:2:0.27;4147:1:2.87;12455:1:0.6;8136:11:0.75;2449:2:1.54;11256:1:51.67;3321:1:0.68;12495:1:5.95;8134:4:1.24;11783:2:3.54;13282:1:2.0;13296:1:9.32;9479:1:4.54;12718:1:5.79;13346:17:2.1;7090:1:0.49;9757:1:1.69;12492:1:4.39;7528:1:0.21;11577:1:3.16;9753:18:2.27;12483:1:0.99;11579:1:2.56;13420:1:0.84;13317:3:1.81;11655:7:0.5;7543:1:0.62;4033:3:0.54;4037:9:0.33;7694:1:24.0;12509:4:1.31;12498:2:1.72;13311:9:2.17;12524:8:1.93;12501:14:8.85;13434:1:0.33;11629:1:1.06;5995:1:2.86;6783:3:0.51;4039:2:0.64;9504:2:0.58;12502:7:1.03;10226:1:0.54;11650:1:0.26;13301:8:2.86;9501:1:4.35;9509:3:1.02;8147:1:0.4;13285:9:3.73;13276:17:1.37;12499:1:1.2;13329:1:0.51;12547:1:0.75;12535:1:0.97;11576:2:6.31;8188:1:0.95;9486:1:1.51;13421:3:4.26;12505:1:0.77;13278:2:0.89;2306:1:25.0;9225:3:0.63;13477:1:2.98;11647:1:1.58;13411:1:0.46;5854:1:1.5;11575:1:1.8;8205:5:0.3;8698:2:0.5;6813:1:0.96;7527:2:0.83;6803:3:0.36;12540:1:0.98;11638:13:0.66;13400:4:0.07;13533:1:2.0;12738:1:1.0;9502:2:2.43;9481:1:0.5;11569:1:0.12;12471:1:0.71;12500:1:0.06;11199:1:0.37;13288:9:0.61;13320:5:0.41;1166:5:4.98;13275:32:1.02;13293:1:1.17;11435:1:1.97;9511:5:0.52;8917:1:0.19;11627:2:0.31;13305:6:2.38;9506:1:0.61;12485:1:0.55;12457:2:0.1;12536:2:0.74;9494:1:0.73;6039:1:2.1;13337:6:3.94;8135:1:6.6;13270:1:0.67;13345:24:5.63;8800:1:0.44;12497:2:0.38;13272:7:0.59;12544:1:0.25;7585:1:1.0;4137:1:0.4;13414:3:5.13;11643:1:0.9;8117:2:0.31;13289:4:0.03;13429:1:0.17;4950:1:0.33;12467:3:0.71;7587:1:0.23;11370:1:0.71;12504:2:2.23;6136:1:1.0;13402:1:0.28;13268:4:0.25;11637:2:3.55;12511:1:0.06;13403:1:1.0;11565:5:4.07;12476:1:0.08;11589:1:0.61;12510:2:1.53;13404:1:0.09;12470:1:0.67;11557:1:46.0;12484:12:0.75;9229:2:2.25;13353:3:0.7;13347:6:0.24;13419:1:0.67;7591:1:0.86;11600:1:0.31;13380:1:0.29;13405:5:0.36;11616:1:1.5;12543:1:0.5;12048:1:1.0;13423:2:0.26;13408:1:0.48;13319:3:0.96;13335:1:0.09;4464:1:0.5;8143:1:0.12;13424:1:4.06;8116:1:2.0;9230:2:1.0;13333:1:0.33;7610:1:1.0;13324:1:1.85;13306:1:0.1;9505:1:;13303:1:0.75;13416:1:0.29",
+  kickers: "209,169,131,111,97,81,66,58,53,40,38,31,25,20,16,12,11,11,10,10,9,6,4,3,3,3,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
+  pickRatio: "1.18,1.18,1.18,1.18,1.23,1.23,1.23,1.23,1.23,1.23,1.26,1.26,1.26,1.26,1.29,1.29,1.29,1.29,1.3,1.3,1.3,1.3,1.3,1.3,1.31,1.31,1.31,1.31,1.31,1.31,1.31,1.31,1.3,1.3,1.3,1.3,1.3,1.3,1.28,1.28,1.28,1.28,1.24,1.24,1.24,1.24,1.21,1.21,1.21,1.21,1.21,1.21,1.27,1.27,1.27,1.27",
+  curve: "323,292,261,261,260,250,250,244,235,231,228,224,221,212,209,206,206,196,191,180,178,178,173,171,171,170,169,167,165,156,151,150,141,140,134,132,131,131,131,130,129,114,111,110,100,97,96,95,94,93,91,89,88,84,83,82,82,81,81,81,81,81,81,80,74,74,73,73,70,69,69,68,67,67,66,66,66,60,60,59,58,58,57,57,56,53,53,51,51,51,50,50,50,50,49,48,46,44,41,41,41,41,40,39,39,38,36,35,32,32,32,31,31,30,30,30,29,26,25,25,25,24,23,22,21,20,20,20,20,20,20,19,19,18,17,17,16,16,16,16,16,15,15,15,14,14,14,14,13,13,13,12,12,12,12,11,11,11,10,10,10,10,10,10,10,10,9,9,9,9,9,9,9,8,8,8,8,7,7,7,7,7,7,6,6,6,6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
+  exp: 0.82, curveWeight: 0.6, playerWeight: 0.2, pickWeight: 0.35,
+};
 const TF_CURVE = { power: 1.05, blend: 0.35, pos: { QB: 0.92, RB: 1.085, WR: 0.975, TE: 1.35, PICK: 1 }, latePicks: 0.9 };
 // Dynasty Mirage's startup (12 teams, same scoring and starters, drafted Oct-Nov 2026) as a
 // second, recent market signal. It was a shotgun start with 2026 still to win, so win-now
@@ -256,7 +273,11 @@ function tfAssets(d, mirage) {
     return B[j] * (1 - f) + B[Math.min(j + 1, B.length - 1)] * f;
   });
   const bOver = bc.reduce((t, v) => t + v - 1, 0) || 1;
-  const rankCurve = bc.map((v) => 1 + ((v - 1) * pool) / bOver);
+  const vc = TF_VILLAINS.curve.split(",").map(Number).slice(0, n);
+  while (vc.length < n) vc.push(1);
+  const vOver = vc.reduce((t, v) => t + v - 1, 0) || 1;
+  // Both rooms' price-by-rank shapes, rescaled to this league's money.
+  const rankCurve = bc.map((v, i) => (1 - TF_VILLAINS.curveWeight) * (1 + ((v - 1) * pool) / bOver) + TF_VILLAINS.curveWeight * (1 + ((vc[i] - 1) * pool) / vOver));
   // $1 each, plus a share of the rest by (score above the (n+1)th-best)^power, then blended
   // with the rank curve by where the asset ranks on that score.
   const price = (key, out) => {
@@ -303,6 +324,20 @@ function tfAssets(d, mirage) {
     a.score = m;
   });
   price("score", "base");
+  // Villains comps: what each player or pick sold for there, moved to today's value and TF's money,
+  // blended into Plan $ and rescaled so the room's total money is unchanged.
+  const vf = pool / vOver, vnow = (paid, r) => 1 + (paid - 1) * vf * Math.pow(r, TF_VILLAINS.exp);
+  const vp = new Map(TF_VILLAINS.players.split(";").map((x) => { const [id, p, r] = x.split(":"); return [id, [Number(p), r === "" ? 1 : Number(r)]]; }));
+  const vk = TF_VILLAINS.kickers.split(",").map(Number), vr = TF_VILLAINS.pickRatio.split(",").map(Number);
+  all.forEach((a) => {
+    const x = a.kind === "pick" ? [vk[a.overall - 1], vr[a.overall - 1]] : vp.get(String(a.id));
+    if (!x || !x[0] || !(x[1] > 0)) return;
+    a.vil = { paid: x[0], ratio: x[1], then: 1 + (x[0] - 1) * vf, now: vnow(x[0], x[1]) };
+    const w = a.kind === "pick" ? TF_VILLAINS.pickWeight : TF_VILLAINS.playerWeight;
+    a.base = (1 - w) * a.base + w * a.vil.now;
+  });
+  const over = all.reduce((t, a) => t + Math.max(0, a.base - 1), 0) || 1;
+  all.forEach((a) => { a.base = 1 + (Math.max(0, a.base - 1) * pool) / over; });
   const repl = price("fairScore", "fair");
   all.sort((a, b) => b.base - a.base || b.value - a.value);
   all.forEach((a, i) => { a.rank = i + 1; a.edge = a.fair - a.base; a.tier = tfTier(a.base); });
@@ -393,6 +428,192 @@ function tfRoomRead(s, A, teams, L) {
     <p class="${qbNeed > qbLeft ? "down" : "muted"}">${qbNeed} teams still need a 2nd starting QB and ${qbLeft} QBs worth $10+ are left.${qbNeed > qbLeft ? " QB prices should climb from here." : ""}</p>
     ${scarLine}
     <details><summary>Each team's style</summary><ul class="card">${style}</ul></details>`;
+}
+
+// ---------- War room: strategy, budget split, tiers, pivots, nominations ----------
+// Research behind the rules of thumb (Dec 2026): Dynasty League Football "Salary Cap
+// Confidential: Startup Auction Strategies"; Legendary Upside "A Legendary Dynasty Auction";
+// FanGraphs "Thinking About Auctions, Fast and Slow"; Fantasy Footballers "SuperFlex Auction
+// Draft Roster Construction"; Fantasy Life "Budgeting Your Draft by Position".
+const TF_WAR_POS = ["QB", "RB", "WR", "TE", "PICK"];
+const TF_WAR_RULES = [
+  ["Set a max for every target, then let him go", "Price each target from value before the auction and walk away once a bid passes it. Chasing past your number is how a plan breaks. Every winning bid gets logged, and the leftover money rolls to your next slot."],
+  ["Don't price-enforce", "Only bid what you'd be happy to win at. Pushing a rival's price up with money you can't spare is the most common way to end up with a $60 player you never wanted."],
+  ["Patience beats the opening rush", "Elite players usually go for 15-20% of a budget each, and aggressive rooms push the first WRs to about 25%. After the first 12-18 lots the early spenders run low, and the 2nd and 3rd tiers go cheap. Your plan's star (one hero) can go early. Most of the build should come after the rush."],
+  ["Slow auctions reward the first proxy bid", "With a 24h clock you can set a max and walk away, which favors whoever bids first. While you're leading a lot that's about to close, hold off bidding on new ones: every bid you place frees money for the manager you just outbid."],
+  ["Use the 3 on the block to read the market", "Put up a player like your target (same position and tier) while yours is live. It shows what the room will pay before your guy closes, and whoever wins him spends money that can't go to yours."],
+  ["Nominate what you don't want first", "Early on, nominate players the room overrates (Plan $ above Fair $) to pull money off the table. Once the top tiers are gone and money is tight, switch to nominating your own mid-priced targets."],
+  ["Spend on starters and hold 3 QBs", "Put 85-90% of your money into the 11 starters and buy the bench at $1-5. In superflex, 28 of the 32 NFL starting QBs get rostered as starters here, so a 3rd QB covers byes and injuries."],
+  ["Watch positional runs", "When everyone chases QBs and WRs, RB prices lag, and the reverse happens too. The Room read below tracks this live. Buy the position the room is ignoring."],
+  ["Keep $1 for every open spot", "Your real max bid is your money minus $1 for each other open spot. Spend it all: money left at the end is wasted."],
+];
+
+// "Name, max, tier" lines -> targets. Returns { got, miss }.
+function tfParsePlan(A, text) {
+  const got = [], miss = [];
+  String(text || "").split(/\n+/).map((l) => l.trim()).filter(Boolean).forEach((line) => {
+    const parts = line.split(/[,\t]|\s+-\s+|\s+\$/).map((x) => x.trim()).filter(Boolean);
+    let name = parts.shift() || "", max = null, tier = "want";
+    // "Ja'Marr Chase 120" with no comma: take the trailing number off the name.
+    const tail = name.match(/^(.*?)\s+\$?(\d{1,3})$/);
+    if (tail && !/^[1-4]\.\d+$/.test(name)) { name = tail[1]; max = Number(tail[2]); }
+    parts.forEach((p) => {
+      const t = p.toLowerCase().replace(/[^a-z$0-9]/g, "");
+      if (/^\$?\d{1,3}$/.test(t)) max = Number(t.replace("$", ""));
+      else if (/^must/.test(t)) tier = "must";
+      else if (/^(backup|bench|bn|fallback)/.test(t)) tier = "backup";
+      else if (/^want/.test(t)) tier = "want";
+    });
+    const a = tfMatch(A, name);
+    if (a) got.push({ id: a.id, max: max || null, tier }); else miss.push(name);
+  });
+  return { got, miss };
+}
+
+function tfWarRoom(s, A, teams, L) {
+  const me = s.mine != null ? teams[s.mine] : null;
+  const live = (a) => Math.max(1, Math.round(L.live.get(a.id) ?? a.base));
+  const pct = (x, t) => (t > 0 ? Math.round((100 * x) / t) : 0);
+  const won = me ? me.players.concat(me.picks).map((a) => ({ ...a, paid: a.price, won: true })) : [];
+  const tg = (s.targets || []).map((t) => ({ t, a: A.byId.get(t.id) })).filter((x) => x.a && !L.sold.has(x.a.id));
+  const counted = tg.filter((x) => (x.t.tier || "want") !== "backup");
+  const mine = won.concat(counted.map((x) => ({ ...x.a, paid: x.t.max || live(x.a), target: true, tier: x.t.tier || "want" })));
+  const targeted = new Set(tg.map((x) => x.a.id)), avoid = new Set(s.avoid || []);
+  const saleOf = new Map(s.sales.map((x) => [x.id, x.price]));
+
+  // 1. Budget split: what the room is set to spend by position vs your plan.
+  const lots = A.all.filter((a) => a.rank <= A.n);
+  const roomBy = {}, meBy = {};
+  lots.forEach((a) => (roomBy[a.pos] = (roomBy[a.pos] || 0) + (saleOf.get(a.id) ?? live(a))));
+  mine.forEach((a) => (meBy[a.pos] = (meBy[a.pos] || 0) + a.paid));
+  const roomTot = TF_WAR_POS.reduce((t, p) => t + (roomBy[p] || 0), 0);
+  const meTot = TF_WAR_POS.reduce((t, p) => t + (meBy[p] || 0), 0);
+  const splitRows = TF_WAR_POS.map((p) => {
+    const r = pct(roomBy[p] || 0, roomTot), m = pct(meBy[p] || 0, TF.budget), d = m - r;
+    const flag = !meTot ? "" : d >= 10 ? `<span class="down small">heavy</span>` : d <= -10 ? `<span class="muted small">light</span>` : `<span class="up small">in line</span>`;
+    return `<li><span><span class="pos pos-${p}">${p === "PICK" ? "Picks" : p}</span> ${flag}</span>
+      <span style="flex:0 0 55%;display:flex;gap:6px;align-items:center"><span style="flex:1;height:8px;border-radius:4px;background:var(--hi);position:relative;overflow:hidden">
+        <span style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, r)}%;background:var(--muted);opacity:.45"></span>
+        <span style="position:absolute;left:0;top:2px;bottom:2px;width:${Math.min(100, m)}%;background:var(--green)"></span></span>
+        <span class="small" style="width:92px;text-align:right">${meTot ? `${m}%` : "–"} <span class="muted">/ ${r}%</span></span></span></li>`;
+  }).join("");
+  const lu = tfBestLineup(mine);
+  const starterIds = new Set(lu.slots.filter((x) => x.a).map((x) => x.a.id));
+  const onStarters = mine.filter((a) => starterIds.has(a.id)).reduce((t, a) => t + a.paid, 0);
+  const stars = mine.filter((a) => a.kind === "player" && a.paid >= 100);
+  const qbs = mine.filter((a) => a.pos === "QB").length;
+  const checks = meTot ? [
+    [onStarters >= meTot * 0.8, `${pct(onStarters, meTot)}% of your planned money is on starters (aim for 85-90%).`],
+    [stars.length <= 2, stars.length ? `${stars.length} star${stars.length > 1 ? "s" : ""} at $100+ (${stars.map((a) => esc(a.name)).join(", ")}). One hero plus mid-priced value fits a deep 14-team roster best.` : "No $100+ star yet. That's fine for a value build, but you'll need to win several $40-80 players."],
+    [qbs >= 3, `${qbs} QB${qbs === 1 ? "" : "s"} planned. Superflex wants 3 (two starters plus bye cover).`],
+    [lu.slots.every((x) => x.a), `${lu.slots.filter((x) => x.a).length} of 11 starting slots planned.`],
+  ].map(([ok, t]) => `<li><span>${ok ? `<span class="up">✓</span>` : `<span class="down">!</span>`} ${t}</span></li>`).join("") : "";
+
+  // 2. Tiers by position: what's left, the live price range, your targets in each, cliffs.
+  const tierNames = TF_TIERS.map(([, t]) => t).filter((t) => t !== "Dart");
+  const tierRows = ["QB", "RB", "WR", "TE", "PICK"].map((p) => {
+    const cells = tierNames.map((t) => {
+      const all = lots.filter((a) => a.pos === p && a.tier === t);
+      if (!all.length) return "";
+      const left = all.filter((a) => !L.sold.has(a.id)), prices = left.map(live);
+      const mineIn = all.filter((a) => targeted.has(a.id) || won.some((w) => w.id === a.id));
+      const cliff = left.length && left.length <= 2 && all.length > 2;
+      return `<li><span><b>${t}</b> <span class="${cliff ? "down" : "muted"}">${left.length} of ${all.length} left${cliff ? " · tier cliff" : ""}</span>${mineIn.length ? `<br><span class="small">★ ${mineIn.map((a) => esc(a.name)).join(", ")}</span>` : ""}</span>
+        <span class="small">${prices.length ? `${tfMoney(Math.min(...prices))}-${tfMoney(Math.max(...prices))}` : "gone"}</span></li>`;
+    }).join("");
+    return `<div class="card"><h4 style="margin:0 0 4px"><span class="pos pos-${p}">${p === "PICK" ? "Picks" : p}</span></h4><ul>${cells}</ul></div>`;
+  }).join("");
+
+  // 3. Pivot map: if a target goes past your max, the next players like him.
+  const pivots = counted.slice().sort((x, y) => (y.t.max || live(y.a)) - (x.t.max || live(x.a))).slice(0, 12).map(({ t, a }) => {
+    const mx = t.max || live(a);
+    const alts = A.all.filter((b) => b.pos === a.pos && b.id !== a.id && !L.sold.has(b.id) && !avoid.has(b.id) && !targeted.has(b.id) && (b.avail ?? 1) >= 0.85
+      && live(b) <= mx * 1.05 && live(b) >= Math.max(1, mx * 0.4))
+      .sort((x, y) => (y.kind === "pick" ? y.fair - live(y) : (y.ppg || 0) * 6 + y.edge) - (x.kind === "pick" ? x.fair - live(x) : (x.ppg || 0) * 6 + x.edge)).slice(0, 3);
+    const backups = tg.filter((x) => x.t.tier === "backup" && x.a.pos === a.pos && live(x.a) <= mx * 1.5).map((x) => x.a);
+    const list = backups.concat(alts.filter((b) => !backups.some((k) => k.id === b.id))).slice(0, 3);
+    return `<li style="flex-wrap:wrap;gap:2px 8px"><span style="white-space:nowrap"><span class="pos pos-${a.pos}">${a.pos === "PICK" ? "K" : a.pos}</span> <b>${esc(a.name)}</b> <span class="muted">past ${tfMoney(mx)} →</span></span>
+      <span class="small">${list.map((b) => `${esc(b.name)} <span class="muted">~${tfMoney(live(b))}${b.ppg ? ` · ${b.ppg.toFixed(1)}` : ""}</span>`).join(" · ") || `<span class="muted">nothing close left</span>`}</span></li>`;
+  }).join("");
+
+  // 4. Nominations: drain money early with players the room overrates; your cheap targets late.
+  const drain = lots.filter((a) => !L.sold.has(a.id) && !targeted.has(a.id) && a.base >= 35 && a.edge < 0)
+    .sort((x, y) => x.edge - y.edge || y.base - x.base).slice(0, 8);
+  const late = counted.filter((x) => live(x.a) <= 30).map((x) => x.a).sort((x, y) => live(x) - live(y)).slice(0, 8);
+  const nomItem = (a, note) => `<li><span><span class="pos pos-${a.pos}">${a.pos === "PICK" ? "K" : a.pos}</span> ${esc(a.name)}</span><span class="small muted">${note}</span></li>`;
+
+  // 5. Money watch: who can outbid you on your biggest targets.
+  const big = counted.slice().sort((x, y) => (y.t.max || live(y.a)) - (x.t.max || live(x.a))).slice(0, 3);
+  const rivals = teams.filter((t) => !me || t.i !== me.i);
+  const watch = big.map(({ t, a }) => {
+    const mx = t.max || live(a), can = rivals.filter((r) => r.maxBid > mx);
+    return `<li style="flex-wrap:wrap;gap:2px 8px"><span><b>${esc(a.name)}</b> <span class="muted">your max ${tfMoney(mx)}</span></span><span class="small">${can.length} of ${rivals.length} teams can go higher</span></li>`;
+  }).join("");
+  const wallets = rivals.slice().sort((x, y) => y.maxBid - x.maxBid).slice(0, 4).map((t) => `${esc(t.name)} ${tfMoney(Math.max(0, t.maxBid))}`).join(" · ");
+
+  // 6. Villains comps: the 2027 picks then vs now, and the players whose price moved most.
+  const vPicks = A.all.filter((a) => a.kind === "pick" && a.vil && a.overall <= 20).sort((x, y) => x.overall - y.overall).map((a) =>
+    `<li><span><b>${a.name.replace(/^2027 | pick$/g, "")}</b> <span class="muted small">paid $${a.vil.paid} of $1,000</span></span><span class="small">${tfMoney(a.vil.then)} → <b>${tfMoney(a.vil.now)}</b> <span class="up">+${Math.round((a.vil.now / a.vil.then - 1) * 100)}%</span> · plan ${tfMoney(a.base)}</span></li>`).join("");
+  const movers = A.all.filter((a) => a.kind === "player" && a.vil && a.vil.paid >= 30);
+  const mv = (xs) => xs.map((a) => `<li><span><span class="pos pos-${a.pos}">${a.pos}</span> ${esc(a.name)} <span class="muted small">paid $${a.vil.paid}</span></span><span class="small">${tfMoney(a.vil.then)} → <b>${tfMoney(a.vil.now)}</b> <span class="${a.vil.ratio >= 1 ? "up" : "down"}">${a.vil.ratio >= 1 ? "+" : "−"}${Math.abs(Math.round((Math.pow(a.vil.ratio, TF_VILLAINS.exp) - 1) * 100))}%</span> · plan ${tfMoney(a.base)}</span></li>`).join("");
+  const up = mv(movers.slice().sort((x, y) => y.vil.ratio - x.vil.ratio).slice(0, 8)), down = mv(movers.slice().sort((x, y) => x.vil.ratio - y.vil.ratio).slice(0, 8));
+  const plan = tg.map((x) => `${x.a.kind === "pick" ? x.a.name.replace(/^2027 | pick$/g, "") : x.a.name}, ${x.t.max || live(x.a)}, ${x.t.tier || "want"}`).join("\n");
+  const rules = TF_WAR_RULES.map(([h, b]) => `<li style="display:block"><b>${h}.</b> <span class="muted">${b}</span></li>`).join("");
+  return `
+  <div class="card" id="tf-war" style="margin:12px 0">
+    <h3 style="margin-top:0">War room</h3>
+    <p class="muted">The game plan for this auction: one star (a hero) plus mid-priced value, built to win in 2027 and stay young. The research and the Boneyard auction both say a deep 14-team superflex roster punishes stars-and-scrubs: the $1 bench here starts nobody, and with 28 QBs starting, a QB you can't afford is a zero. Everything below reprices as you star targets and log sales.</p>
+    <div class="grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+      <div><h4 style="margin:4px 0">Budget split <span class="muted small">you (green) / room (grey), % of $${TF.budget}</span></h4><ul>${splitRows}</ul>
+        ${meTot ? `<p class="small muted" style="margin:4px 0">${tfMoney(meTot)} planned on ${mine.length} players and picks${won.length ? `, ${won.length} already won` : ""}.</p><ul>${checks}</ul>` : `<p class="muted small">Star some targets in the Draft planner and your split shows up here.</p>`}</div>
+      <div><h4 style="margin:4px 0">Money watch</h4>
+        ${watch ? `<ul>${watch}</ul>` : `<p class="muted small">Your three biggest targets show here with how many teams can still outbid you.</p>`}
+        <p class="small muted">Biggest wallets now: ${wallets}. ${s.sales.length ? `Unsold prices are running ${Math.round((L.factor - 1) * 100)}% against plan.` : `Before the first sale every team can bid up to ${tfMoney(TF.budget - TF_SPOTS + 1)}.`}</p></div>
+    </div>
+    <details open><summary><b>Tiers by position</b> <span class="muted small">what's left, live price range, your targets (★), and tier cliffs</span></summary>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px">${tierRows}</div></details>
+    <details ${pivots ? "open" : ""}><summary><b>Pivot map</b> <span class="muted small">if a target goes past your max, chase these next</span></summary>
+      ${pivots ? `<ul>${pivots}</ul><p class="muted small">Your Backups at that position come first, then the best healthy players at or under your max, by projected 2027 points and edge.</p>` : `<p class="muted small">Star targets with a max bid and each one gets its fallbacks here.</p>`}</details>
+    <details><summary><b>Nomination plan</b></summary>
+      <p class="small muted" style="margin:6px 0 2px">Early, to drain money: players you don't want that the room overrates (Plan $ above Fair $). Bid them only up to Fair $, so any bargain lands with you.</p>
+      <ul>${drain.map((a) => nomItem(a, `plan ${tfMoney(a.base)} · fair ${tfMoney(a.fair)}`)).join("") || `<li class="muted">none left</li>`}</ul>
+      <p class="small muted" style="margin:8px 0 2px">Late, once the top tiers are gone and money is tight: your own cheaper targets.</p>
+      <ul>${late.map((a) => nomItem(a, `~${tfMoney(live(a))}`)).join("") || `<li class="muted">star some $30-and-under targets</li>`}</ul>
+      <p class="small muted">Your star targets: let someone else nominate them when you can, or put them up when two big wallets are tied up on other lots.</p></details>
+    <details><summary><b>Villains comps</b> <span class="muted small">a 14-team $1,000 startup auction from September, moved to today</span></summary>
+      <p class="small muted">Dynasty Villains ran the same kind of startup in September: 14 teams, superflex, and 56 kickers standing in for the 2027 picks. Its prices are halved to TF's $500, then moved by how each player's or pick's market value changed from late August to now (DynastyProcess). Arrows read "TF price then → TF price today". The kickers are matched to picks by price, highest = 1.01, since the board doesn't say which was which. Plan $ blends these in (${Math.round(TF_VILLAINS.pickWeight * 100)}% for picks, ${Math.round(TF_VILLAINS.playerWeight * 100)}% for players), and its price-by-rank shape gets ${Math.round(TF_VILLAINS.curveWeight * 100)}% of the curve.</p>
+      <p class="small" style="margin:6px 0 2px"><b>2027 picks: then and now.</b> <span class="muted">Every 2027 pick gained market value since August as the class came into focus: 1sts about +15-20%, 2nds and 3rds about +25% in price terms.</span></p>
+      <ul>${vPicks}</ul>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
+        <div><p class="small" style="margin:6px 0 2px"><b>Risers since September</b></p><ul>${up}</ul></div>
+        <div><p class="small" style="margin:6px 0 2px"><b>Fallers since September</b></p><ul>${down}</ul></div></div></details>
+    <details><summary><b>Rules of thumb</b> <span class="muted small">from the research</span></summary><ul>${rules}</ul>
+      <p class="small muted">Sources: <a href="https://dynastyleaguefootball.com/2019/05/24/salary-cap-confidential-startup-auction-strategies/" target="_blank" rel="noopener">Dynasty League Football</a>, <a href="https://www.legendaryupside.com/a-legendary-dynasty-auction-draft-and-strategy/" target="_blank" rel="noopener">Legendary Upside</a>, <a href="https://fantasy.fangraphs.com/thinking-about-auctions-fast-and-slow-strategy" target="_blank" rel="noopener">FanGraphs</a>, <a href="https://www.thefantasyfootballers.com/analysis/superflex-auction-draft-roster-construction-strategies-fantasy-football/" target="_blank" rel="noopener">Fantasy Footballers</a>, <a href="https://www.fantasylife.com/articles/fantasy/auction-fantasy-football-strategy-budgeting-your-draft" target="_blank" rel="noopener">Fantasy Life</a>, plus The Boneyard's $500 startup.</p></details>
+    <details><summary><b>Load or copy a plan</b> <span class="muted small">move your targets between your phone and computer</span></summary>
+      <p class="small muted">One per line: player or pick, max bid, priority (must, want or backup). Example: <code>Jaxon Smith-Njigba, 130, must</code> or <code>1.02, 62, backup</code>.</p>
+      <textarea id="tf-plan-box" rows="6" style="width:100%">${esc(plan)}</textarea>
+      <div class="toolbar"><button id="tf-plan-load" class="chip active">Load as my targets</button><button id="tf-plan-copy" class="chip">Copy</button><span id="tf-plan-msg" class="muted small">${esc(tfView.planMsg || "")}</span></div></details>
+  </div>`;
+}
+
+function tfWarBind(A, save) {
+  const load = $("#tf-plan-load");
+  if (!load) return;
+  load.onclick = () => {
+    const { got, miss } = tfParsePlan(A, $("#tf-plan-box").value);
+    if (!got.length) { $("#tf-plan-msg").textContent = "No players found in that list."; return; }
+    tfView.planMsg = `Loaded ${got.length} target${got.length === 1 ? "" : "s"}.${miss.length ? ` Couldn't find: ${miss.join(", ")}.` : ""}`;
+    save((x) => {
+      const ids = new Set(got.map((g) => g.id));
+      x.targets = got.map((g) => ({ id: g.id, max: g.max || Math.max(1, Math.round(A.byId.get(g.id).base)), tier: g.tier }));
+      x.avoid = (x.avoid || []).filter((id) => !ids.has(id));
+    });
+  };
+  $("#tf-plan-copy").onclick = async () => {
+    const box = $("#tf-plan-box");
+    try { await navigator.clipboard.writeText(box.value); $("#tf-plan-msg").textContent = "Copied. Paste it into Load or copy a plan on your other device."; }
+    catch { box.select(); $("#tf-plan-msg").textContent = "Select the text and copy it."; }
+  };
 }
 
 // ---------- Planner: targets, budget and lineups that adapt to the sales log ----------
@@ -767,6 +988,7 @@ async function renderAuction() {
       ${mine ? `<div><label>Your max bid</label><b>${tfMoney(Math.max(0, mine.maxBid))}</b></div>` : ""}
     </div>
 
+    ${tfWarRoom(s, A, teams, L)}
     ${tfRoomRead(s, A, teams, L)}
     ${tfDesk(s, A, teams, L)}
     ${tfPlanner(s, A, teams, L)}
@@ -814,7 +1036,7 @@ async function renderAuction() {
       <th class="num" title="What the room is expected to pay">Plan $</th><th class="num" title="What it is worth in this league by our engine, on the same price curve">Fair $</th><th class="num" title="Fair $ minus Plan $: plus means a likely bargain">Edge</th><th class="num" title="Planned price rescaled to the money teams have left">Live $</th><th>Winner</th></tr></thead>
       <tbody>${rows.map(row).join("")}</tbody></table></div>
     <p class="muted">Value is the engine value for this league's scoring (superflex, TE 1.75 per catch, RB first-down bonus). Each 2027 pick kicker is valued at its slot; 1.01 is Jeremiah Smith.
-      Plan $ is what the room is expected to pay: today's market value (sites average) blended with where the player went in Dynasty Mirage's startup (M = Mirage pick; 30% weight at 25 and under, 10% at 29+, since that startup still had 2026 to win), on the price curve The Boneyard's $500 auction showed, rescaled to ${tfMoney(TF.teams * TF.budget)} over ${A.n} lots, with half of that room's position habits, the TE premium it paid and half the 14-team scarcity. Fair $ is 70% our engine value for this league's scoring and 30% projected 2027 points over a 14-team replacement, on the same curve. Edge is the gap.
+      Plan $ is what the room is expected to pay: today's market value (sites average) blended with where the player went in Dynasty Mirage's startup (M = Mirage pick; 30% weight at 25 and under, 10% at 29+, since that startup still had 2026 to win), on the price curve The Boneyard's $500 and Dynasty Villains' $1,000 auctions showed (plus 20% of what each player and 35% of what each pick went for in Villains, moved to today's value; see Villains comps), rescaled to ${tfMoney(TF.teams * TF.budget)} over ${A.n} lots, with half of that room's position habits, the TE premium it paid and half the 14-team scarcity. Fair $ is 70% our engine value for this league's scoring and 30% projected 2027 points over a 14-team replacement, on the same curve. Edge is the gap.
       Live $ rescales what's left to the money still out there${mine ? `; red means it's over your max bid` : ""}. Use it as a guide to where the room is, not a promise of what a player will go for.</p>
     <div class="toolbar"><button id="tf-copy" class="chip">Copy log</button><button id="tf-import" class="chip">Import log</button><button id="tf-reset" class="chip">Clear log</button><span id="tf-io" class="muted"></span></div>
     <textarea id="tf-io-box" rows="3" style="width:100%" class="hidden" placeholder="Paste a copied log here, then press Import log again"></textarea>`;
@@ -879,6 +1101,7 @@ async function renderAuction() {
   el.querySelectorAll(".tf-xdel").forEach((b) => (b.onclick = () => save((x) => { x.avoid = (x.avoid || []).filter((id) => id !== b.dataset.id); })));
   el.querySelectorAll(".tf-tmax").forEach((inp) => inp.addEventListener("change", () => save((x) => { const t = (x.targets || []).find((y) => y.id === inp.dataset.id); if (t) t.max = Math.max(1, Math.round(Number(inp.value)) || 1); })));
   tfDeskBind(el, A, L, save, s);
+  tfWarBind(A, save);
   el.querySelectorAll("[data-strat]").forEach((b) => (b.onclick = () => save((x) => { x.strategy = b.dataset.strat; })));
   el.querySelectorAll("[data-sort]").forEach((b) => (b.onclick = () => { tfView.sort = b.dataset.sort; redraw(); }));
   $("#tf-q").addEventListener("change", (e) => { tfView.q = e.target.value; redraw(); });
