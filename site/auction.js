@@ -120,7 +120,16 @@ const tfTier = (p) => TF_TIERS.find(([min]) => p >= min)[1];
 let tfData = null, tfLoading = null;
 // The league on Sleeper, when the viewer has it: its members fill the team names (in
 // roster order, so slot N is always the same team) and the viewer's own team is marked.
-const tfLeague = { id: null, names: [], me: null, at: 0 };
+const tfLeague = { id: null, names: [], users: [], me: null, at: 0 };
+// Auction money traded before or during the startup, agreed in the league (bylaws: auction $
+// is tradable during the startup). Applied for everyone who opens the tab, on top of any
+// moves logged in this browser. Teams are matched by Sleeper username once they've joined.
+const TF_TRADES = [
+  { date: "2026-12-30", from: "The_MeanMachine", to: "DS107", amount: 40, for: "DS107's 2028 1st" },
+  { date: "2026-12-30", from: "The_MeanMachine", to: "HowieRoseman16", amount: 40, for: "HowieRoseman16's 2028 1st" },
+];
+const tfTradeTeam = (u) => tfLeague.users.indexOf(String(u).toLowerCase());
+const tfOfficialMoves = () => TF_TRADES.map((t) => ({ ...t, fromI: tfTradeTeam(t.from), toI: tfTradeTeam(t.to) }));
 const isTradingFloor = (entry) => /trading\s*floor/i.test(entry?.sleeper?.name || entry?.name || "");
 
 // Called on every league switch: the auction board only shows for The Trading Floor.
@@ -143,16 +152,17 @@ async function tfSyncMembers() {
   try {
     const [users, rosters] = await Promise.all([sleeperGet(`league/${tfLeague.id}/users`), sleeperGet(`league/${tfLeague.id}/rosters`)]);
     const byId = new Map((users || []).map((u) => [u.user_id, u]));
-    const names = [], me = state.user?.user_id;
+    const names = [], logins = [], me = state.user?.user_id;
     let mine = null;
     for (const r of rosters || []) {
       const i = r.roster_id - 1;
       if (i < 0 || i >= TF.teams) continue;
       const u = byId.get(r.owner_id);
       names[i] = u ? (u.metadata?.team_name || u.display_name || "").trim() : "";
+      logins[i] = u ? String(u.display_name || u.username || "").toLowerCase() : "";
       if (me && (r.owner_id === me || (r.co_owners || []).includes(me))) mine = i;
     }
-    Object.assign(tfLeague, { names, me: mine, at: Date.now() });
+    Object.assign(tfLeague, { names, users: logins, me: mine, at: Date.now() });
   } catch (e) { console.error(`trading floor members: ${e.message || e}`); }
 }
 const tfView = { pos: "ALL", q: "", sold: false, sort: "plan", msg: "", pasteMsg: "",
@@ -473,7 +483,9 @@ function tfTeams(s, A) {
     t.spent += x.price;
     (a.kind === "pick" ? t.picks : t.players).push({ ...a, price: x.price });
   });
-  s.moves.forEach((m) => { if (teams[m.from]) teams[m.from].extra -= m.amount; if (teams[m.to]) teams[m.to].extra += m.amount; });
+  const moved = (from, to, amount) => { if (teams[from]) teams[from].extra -= amount; if (teams[to]) teams[to].extra += amount; };
+  tfOfficialMoves().forEach((m) => { if (m.fromI >= 0 && m.toI >= 0) moved(m.fromI, m.toI, m.amount); });
+  s.moves.forEach((m) => moved(m.from, m.to, m.amount));
   teams.forEach((t) => {
     t.left = TF.budget + t.extra - t.spent;
     const kickerUsed = Math.min(TF.kickerSpots, t.picks.length);
@@ -1128,6 +1140,7 @@ async function renderAuction() {
       <span>${tfMoney(x.price)} <span class="${Math.abs(d) < 1 ? "muted" : d > 0 ? "down" : "up"}" title="Against the planned price of ${tfMoney(a.base)}">${d >= 0 ? "+" : "−"}${tfMoney(Math.abs(d))}</span>
       <button class="chip tf-undo" data-k="${x.k}" title="Remove this sale">×</button></span></li>`;
   }).join("");
+  const official = tfOfficialMoves().map((m) => `<li><span>${m.fromI >= 0 ? esc(tfTeamName(s, m.fromI)) : esc(m.from)} → ${m.toI >= 0 ? esc(tfTeamName(s, m.toI)) : esc(m.to)} <span class="muted small">for ${esc(m.for)} · ${esc(m.date)}${m.fromI < 0 || m.toI < 0 ? " · counts once both have joined on Sleeper" : ""}</span></span><span>${tfMoney(m.amount)} <span class="muted small">league</span></span></li>`).join("");
   const moves = s.moves.map((m, k) => `<li><span>${esc(tfTeamName(s, m.from))} → ${esc(tfTeamName(s, m.to))}</span><span>${tfMoney(m.amount)} <button class="chip tf-unmove" data-k="${k}">×</button></span></li>`).join("");
 
   el.innerHTML = `
@@ -1163,7 +1176,8 @@ async function renderAuction() {
       <textarea id="tf-paste" rows="5" style="width:100%"></textarea>
       <div class="toolbar"><button id="tf-paste-go" class="chip">Add these</button><span id="tf-paste-msg" class="muted">${esc(tfView.pasteMsg)}</span></div>
     </details>
-    <details><summary>Auction dollars traded</summary>
+    <details${official ? " open" : ""}><summary>Auction dollars traded${TF_TRADES.length ? ` <span class="muted small">(${TF_TRADES.length} league deal${TF_TRADES.length === 1 ? "" : "s"})</span>` : ""}</summary>
+      ${official ? `<p class="small muted" style="margin:4px 0">Agreed in the league, counted for everyone:</p><ul class="card">${official}</ul>` : ""}
       <div class="toolbar"><select id="tf-from">${teamOpts(0)}</select> sends <input id="tf-amt" type="number" min="1" style="width:70px" placeholder="$" /> to <select id="tf-to">${teamOpts(1)}</select>
         <button id="tf-move" class="chip">Add</button></div>
       ${moves ? `<ul class="card">${moves}</ul>` : ""}
