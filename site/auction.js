@@ -121,6 +121,21 @@ let tfData = null, tfLoading = null;
 // The league on Sleeper, when the viewer has it: its members fill the team names (in
 // roster order, so slot N is always the same team) and the viewer's own team is marked.
 const tfLeague = { id: null, names: [], users: [], me: null, at: 0 };
+// Market anchors for the whole price board (both can be changed in this browser in the war room):
+// - pick28: what a 2028 1st sells for in auction money. Two real deals on 12-30 (DS107's and
+//   HowieRoseman16's 2028 1sts to The_MeanMachine for $40 each). The 2027 picks are scaled so
+//   an average 2028 1st, read off the 2027 1sts by KTC's 2028/2027 pick ratio (0.90 without a
+//   KTC board), lands there.
+// - topShare: the top player's price as a share of a $500 budget. Startup auctions run
+//   top-heavy: Villains' $1,000 room paid 32% for Gibbs, 29% Bowers, 26% Bijan and Chase.
+//   Player prices are reshaped by a power curve so the best one lands there, the rest taper,
+//   and the room still totals $7,000.
+// - tier: the players the room is talking about at that level. League chat 12-30: guesses for
+//   Allen of $111, $125, $160 and $173, and ~$165 for Gibbs and JSN; Allen went for 25% in
+//   Villains. The curve is fitted so the tier's average lands at topShare; each keeps his own
+//   order within it (no flat price). topRange is the low-high read shown beside the top lots.
+const TF_MARKET = { store: "tf-market", pick28: 40, topShare: 0.3, topRange: [0.26, 0.33], ratio28: 0.9, tier: ["Josh Allen", "Jaxon Smith-Njigba", "Jahmyr Gibbs"] };
+function tfMarket() { let m = {}; try { m = JSON.parse(localStorageGet(TF_MARKET.store) || "{}") || {}; } catch {} return { pick28: m.pick28 ?? TF_MARKET.pick28, topShare: m.topShare ?? TF_MARKET.topShare }; }
 // Auction money traded before or during the startup, agreed in the league (bylaws: auction $
 // is tradable during the startup). Applied for everyone who opens the tab, on top of any
 // moves logged in this browser. Teams are matched by Sleeper username once they've joined.
@@ -467,10 +482,52 @@ function tfAssets(d, mirage) {
   all.forEach((a) => { if (a.ktc) { a.ktc.before = a.base; a.base = (1 - a.ktc.w) * a.base + a.ktc.w * a.ktc.price; } });
   const over = all.reduce((t, a) => t + Math.max(0, a.base - 1), 0) || 1;
   all.forEach((a) => { a.base = 1 + (Math.max(0, a.base - 1) * pool) / over; });
+  // Market anchors (TF_MARKET): 2027 picks scaled to the 2028 1st sales, then player prices
+  // reshaped so the top one costs topShare of a budget; players fill the rest of the room.
+  const mset = tfMarket(), market = { ...mset, m: 1, p: 1, ratio: TF_MARKET.ratio28, p28: null };
+  all.forEach((a) => { a.pre = a.base; });
+  const firsts = picks.filter((a) => a.round === 1);
+  const kv = (re) => { const r = kw > 0 ? ktc.rows.filter((x) => x.pos === "PICK" && re.test(x.name)) : []; return r.length ? r.reduce((t, x) => t + x.value, 0) / r.length : 0; };
+  const k27 = kv(/^2027 (Early|Mid|Late) 1st/), k28 = kv(/^2028 (Early|Mid|Late) 1st/);
+  if (k27 && k28) market.ratio = k28 / k27;
+  if (mset.pick28 > 1 && firsts.length) {
+    const mean27 = firsts.reduce((t, a) => t + a.base, 0) / firsts.length, implied = 1 + (mean27 - 1) * market.ratio;
+    market.m = Math.max(0.5, Math.min(3, (mset.pick28 - 1) / Math.max(0.01, implied - 1)));
+    picks.forEach((a) => { a.base = 1 + (a.base - 1) * market.m; });
+  }
+  // 2028 picks at today's prices (not on the board; for auction-money trades).
+  const g28 = (rd, grp) => {
+    const xs = picks.filter((a) => a.round === rd && (grp === "Early" ? (a.overall - 1) % TF.teams < 4 : grp === "Mid" ? (a.overall - 1) % TF.teams >= 4 && (a.overall - 1) % TF.teams < 10 : (a.overall - 1) % TF.teams >= 10));
+    const mean = xs.reduce((t, a) => t + a.base, 0) / (xs.length || 1), nm = `${grp} ${["1st", "2nd", "3rd", "4th"][rd - 1]}`;
+    const r = kv(new RegExp(`^2028 ${nm}`)) && kv(new RegExp(`^2027 ${nm}`)) ? kv(new RegExp(`^2028 ${nm}`)) / kv(new RegExp(`^2027 ${nm}`)) : market.ratio;
+    return { name: `2028 ${nm}`, price: 1 + (mean - 1) * r };
+  };
+  market.p28 = [1, 2].flatMap((rd) => ["Early", "Mid", "Late"].map((g) => g28(rd, g)));
+  {
+  const pl = all.filter((a) => a.kind === "player"), pickOver = picks.reduce((t, a) => t + Math.max(0, a.base - 1), 0);
+  const room = Math.max(1, pool - pickOver), x = pl.map((a) => Math.max(0, a.base - 1)), top = Math.max(...x, 0);
+  const shaped = (p) => { const sp = x.reduce((t, v) => t + Math.pow(v, p), 0) || 1; return (v) => (Math.pow(v, p) * room) / sp; };
+  const tierI = TF_MARKET.tier.map((n) => pl.findIndex((a) => a.name === n)).filter((i) => i >= 0);
+  const ref = tierI.length ? tierI.map((i) => x[i]) : [top];
+  // Power that puts the tier's average at a given share of a budget.
+  const fit = (share) => {
+    const target = share * TF.budget - 1;
+    if (!(target > 0) || !(top > 0)) return 1;
+    let lo = 0.5, hi = 3;
+    for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2, g = shaped(mid); if (ref.reduce((t, v) => t + g(v), 0) / ref.length < target) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  };
+  market.p = mset.topShare > 0 ? fit(mset.topShare) : 1;
+  const y = x.map(shaped(market.p));
+  const [rl, rh] = TF_MARKET.topRange.map((r) => shaped(fit(r)));
+  market.tier = tierI.map((i) => pl[i].name);
+  pl.forEach((a, i) => { if (y[i] >= 40) a.range = [1 + Math.min(rl(x[i]), rh(x[i])), 1 + Math.max(rl(x[i]), rh(x[i]))]; });
+  pl.forEach((a, i) => { a.base = 1 + y[i]; });
+  }
   const repl = price("fairScore", "fair");
   all.sort((a, b) => b.base - a.base || b.value - a.value);
   all.forEach((a, i) => { a.rank = i + 1; a.edge = a.fair - a.base; a.tier = tfTier(a.base); });
-  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take, ktc: kw > 0 ? { date: ktc.date, weight: kw, rows: ktc.rows.length } : null, ktcStale: !!ktc && kw === 0,
+  return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take, market, ktc: kw > 0 ? { date: ktc.date, weight: kw, rows: ktc.rows.length } : null, ktcStale: !!ktc && kw === 0,
     devy: devyFit && dw > 0 ? { date: devy.date, weight: dw, ...devyFit } : null, devyStale: !!devy && dw === 0 };
 }
 
@@ -669,9 +726,13 @@ function tfWarRoom(s, A, teams, L) {
   }).join("");
 
   // 4. Nominations: drain money early with players the room overrates; your cheap targets late.
-  const drain = lots.filter((a) => !L.sold.has(a.id) && !targeted.has(a.id) && a.base >= 35 && a.edge < 0)
+  // Pick kickers sell in order (the first kicker nominated is the 1.01, then the 1.02...), so the
+  // only pick you can put up is the next one.
+  const nextPick = lots.filter((a) => a.kind === "pick" && !L.sold.has(a.id)).sort((x, y) => x.overall - y.overall)[0];
+  const nominable = (a) => a.kind !== "pick" || (nextPick && a.id === nextPick.id);
+  const drain = lots.filter((a) => nominable(a) && !L.sold.has(a.id) && !targeted.has(a.id) && a.base >= 35 && a.edge < 0)
     .sort((x, y) => x.edge - y.edge || y.base - x.base).slice(0, 8);
-  const late = counted.filter((x) => live(x.a) <= 30).map((x) => x.a).sort((x, y) => live(x) - live(y)).slice(0, 8);
+  const late = counted.filter((x) => live(x.a) <= 30 && nominable(x.a)).map((x) => x.a).sort((x, y) => live(x) - live(y)).slice(0, 8);
   const nomItem = (a, note) => `<li><span><span class="pos pos-${a.pos}">${a.pos === "PICK" ? "K" : a.pos}</span> ${esc(a.name)}</span><span class="small muted">${note}</span></li>`;
 
   // 5. Money watch: who can outbid you on your biggest targets.
@@ -711,7 +772,8 @@ function tfWarRoom(s, A, teams, L) {
       <ul>${drain.map((a) => nomItem(a, `plan ${tfMoney(a.base)} · fair ${tfMoney(a.fair)}`)).join("") || `<li class="muted">none left</li>`}</ul>
       <p class="small muted" style="margin:8px 0 2px">Late, once the top tiers are gone and money is tight: your own cheaper targets.</p>
       <ul>${late.map((a) => nomItem(a, `~${tfMoney(live(a))}`)).join("") || `<li class="muted">star some $30-and-under targets</li>`}</ul>
-      <p class="small muted">Your star targets: let someone else nominate them when you can, or put them up when two big wallets are tied up on other lots.</p></details>
+      <p class="small muted">Your star targets: let someone else nominate them when you can, or put them up when two big wallets are tied up on other lots.</p>
+      <p class="small muted">Pick kickers sell in order: the first kicker nominated is the 1.01, the next the 1.02, and so on${nextPick ? `, so the next kicker up is the <b>${esc(nextPick.name.replace(/^2027 | pick$/g, ""))}</b> (~${tfMoney(live(nextPick))})` : ""}. To land a pick you want, nominate kickers until it's next, or wait for others to.</p></details>
     <details><summary><b>Villains comps</b> <span class="muted small">a 14-team $1,000 startup auction from September, moved to today</span></summary>
       <p class="small muted">Dynasty Villains ran the same kind of startup in September: 14 teams, superflex, and 56 kickers standing in for the 2027 picks. Its prices are halved to TF's $500, adjusted for scoring (Villains is full PPR with RBs at 1.25 and TEs at 2.0 per catch and no first-down bonus, so each player moves by his points here against his points there), then moved by how each player's or pick's market value changed from late August to now (DynastyProcess). Arrows read "TF price then → TF price today". The kickers are matched to picks by price, highest = 1.01, since the board doesn't say which was which. Plan $ blends these in (${Math.round(TF_VILLAINS.pickWeight * 100)}% for picks, ${Math.round(TF_VILLAINS.playerWeight * 100)}% for players), and its price-by-rank shape gets ${Math.round(TF_VILLAINS.curveWeight * 100)}% of the curve.</p>
       <p class="small" style="margin:6px 0 2px"><b>2027 picks: then and now.</b> <span class="muted">Every 2027 pick gained market value since August as the class came into focus: 1sts about +15-20%, 2nds and 3rds about +25% in price terms.</span></p>
@@ -721,12 +783,28 @@ function tfWarRoom(s, A, teams, L) {
         <div><p class="small" style="margin:6px 0 2px"><b>Fallers since September</b></p><ul>${down}</ul></div></div></details>
     <details><summary><b>Rules of thumb</b> <span class="muted small">from the research</span></summary><ul>${rules}</ul>
       <p class="small muted">Sources: <a href="https://dynastyleaguefootball.com/2019/05/24/salary-cap-confidential-startup-auction-strategies/" target="_blank" rel="noopener">Dynasty League Football</a>, <a href="https://www.legendaryupside.com/a-legendary-dynasty-auction-draft-and-strategy/" target="_blank" rel="noopener">Legendary Upside</a>, <a href="https://fantasy.fangraphs.com/thinking-about-auctions-fast-and-slow-strategy" target="_blank" rel="noopener">FanGraphs</a>, <a href="https://www.thefantasyfootballers.com/analysis/superflex-auction-draft-roster-construction-strategies-fantasy-football/" target="_blank" rel="noopener">Fantasy Footballers</a>, <a href="https://www.fantasylife.com/articles/fantasy/auction-fantasy-football-strategy-budgeting-your-draft" target="_blank" rel="noopener">Fantasy Life</a>, plus The Boneyard's $500 startup.</p></details>
+    ${tfMarketSection(A)}
     ${tfKtcSection(A)}
     <details><summary><b>Load or copy a plan</b> <span class="muted small">move your targets between your phone and computer</span></summary>
       <p class="small muted">One per line: player or pick, max bid, priority (must, want or backup). Example: <code>Jaxon Smith-Njigba, 130, must</code> or <code>1.02, 62, backup</code>.</p>
       <textarea id="tf-plan-box" rows="6" style="width:100%">${esc(plan)}</textarea>
       <div class="toolbar"><button id="tf-plan-load" class="chip active">Load as my targets</button><button id="tf-plan-copy" class="chip">Copy</button><span id="tf-plan-msg" class="muted small">${esc(tfView.planMsg || "")}</span></div></details>
   </div>`;
+}
+
+function tfMarketSection(A) {
+  const m = A.market;
+  const top = A.all.filter((a) => a.kind === "player").sort((x, y) => y.base - x.base).slice(0, 12)
+    .map((a) => `<li><span><span class="pos pos-${a.pos}">${a.pos}</span> ${esc(a.name)}</span><span class="small">likely <b>${tfMoney(a.base)}</b> (${Math.round((a.base / TF.budget) * 100)}%)${a.range ? ` · range ${tfMoney(a.range[0])}-${tfMoney(a.range[1])}` : ""} · was ${tfMoney(a.pre)}</span></li>`).join("");
+  const p28 = (m.p28 || []).map((x) => `<li><span>${x.name}</span><span class="small"><b>${tfMoney(x.price)}</b></span></li>`).join("");
+  return `<details><summary><b>Market anchors</b> <span class="muted small">top player ${Math.round(m.topShare * 1000) / 10}% of a budget · 2028 1st ${tfMoney(m.pick28)}</span></summary>
+      <p class="small muted">Two things the room has told us. A 2028 1st has sold for $${m.pick28} of auction money, so the 2027 picks are scaled until an average 2028 1st (read off the 2027 1sts at ${Math.round(m.ratio * 100)}% of their value, from KTC's pick values when that board is in) costs that: picks ×${m.m.toFixed(2)}. And startup auctions run top-heavy (Villains: Gibbs 32% of a budget, Bowers 29%, Bijan and Chase 26%), so player prices are reshaped by a power curve (${m.p.toFixed(2)}) until ${m.tier && m.tier.length ? `the top tier (${m.tier.map(esc).join(", ")}) averages` : "the best player costs"} ${Math.round(m.topShare * 1000) / 10}% of $${TF.budget} ($${Math.round(m.topShare * TF.budget)}), each in his own order; the range reads the room from ${TF_MARKET.topRange[0] * 100}% (Villains-like) to ${TF_MARKET.topRange[1] * 100}% (the league chat's high guesses). The rest taper and the room still totals $${(TF.teams * TF.budget).toLocaleString()}, so mid-priced players come down.</p>
+      <div class="toolbar"><label class="small">Top player % <input id="tf-mk-top" type="number" step="0.5" min="0" max="45" value="${Math.round(m.topShare * 1000) / 10}" style="width:64px"></label>
+        <label class="small">2028 1st $ <input id="tf-mk-p28" type="number" step="1" min="0" value="${m.pick28}" style="width:64px"></label>
+        <button id="tf-mk-save" class="chip active">Use these</button><button id="tf-mk-reset" class="chip">Defaults (${TF_MARKET.topShare * 100}%, $${TF_MARKET.pick28})</button></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
+        <div><p class="small" style="margin:6px 0 2px"><b>Top 12 players</b> <span class="muted">share of a $${TF.budget} budget</span></p><ul>${top}</ul></div>
+        <div><p class="small" style="margin:6px 0 2px"><b>2028 picks at today's prices</b> <span class="muted">for auction-money trades</span></p><ul>${p28}</ul></div></div></details>`;
 }
 
 function tfKtcSection(A) {
@@ -755,6 +833,14 @@ function tfKtcSection(A) {
 }
 
 function tfWarBind(A, save) {
+  const mks = $("#tf-mk-save");
+  if (mks) mks.onclick = () => {
+    const top = Number($("#tf-mk-top").value), p28 = Number($("#tf-mk-p28").value);
+    localStorageSet(TF_MARKET.store, JSON.stringify({ topShare: top >= 0 ? top / 100 : TF_MARKET.topShare, pick28: p28 >= 0 ? p28 : TF_MARKET.pick28 }));
+    save(() => {});
+  };
+  const mkr = $("#tf-mk-reset");
+  if (mkr) mkr.onclick = () => { localStorageSet(TF_MARKET.store, ""); save(() => {}); };
   const kl = $("#tf-ktc-load");
   if (kl) kl.onclick = () => {
     const rows = tfKtcParse($("#tf-ktc-box").value);
