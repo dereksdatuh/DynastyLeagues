@@ -74,6 +74,13 @@ let tfMirage = null;
 // browser only, never in the repo. It counts TF_KTC.weight of Plan $ the day it's pasted,
 // fading to nothing after TF_KTC.days, so an old paste can't go stale in the prices.
 const TF_KTC = { store: "tf-ktc-board", devyStore: "tf-ktc-devy", weight: 0.4, days: 30, devyGamma: 0.67 };
+// KTC base (12-31, Derek): with a KTC board pasted (under 30 days old), KTC's values set every
+// price instead of counting 40%. A 2028 Mid 1st sells for $40 of auction money (two sold for
+// $40 on 12-30), and the curve is price = 1 + c * (value - floor)^k, solved so that:
+//   the anchor pick costs $40, the top tier (TF_MARKET) averages topShare of a budget, and the
+//   336 lots add up to the room's $7,000. The floor sends the deep lots to $1-3, as in both
+//   past auctions. te: TF's TE scoring (1.75 a catch) on KTC's standard board.
+const TF_KTC_BASE = { anchor: "2028 Mid 1st", price: 40, te: 1.1 };
 const tfKtcKey = (n) => String(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
 function tfKtcLoad(key = TF_KTC.store) { try { const k = JSON.parse(localStorageGet(key) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
 function tfKtcWeight(k, now = Date.now()) {
@@ -482,7 +489,8 @@ function tfAssets(d, mirage) {
       picks.forEach((a) => {
         const r = cls[a.overall - 1];
         if (!r) return;
-        a.ktc = { value: r.value, price: toPrice(refV * Math.pow(r.value / v1, gamma)), w: dw, prospect: r.name, ppos: r.pos };
+        a.devyV = refV * Math.pow(r.value / v1, gamma);
+        a.ktc = { value: r.value, price: toPrice(a.devyV), w: dw, prospect: r.name, ppos: r.pos };
       });
     }
   }
@@ -531,8 +539,54 @@ function tfAssets(d, mirage) {
   pl.forEach((a, i) => { if (y[i] >= 40) a.range = [1 + Math.min(rl(x[i]), rh(x[i])), 1 + Math.max(rl(x[i]), rh(x[i]))]; });
   pl.forEach((a, i) => { a.base = 1 + y[i]; });
   }
+  // KTC base: see TF_KTC_BASE.
+  let kbase = null;
+  const anchorRow = kw > 0 ? ktc.rows.find((r) => r.pos === "PICK" && r.name.startsWith(TF_KTC_BASE.anchor)) : null;
+  if (anchorRow) {
+    const A0 = anchorRow.value, kvOf = new Map();
+    // Matched players: KTC value (TEs adjusted to TF scoring). Unmatched: read off the matched
+    // players' old price -> value order. Picks: the devy class value, else KTC's Early/Mid/Late.
+    const mp = players.filter((a) => a.ktc && a.ktc.value > 0).map((a) => [a.base, a.ktc.value * (a.pos === "TE" ? TF_KTC_BASE.te : 1)]).sort((x, y) => y[0] - x[0]);
+    const vByPrice = (b) => { for (let i = 0; i < mp.length; i++) if (b >= mp[i][0]) return i ? mp[i][1] + ((mp[i - 1][1] - mp[i][1]) * (b - mp[i][0])) / Math.max(1e-9, mp[i - 1][0] - mp[i][0]) : mp[0][1]; return mp.length ? mp[mp.length - 1][1] * (b / mp[mp.length - 1][0]) : 0; };
+    const vs27 = new Map(ktc.rows.filter((r) => r.pos === "PICK").map((r) => [r.name.replace(/^2027 /, ""), r.value]));
+    const grpName = (a) => `${(a.overall - 1) % TF.teams < 4 ? "Early" : (a.overall - 1) % TF.teams < 10 ? "Mid" : "Late"} ${["1st", "2nd", "3rd", "4th"][a.round - 1]}`;
+    all.forEach((a) => {
+      let v;
+      if (a.kind === "pick") v = a.devyV || vs27.get(grpName(a)) || vByPrice(a.base);
+      else v = a.ktc && a.ktc.value > 0 ? a.ktc.value * (a.pos === "TE" ? TF_KTC_BASE.te : 1) : vByPrice(a.base);
+      kvOf.set(a.id, Math.max(0, v || 0));
+    });
+    const onBoard = new Set(picks.map((a) => a.id).concat(players.slice().sort((x, y) => kvOf.get(y.id) - kvOf.get(x.id)).slice(0, Math.max(0, n - picks.length)).map((a) => a.id)));
+    const board = all.filter((a) => onBoard.has(a.id)), tierA = TF_MARKET.tier.map((nm) => players.find((a) => a.name === nm)).filter(Boolean);
+    const anchorP = mset.pick28 > 1 ? mset.pick28 : TF_KTC_BASE.price;
+    const curve = (f, k) => { const c = (anchorP - 1) / Math.pow(Math.max(1, A0 - f), k); return (v) => 1 + c * Math.pow(Math.max(0, v - f), k); };
+    // For a floor, the power that puts the tier's average at the share.
+    const kFor = (f, share) => { let lo = 0.3, hi = 6; for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2, g = curve(f, mid); if (tierA.reduce((t, a) => t + g(kvOf.get(a.id)), 0) / (tierA.length || 1) < share * TF.budget) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+    const room = TF.teams * TF.budget;
+    const solve = (share) => {
+      let lo = 0, hi = A0 * 0.98, f = 0, k = kFor(0, share);
+      const total = (ff) => { const kk = kFor(ff, share), g = curve(ff, kk); return [board.reduce((t, a) => t + g(kvOf.get(a.id)), 0), kk]; };
+      if (total(0)[0] <= room) return { f: 0, k, fits: total(0)[0] };
+      for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2, [tot, kk] = total(mid); if (tot > room) lo = mid; else hi = mid; f = mid; k = kk; }
+      return { f, k, fits: total(f)[0] };
+    };
+    const sv = solve(mset.topShare > 0 ? mset.topShare : 0.31), g = curve(sv.f, sv.k);
+    const [gl, gh] = TF_MARKET.topRange.map((r) => { const x = solve(r); return curve(x.f, x.k); });
+    all.forEach((a) => {
+      const v = kvOf.get(a.id);
+      a.preKtcBase = a.base;
+      a.base = onBoard.has(a.id) ? g(v) : 1;
+      a.onBoard = onBoard.has(a.id);
+      a.kv = v;
+      a.range = a.kind === "player" && a.base >= 40 ? [Math.min(gl(v), gh(v)), Math.max(gl(v), gh(v))] : null;
+    });
+    kbase = { anchor: TF_KTC_BASE.anchor, anchorValue: A0, price: anchorP, floor: Math.round(sv.f), k: Math.round(sv.k * 100) / 100, total: Math.round(sv.fits) };
+    market.kbase = kbase;
+    market.p28 = ["Early", "Mid", "Late"].flatMap((gname) => ["1st", "2nd"].map((rd) => { const r = ktc.rows.find((x) => x.pos === "PICK" && x.name.startsWith(`2028 ${gname} ${rd}`)); return r ? { name: `2028 ${gname} ${rd}`, price: g(r.value) } : null; })).filter(Boolean)
+      .sort((x, y) => (x.name.includes("1st") ? 0 : 1) - (y.name.includes("1st") ? 0 : 1));
+  }
   const repl = price("fairScore", "fair");
-  all.sort((a, b) => b.base - a.base || b.value - a.value);
+  all.sort((a, b) => b.base - a.base || (b.onBoard ? 1 : 0) - (a.onBoard ? 1 : 0) || b.value - a.value);
   all.forEach((a, i) => { a.rank = i + 1; a.edge = a.fair - a.base; a.tier = tfTier(a.base); });
   return { all, byId: new Map(all.map((a) => [a.id, a])), repl, n, scar, repl27: S14.repl, take27: S14.take, market, ktc: kw > 0 ? { date: ktc.date, weight: kw, rows: ktc.rows.length } : null, ktcStale: !!ktc && kw === 0,
     devy: devyFit && dw > 0 ? { date: devy.date, weight: dw, ...devyFit } : null, devyStale: !!devy && dw === 0 };
@@ -806,6 +860,7 @@ function tfMarketSection(A) {
   const p28 = (m.p28 || []).map((x) => `<li><span>${x.name}</span><span class="small"><b>${tfMoney(x.price)}</b></span></li>`).join("");
   return `<details><summary><b>Market anchors</b> <span class="muted small">top player ${Math.round(m.topShare * 1000) / 10}% of a budget · 2028 1st ${tfMoney(m.pick28)}</span></summary>
       <p class="small muted">Two things the room has told us. A 2028 1st has sold for $${m.pick28} of auction money, so the 2027 picks are scaled until an average 2028 1st (read off the 2027 1sts at ${Math.round(m.ratio * 100)}% of their value, from KTC's pick values when that board is in) costs that: picks ×${m.m.toFixed(2)}. And startup auctions run top-heavy (Villains: Gibbs 32% of a budget, Bowers 29%, Bijan and Chase 26%), so player prices are reshaped by a power curve (${m.p.toFixed(2)}) until ${m.tier && m.tier.length ? `the top tier (${m.tier.map(esc).join(", ")}) averages` : "the best player costs"} ${Math.round(m.topShare * 1000) / 10}% of $${TF.budget} ($${Math.round(m.topShare * TF.budget)}), each in his own order; the range reads the room from ${TF_MARKET.topRange[0] * 100}% (Villains-like) to ${TF_MARKET.topRange[1] * 100}% (the league chat's high guesses). The rest taper and the room still totals $${(TF.teams * TF.budget).toLocaleString()}, so mid-priced players come down.</p>
+      ${m.kbase ? `<p class="small"><b>KTC base is on</b> (your pasted KTC board sets every price): a ${m.kbase.anchor} (KTC ${m.kbase.anchorValue}) costs ${tfMoney(m.kbase.price)}, and each lot is $1 + c x (KTC value - ${m.kbase.floor})^${m.kbase.k}, solved so the top tier averages ${Math.round(m.topShare * 1000) / 10}% and the 336 lots add to $${m.kbase.total}. Lots under KTC ${m.kbase.floor} go for $1, about half the board, as in the Boneyard and Villains auctions. TEs get ${TF_KTC_BASE.te}x for TF's TE scoring.</p>` : ""}
       <div class="toolbar"><label class="small">Top player % <input id="tf-mk-top" type="number" step="0.5" min="0" max="45" value="${Math.round(m.topShare * 1000) / 10}" style="width:64px"></label>
         <label class="small">2028 1st $ <input id="tf-mk-p28" type="number" step="1" min="0" value="${m.pick28}" style="width:64px"></label>
         <button id="tf-mk-save" class="chip active">Use these</button><button id="tf-mk-reset" class="chip">Defaults (${TF_MARKET.topShare * 100}%, $${TF_MARKET.pick28})</button></div>
