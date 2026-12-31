@@ -94,14 +94,25 @@ const TF_ROOM = { anchor: "2028 Mid 1st", price: 32.5, c: 2.5723, f: 16.48,
   age: [-0.04327, 0.002605], weights: { ktc: 0.5, dp: 0.25, ra: 0.25 }, kvWeights: { ktc: 0.98, dp: 0.01, ra: 0.01 },
   range: [[100, 0.79, 1.1], [40, 0.76, 1.09], [10, 0.66, 1.26]], nudge: 0.07,
   // trade: Derek 12-31 "a 2028 first for $40 was a steal", so the anchor is $32.50 (his $30-35).
-  trade: { low: 0.3, kb: 1, ka: 1, pos: { QB: 1.1, RB: 1.03, WR: 0.96, TE: 0.95 } } };
-// How each player has traded against KTC peers (same KTC value, +-15%) in 13,965 public
-// superflex trades (Nov 3 - Dec 31 2026, 10-16 teams); only gaps of 4%+ with 30+ trades.
+  trade: { low: 0.3, kb: 1, ka: 1, news: 0.06, pos: { QB: 1.1, RB: 1.03, WR: 0.96, TE: 0.95 } } };
+// How each player has traded against KTC peers (same KTC value, +-15%) in 13,513 public
+// superflex trades (Oct 28 - Dec 31 2026, 10-16 teams), only players with 30+ trades and gaps of 2%+.
+// Every trade counts the same: on the last week of trades, that beat weighting recent weeks more
+// (median miss 3.1% vs 3.8-5.6%) because the KTC paste already carries this week's market. Risers
+// get a measured extra: players who climbed since late November traded about 16% of the climb
+// above this fit in the last two weeks (climb from DynastyProcess's weekly values, rank-matched).
+// TF_TRADE_DEV_PICKS: the same for pick groups; 2027 picks and the 2028 Mid 1st anchor use it.
 // The board as last priced with a KTC paste (2026-12-31): dollar prices only, so the tab shows the
 // same board with no paste. A fresh KTC paste reprices everything; picks are listed 1.01 to 4.14.
-const TF_SAVED = { date: "2026-12-31", players: {"Brock Bowers":164.4,"Josh Allen":161.4,"Jaxon Smith-Njigba":159.3,"Jahmyr Gibbs":159.3,"Bijan Robinson":145,"Caleb Williams":135.6,"Ja'Marr Chase":133.2,"Trey McBride":123.2,"Joe Burrow":116.9,"Brock Purdy":116.2,"Drake Maye":104.7,"Amon-Ra St. Brown":99.9,"CeeDee Lamb":90.6,"Malik Nabers":89.1,"Trevor Lawrence":87.6,"Puka Nacua":86.9,"Justin Jefferson":79.9,"Kenneth Walker III":79.3,"Lamar Jackson":75.0,"Jordan Love":74.6,"Carnell Tate":73.8,"Fernando Mendoza":73.1,"Colston Loveland":70.2,"Patrick Mahomes":69.8,"Jayden Daniels":68.2,"C.J. Stroud":67.8,"Jeremiyah Love":67.7,"Ashton Jeanty":66.1,"Matthew Golden":65.5,"Harold Fannin Jr.":64.1,"Tetairoa McMillan":61.5,"James Cook III":61.0,"Drake London":60.6,"Bryce Young":60.4,"Tyler Warren":59.0,"Zay Flowers":58.2,"Cam Ward":57.5,"Jaxson Dart":56.6,"Chris Olave":56.2,"Parker Washington":56.0,"De'Von Achane":54.2,"Luther Burden III":52.5,"Isaiah Likely":51.8,"Christian Watson":50.2,"George Pickens":47.9,"Jared Goff":47.1,"Garrett Wilson":46.1,"Dak Prescott":45.2,"Chuba Hubbard":45.1,"Jonathan Taylor":44.8,"Christian McCaffrey":44.2,"Jonah Coleman":43.6,"Tee Higgins":43.5,"Sam LaPorta":43.0,"Bo Nix":42.9,"KC Concepcion Jr.":42.2,"Justin Herbert":42.1,"Jordyn Tyson":41.9,"Bhayshul Tuten":41.7,"Nico Collins":40.0,"Rome Odunze":36.9,"Jalen Hurts":36.6,"Omarion Hampton":36.3,"DeVonta Smith":31.4,"Javonte Williams":31.0,"Blake Corum":30.6,"Emeka Egbuka":30.5,"Makai Lemon":30.4,"Breece Hall":30.2,"Kenyon Sadiq":29.4,"Denzel Boston":28.9,"Quinshon Judkins":28.3,"Jameson Williams":28.2,"George Kittle":27.4,"Tucker Kraft":27.4,"Ladd McConkey":27.3,"D'Andre Swift":26.7,"Emmett Johnson":26.6,"Zach Charbonnet":25.2,"Omar Cooper Jr.":24.9,"Tyler Shough":24.8,"Kyren Williams":24.2,"Jadarian Price":22.5,"Chase Brown":22.2,"Braelon Allen":21.5,"Jalen Coker":21.4,"Michael Wilson":21.0,"Antonio Williams":20.7,"Cam Skattebo":19.2,"Kyle Monangai":18.6,"Sam Darnold":18.0,"Rashee Rice":17.8,"Josh Downs":17.4,"T.J. Hockenson":17.3,"Jaylen Warren":16.9,"Baker Mayfield":16.4,"Kyle Pitts Sr.":16.4,"Dalton Kincaid":16.2,"Ty Simpson":16.0,"J.J. McCarthy":14.8,"Brenton Strange":14.7,"Eli Stowers":14.4,"Saquon Barkley":14.1,"TreVeyon Henderson":14.0,"Jordan Addison":13.9,"Germie Bernard":13.7,"DJ Moore":12.9,"Tony Pollard":12.8,"Michael Mayer":12.6,"Caleb Douglas":12.3,"RJ Harvey":11.8,"Shedeur Sanders":11.8,"De'Zhaun Stribling":11.5,"Derrick Henry":11.5,"Eli Raridon":11.3,"Travis Etienne Jr.":11.2,"Rhamondre Stevenson":11.1,"Matthew Stafford":10.9,"Terrance Ferguson":10.9,"Pat Bryant":10.8,"Ollie Gordon II":10.6,"Anthony Richardson Sr.":10.6,"Josh Jacobs":10.0,"AJ Barner":9.8,"Travis Kelce":9.7,"Kaelon Black":9.6,"Mason Taylor":9.6,"Kirk Cousins":9.3,"Marvin Harrison Jr.":9.3,"Jaylen Waddle":8.9,"Chig Okonkwo":8.7,"Malachi Fields":8.7,"A.J. Brown":8.5,"Malik Willis":8.4,"Khalil Shakir":8.4,"Dylan Sampson":8.2,"Jacory Croskey-Merritt":8.1,"Michael Penix Jr.":8.0,"Oronde Gadsden":7.6,"Ja'Kobi Lane":7.5,"Gunnar Helm":7.4,"Jake Ferguson":6.9,"Chris Bell":6.8,"Mike Evans":6.6,"Alec Pierce":6.1,"Adonai Mitchell":5.9,"Jonathon Brooks":5.5,"Pat Freiermuth":5.4,"Mac Jones":5.0,"Cade Otton":5.0,"Brian Thomas Jr.":4.9,"Joe Milton":4.7,"Mike Washington Jr.":4.5,"Carson Beck":4.4,"DK Metcalf":4.3,"Davante Adams":4.2,"Harrison Wallace III":3.8,"Mark Andrews":3.8,"Dallas Goedert":3.8,"Max Klare":3.7,"Wan'Dale Robinson":3.6,"Woody Marks":3.5,"Tyler Allgeier":3.4,"Kenny Gainwell":3.3,"Sean Tucker":3.3,"Juwan Johnson":3.3,"Hunter Henry":3.0,"Xavier Worthy":2.9,"Rico Dowdle":2.9,"Tre' Harris":2.7,"Ricky Pearsall":2.7,"Geno Smith":2.6,"Seth McGowan":2.5,"Elic Ayomanor":2.4,"Nicholas Singleton":2.4,"Tre Tucker":2.2,"Darnell Washington":2.2,"Jayden Reed":2.1,"Jordan Mason":2.1,"Ted Hurst III":2.0,"Romeo Doubs":1.8,"Dalton Schultz":1.7,"Chimere Dike":1.5,"Quentin Johnston":1.5,"Josh Cameron":1.4,"Jakobi Meyers":1.4,"David Montgomery":1.4,"Stefon Diggs":1,"Deebo Samuel Sr.":1,"Kyler Murray":1,"Aaron Jones Sr.":1,"Keenan Allen":1,"Malik Washington":1,"Jacoby Brissett":1,"Darren Waller":1,"Courtland Sutton":1,"Devaughn Vele":1,"Daniel Jones":1,"Ryan Flournoy":1,"Mike Gesicki":1,"Tommy Tremble":1,"Konata Mumpfield":1,"Tank Dell":1,"J.K. Dobbins":1,"Brian Robinson Jr.":1,"Jayden Higgins":1,"Isaac TeSlaa":1,"Jaylin Noel":1,"Keon Coleman":1,"Michael Pittman Jr.":1,"Dontayvion Wicks":1,"Chris Godwin Jr.":1,"Brandon Aiyuk":1,"DeMario Douglas":1,"Zachariah Branch":1,"Tank Bigsby":1,"Chris Rodriguez Jr.":1,"Colby Parkinson":1,"Tyrone Tracy Jr.":1,"Xavier Hutchinson":1,"Rashid Shaheed":1,"Greg Dulcich":1,"Emanuel Wilson":1,"Tyjae Spears":1,"Cyrus Allen":1,"Justice Hill":1,"Rachaad White":1,"Spencer Rattler":1,"Raheim Sanders":1,"Jerry Jeudy":1,"Kaleb Johnson":1,"Jack Bech":1,"Jalen McMillan":1,"Kayshon Boutte":1,"Samaje Perine":1,"Evan Engram":1,"Kimani Vidal":1,"Roman Wilson":1,"David Njoku":1,"Sione Vaki":1,"Jalen Milroe":1,"Matt Hibner":1,"Kedon Slovis":1,"Troy Franklin":1,"Reggie Virgil":1,"Jaylen Wright":1,"Drew Allar":1,"Drew Lock":1,"Tyler Higbee":1,"Keaton Mitchell":1,"Audric Estime":1,"Savion Williams":1,"Treylon Burks":1,"Tory Horton":1,"Jalon Daniels":1,"Chris Brazzell II":1,"Oscar Delp":1,"Elijah Sarratt":1,"Darius Cooper":1,"Zavion Thomas":1,"Skyler Bell":1,"Cade Klubnik":1,"Kevin Coleman Jr.":1,"Elijah Arroyo":1,"Kaytron Allen":1,"Kyle Williams":1,"Zonovan Knight":1,"Nate Boerkircher":1,"Corey Kiner":1,"Sam Roush":1,"Jordan Watkins":1,"Will Shipley":1,"Josh Cuevas":1,"Cole Kmet":1,"Tez Johnson":1,"Demond Claiborne":1,"Noah Gray":1,"Theo Johnson":1,"Ben Sinnott":1,"Jaylin Lane":1},
-  picks: [99.9, 73.5, 67.4, 56.0, 38.4, 32.9, 32.1, 28.5, 26.9, 25.3, 25.2, 25.0, 25.0, 21.9, 21.1, 18.6, 17.9, 16.9, 15.1, 15.1, 14.3, 14.1, 13.6, 13.6, 10.6, 9.8, 9.8, 8.9, 8.5, 7.6, 6.4, 5.8, 5.8, 5.1, 4.7, 4.4, 4.3, 4.3, 4.2, 3.4, 2.8, 2.8, 2.6, 2.5, 2.4, 1.9, 1.8, 1.6, 1, 1, 1, 1, 1, 1, 1, 1] };
-const TF_TRADE_DEV = {"Jaxon Smith-Njigba": 0.96, "Tetairoa McMillan": 0.96, "Blake Corum": 0.95, "Jared Goff": 1.06, "Bo Nix": 1.06, "Jalen Hurts": 1.05, "Antonio Williams": 0.96, "Kyren Williams": 1.06, "Josh Downs": 0.96, "Pat Bryant": 0.91, "Caleb Douglas": 0.93, "Eli Raridon": 0.96, "Ty Simpson": 1.06, "Bucky Irving": 1.12, "Shedeur Sanders": 0.92, "Ollie Gordon II": 0.96, "Terrance Ferguson": 0.96, "Baker Mayfield": 1.05, "TreVeyon Henderson": 1.04, "Derrick Henry": 1.06, "Michael Mayer": 0.96, "Travis Etienne": 1.04, "Ted Hurst": 0.87, "Sean Tucker": 0.95, "A.J. Brown": 1.06, "Mike Washington Jr.": 0.96, "Matthew Stafford": 1.07, "Gunnar Helm": 0.94, "Kirk Cousins": 1.06, "Seth McGowan": 0.96, "Jakobi Meyers": 0.94, "Michael Penix Jr.": 1.11, "Max Klare": 1.05, "DK Metcalf": 1.07, "Malik Washington": 0.9, "Carson Beck": 1.05, "Tank Dell": 0.95, "Romeo Doubs": 1.04, "Cyrus Allen": 0.89, "Terry McLaurin": 0.94, "Keon Coleman": 0.95, "Dallas Goedert": 1.05, "Xavier Hutchinson": 0.89, "Jalen McMillan": 1.05, "Rico Dowdle": 1.07, "Drew Allar": 1.04, "Roman Wilson": 1.06, "Tank Bigsby": 1.04, "David Montgomery": 1.08, "Mark Andrews": 1.06, "Nicholas Singleton": 1.08, "Geno Smith": 1.08, "Aaron Jones": 1.05, "Drew Lock": 0.95, "Kyler Murray": 1.06, "Justice Hill": 0.92, "Spencer Rattler": 0.93, "Michael Pittman": 1.05, "Tyler Higbee": 0.84, "Sione Vaki": 0.95, "Daniel Jones": 1.07, "Brandon Aiyuk": 1.08, "Keenan Allen": 0.93, "Courtland Sutton": 1.08, "Chris Godwin": 1.04, "Corey Kiner": 1.04, "Alvin Kamara": 0.94, "Devin Singletary": 0.93, "Deshaun Watson": 1.15, "Gardner Minshew": 1.12, "Aaron Rodgers": 1.33};
+const TF_SAVED = { date: "2026-12-31", players: {"Brock Bowers":164.1,"Josh Allen":161.1,"Jaxon Smith-Njigba":156.0,"Jahmyr Gibbs":156.0,"Bijan Robinson":145,"Caleb Williams":138.3,"Ja'Marr Chase":134.8,"Trey McBride":124.5,"Brock Purdy":111.4,"Joe Burrow":105.4,"Drake Maye":99.6,"Amon-Ra St. Brown":96.6,"CeeDee Lamb":90.9,"Malik Nabers":84.0,"Justin Jefferson":80.2,"Fernando Mendoza":79.6,"Kenneth Walker III":78.8,"Carnell Tate":76.3,"Matthew Golden":75.3,"Jordan Love":73.5,"Trevor Lawrence":72.0,"Tetairoa McMillan":70.1,"James Cook III":69.3,"Puka Nacua":68.9,"Bryce Young":67.0,"Patrick Mahomes":66.6,"Harold Fannin Jr.":66.3,"Jayden Daniels":66.1,"C.J. Stroud":65.8,"Jeremiyah Love":65.6,"Cam Ward":64.2,"Chris Olave":62.9,"Ashton Jeanty":60.0,"Drake London":59.2,"Lamar Jackson":58.1,"Tyler Warren":57.7,"Zay Flowers":56.9,"Jaxson Dart":55.5,"Colston Loveland":54.3,"De'Von Achane":53.3,"Dak Prescott":52.3,"Chuba Hubbard":52.2,"Luther Burden III":51.8,"Isaiah Likely":51.1,"Christian Watson":49.6,"KC Concepcion Jr.":49.4,"George Pickens":47.5,"Parker Washington":47.1,"Christian McCaffrey":46.5,"Garrett Wilson":45.9,"Rome Odunze":44.3,"Jonah Coleman":43.6,"Tee Higgins":43.5,"Jared Goff":43.4,"Blake Corum":43.1,"Sam LaPorta":43.0,"Justin Herbert":42.2,"Bhayshul Tuten":41.9,"Bo Nix":39.7,"Jonathan Taylor":37.5,"Omarion Hampton":37.0,"Javonte Williams":35.7,"Jalen Hurts":35.1,"Jordyn Tyson":35.0,"Nico Collins":33.4,"Jameson Williams":33.0,"DeVonta Smith":32.2,"Emeka Egbuka":30.9,"Makai Lemon":30.7,"Denzel Boston":29.3,"Quinshon Judkins":28.7,"Ladd McConkey":27.8,"D'Andre Swift":27.1,"Breece Hall":26.8,"George Kittle":26.7,"Kenyon Sadiq":26.1,"Zach Charbonnet":25.7,"Tucker Kraft":24.2,"Braelon Allen":23.6,"Tyler Shough":23.5,"Emmett Johnson":22.3,"Omar Cooper Jr.":21.9,"Antonio Williams":21.3,"Jalen Coker":20.3,"Kyren Williams":20.3,"Cam Skattebo":19.8,"Chase Brown":19.4,"Sam Darnold":18.7,"Jadarian Price":18.2,"T.J. Hockenson":18.0,"Kyle Monangai":17.7,"Jaylen Warren":17.6,"Baker Mayfield":17.6,"Josh Downs":17.6,"Shedeur Sanders":17.3,"Dalton Kincaid":16.9,"Michael Wilson":16.9,"Caleb Douglas":16.3,"Pat Bryant":16.3,"Kyle Pitts Sr.":16.1,"Rashee Rice":15.4,"RJ Harvey":15.3,"Ty Simpson":13.9,"Michael Mayer":13.9,"DJ Moore":13.6,"Tony Pollard":13.6,"Brenton Strange":13.5,"Saquon Barkley":13.4,"Germie Bernard":13.0,"Jordan Addison":12.8,"J.J. McCarthy":12.6,"Rhamondre Stevenson":11.9,"Ollie Gordon II":11.8,"Eli Raridon":11.6,"De'Zhaun Stribling":11.4,"Jacory Croskey-Merritt":11.4,"Anthony Richardson Sr.":11.4,"Marvin Harrison Jr.":11.3,"Eli Stowers":10.9,"Khalil Shakir":10.8,"Josh Jacobs":10.8,"Terrance Ferguson":10.8,"TreVeyon Henderson":10.3,"Harrison Wallace III":10.2,"Kirk Cousins":10.2,"Jaylen Waddle":9.8,"Malachi Fields":9.5,"Alec Pierce":9.4,"Kaelon Black":9.2,"AJ Barner":8.9,"Matthew Stafford":8.9,"A.J. Brown":8.6,"Travis Etienne Jr.":8.6,"Joe Milton":8.3,"Mason Taylor":8.3,"Mac Jones":8.3,"Travis Kelce":7.9,"Gunnar Helm":7.9,"Chris Bell":7.7,"Dylan Sampson":7.4,"Derrick Henry":7.3,"Chig Okonkwo":7.0,"Brian Thomas Jr.":6.9,"Adonai Mitchell":6.8,"Malik Willis":6.8,"Oronde Gadsden":6.5,"Pat Freiermuth":6.4,"Ja'Kobi Lane":6.3,"Jake Ferguson":6.2,"Ted Hurst III":5.8,"Michael Penix Jr.":5.7,"Mike Washington Jr.":5.4,"Mike Evans":5.1,"Jonathon Brooks":4.8,"Cade Otton":4.8,"Sean Tucker":4.6,"Wan'Dale Robinson":4.5,"Woody Marks":4.5,"Tyler Allgeier":4.4,"Kenny Gainwell":4.3,"Tre Tucker":4.3,"Davante Adams":3.9,"Seth McGowan":3.9,"Josh Cameron":3.8,"Mark Andrews":3.7,"Ricky Pearsall":3.7,"Carson Beck":3.6,"Jakobi Meyers":3.5,"Stefon Diggs":3.4,"Geno Smith":3.2,"Tank Dell":3.2,"Jordan Mason":3.1,"Dallas Goedert":3.0,"Tre' Harris":2.9,"DK Metcalf":2.8,"Juwan Johnson":2.8,"Dalton Schultz":2.7,"Elic Ayomanor":2.7,"Chimere Dike":2.6,"Hunter Henry":2.6,"Quentin Johnston":2.5,"Rico Dowdle":2.5,"Darnell Washington":2.5,"Malik Washington":2.5,"Tommy Tremble":2.4,"Xavier Worthy":2.1,"Deebo Samuel Sr.":2.0,"Jayden Reed":1.7,"Konata Mumpfield":1.7,"Max Klare":1.5,"Romeo Doubs":1.5,"David Montgomery":1.5,"Kyler Murray":1.3,"Ryan Flournoy":1.3,"Xavier Hutchinson":1.1,"Aaron Jones Sr.":1,"Keenan Allen":1,"Jacoby Brissett":1,"Darren Waller":1,"Courtland Sutton":1,"Devaughn Vele":1,"Daniel Jones":1,"Mike Gesicki":1,"J.K. Dobbins":1,"Brian Robinson Jr.":1,"Jayden Higgins":1,"Isaac TeSlaa":1,"Jaylin Noel":1,"Keon Coleman":1,"Michael Pittman Jr.":1,"Dontayvion Wicks":1,"Chris Godwin Jr.":1,"Brandon Aiyuk":1,"DeMario Douglas":1,"Zachariah Branch":1,"Tank Bigsby":1,"Nicholas Singleton":1,"Chris Rodriguez Jr.":1,"Colby Parkinson":1,"Tyrone Tracy Jr.":1,"Rashid Shaheed":1,"Greg Dulcich":1,"Emanuel Wilson":1,"Tyjae Spears":1,"Cyrus Allen":1,"Justice Hill":1,"Rachaad White":1,"Spencer Rattler":1,"Raheim Sanders":1,"Jerry Jeudy":1,"Kaleb Johnson":1,"Jack Bech":1,"Jalen McMillan":1,"Kayshon Boutte":1,"Samaje Perine":1,"Evan Engram":1,"Kimani Vidal":1,"Roman Wilson":1,"David Njoku":1,"Sione Vaki":1,"Jalen Milroe":1,"Matt Hibner":1,"Kedon Slovis":1,"Troy Franklin":1,"Reggie Virgil":1,"Jaylen Wright":1,"Drew Allar":1,"Drew Lock":1,"Tyler Higbee":1,"Keaton Mitchell":1,"Audric Estime":1,"Savion Williams":1,"Treylon Burks":1,"Tory Horton":1,"Jalon Daniels":1,"Chris Brazzell II":1,"Oscar Delp":1,"Elijah Sarratt":1,"Darius Cooper":1,"Zavion Thomas":1,"Skyler Bell":1,"Cade Klubnik":1,"Kevin Coleman Jr.":1,"Elijah Arroyo":1,"Kaytron Allen":1,"Kyle Williams":1,"Zonovan Knight":1,"Nate Boerkircher":1,"Corey Kiner":1,"Sam Roush":1,"Jordan Watkins":1,"Will Shipley":1,"Josh Cuevas":1,"Cole Kmet":1,"Tez Johnson":1,"Demond Claiborne":1,"Noah Gray":1,"Theo Johnson":1,"Ben Sinnott":1,"Jaylin Lane":1},
+  picks: [96.6, 63.0, 60.2, 54.9, 43.1, 42.2, 42.2, 41.3, 38.6, 36.0, 36.0, 36.0, 34.3, 28.2, 25.6, 21.2, 19.3, 17.6, 15.2, 14.6, 13.3, 12.9, 12.7, 12.7, 10.4, 9.9, 9.4, 7.5, 6.0, 4.2, 2.8, 2.5, 2.5, 2.3, 2.3, 2.1, 2.1, 2.1, 2.0, 1.3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] };
+// News read (2026-12-31): open news, injury reports and dynasty columns for the 167 players priced $3+
+// (research notes in the project files). UP = role, production or market heading up since the KTC
+// paste; DOWN = injury, lost role, age or contract trouble. Each moves trade value by TF_ROOM.trade.news.
+const TF_NEWS = { up: ["Alec Pierce", "Baker Mayfield", "Blake Corum", "Braelon Allen", "Bryce Young", "Caleb Douglas", "Cam Ward", "Carnell Tate", "Chris Olave", "Chuba Hubbard", "Dak Prescott", "Fernando Mendoza", "Harold Fannin Jr.", "Harrison Wallace III", "Jacory Croskey-Merritt", "James Cook III", "Jameson Williams", "KC Concepcion Jr.", "Khalil Shakir", "Mac Jones", "Marvin Harrison Jr.", "Matthew Golden", "Pat Bryant", "RJ Harvey", "Rome Odunze", "Shedeur Sanders", "Tetairoa McMillan"],
+  down: ["Breece Hall", "Chase Brown", "Chig Okonkwo", "Colston Loveland", "Davante Adams", "Derrick Henry", "Eli Stowers", "Emmett Johnson", "J.J. McCarthy", "Jadarian Price", "Joe Burrow", "Jonathan Taylor", "Jordyn Tyson", "Kenyon Sadiq", "Kyren Williams", "Lamar Jackson", "Malik Willis", "Michael Penix Jr.", "Michael Wilson", "Mike Evans", "Nico Collins", "Omar Cooper Jr.", "Parker Washington", "Puka Nacua", "Rashee Rice", "Travis Etienne Jr.", "Travis Kelce", "TreVeyon Henderson", "Trevor Lawrence", "Tucker Kraft", "Tyler Shough"] };
+const TF_TRADE_DEV = {"Jahmyr Gibbs": 0.97, "Jaxon Smith-Njigba": 0.96, "Josh Allen": 0.98, "Brock Purdy": 0.97, "Amon-Ra St. Brown": 0.98, "Drake Maye": 0.97, "Malik Nabers": 0.97, "Puka Nacua": 0.97, "Trevor Lawrence": 0.98, "Carnell Tate": 0.96, "Tetairoa McMillan": 0.96, "Fernando Mendoza": 0.98, "Ashton Jeanty": 0.97, "Lamar Jackson": 0.97, "Colston Loveland": 0.97, "Harold Fannin": 0.97, "Christian McCaffrey": 1.02, "Jared Goff": 1.03, "Javonte Williams": 1.04, "Bo Nix": 1.03, "George Kittle": 0.98, "Jalen Hurts": 1.03, "Emmett Johnson": 0.98, "Antonio Williams": 0.96, "Jalen Coker": 0.97, "Tyler Shough": 1.03, "Braelon Allen": 0.97, "Jadarian Price": 0.97, "Michael Wilson": 0.97, "Kyren Williams": 1.04, "Kyle Monangai": 0.97, "Josh Downs": 0.95, "Pat Bryant": 0.95, "Caleb Douglas": 0.94, "Eli Raridon": 0.95, "Jordan Addison": 0.96, "Saquon Barkley": 0.97, "Kyle Pitts": 0.98, "Bucky Irving": 1.08, "Shedeur Sanders": 0.96, "Ollie Gordon II": 0.97, "Terrance Ferguson": 0.94, "De'Zhaun Stribling": 0.98, "Brenton Strange": 0.96, "Germie Bernard": 0.97, "Marvin Harrison Jr.": 0.97, "Eli Stowers": 0.97, "Kaelon Black": 0.97, "Michael Mayer": 0.97, "Travis Etienne": 1.02, "Ted Hurst": 0.94, "AJ Barner": 0.96, "Khalil Shakir": 0.98, "Ja'Kobi Lane": 0.95, "Dylan Sampson": 0.96, "Mason Taylor": 0.95, "Sean Tucker": 0.96, "A.J. Brown": 1.04, "Jayden Higgins": 0.96, "Mike Washington Jr.": 0.96, "Brian Thomas Jr.": 1.03, "Davante Adams": 1.03, "Oronde Gadsden": 0.95, "Gunnar Helm": 0.93, "Kirk Cousins": 1.06, "Jonathon Brooks": 0.96, "Jake Ferguson": 0.96, "Seth McGowan": 0.97, "Elic Ayomanor": 0.98, "Harrison Wallace": 1.08, "Jakobi Meyers": 0.97, "Tre Tucker": 1.03, "Joe Milton": 1.07, "Xavier Worthy": 0.95, "Jayden Reed": 0.96, "Josh Cameron": 1.04, "Michael Penix Jr.": 1.09, "Max Klare": 0.96, "Malik Washington": 0.95, "Juwan Johnson": 0.96, "Tre Harris": 0.98, "Hunter Henry": 0.96, "Cyrus Allen": 0.94, "Darnell Washington": 0.98, "Terry McLaurin": 0.94, "Cade Otton": 0.97, "Keon Coleman": 0.96, "Stefon Diggs": 1.04, "Jaylin Noel": 0.95, "Jack Bech": 0.98, "Jalen McMillan": 0.94, "Zachariah Branch": 0.96, "Konata Mumpfield": 1.03, "Rico Dowdle": 1.03, "Ryan Flournoy": 1.02, "Drew Allar": 0.97, "Roman Wilson": 1.02, "Mike Gesicki": 1.03, "David Montgomery": 1.05, "Mark Andrews": 1.03, "Tommy Tremble": 1.07, "Geno Smith": 1.07, "Aaron Jones": 1.04, "Drew Lock": 0.94, "Kyler Murray": 1.04, "Greg Dulcich": 0.96, "Dontayvion Wicks": 0.97, "Jalon Daniels": 0.96, "Michael Pittman": 0.95, "Jacoby Brissett": 1.08, "Emanuel Wilson": 1.02, "Tyler Higbee": 0.96, "Sione Vaki": 1.04, "Kaleb Johnson": 1.04, "Daniel Jones": 1.08, "Brandon Aiyuk": 1.08, "Keenan Allen": 1.04, "Tyrone Tracy": 0.98, "J.K. Dobbins": 1.02, "Samaje Perine": 1.05, "Chris Godwin": 0.97, "Kyle McCord": 1.09, "Mason Rudolph": 1.1, "Brevyn Spann-Ford": 1.13, "Alvin Kamara": 1.05, "Deshaun Watson": 1.14, "Tommy DeVito": 1.05, "Gardner Minshew": 1.1, "Aaron Rodgers": 1.4};
+const TF_TRADE_DEV_PICKS = {"2027 Early 1st": 0.946, "2027 Mid 1st": 0.963, "2028 Mid 1st": 0.984, "2027 Late 1st": 1.011, "2029 Mid 1st": 0.987, "2027 Early 2nd": 0.954, "2027 Mid 2nd": 0.966, "2027 Late 2nd": 0.993, "2028 Mid 2nd": 0.986, "2029 Mid 2nd": 0.995, "2027 Early 3rd": 0.991, "2027 Mid 3rd": 0.99, "2027 Late 3rd": 1.008, "2028 Mid 3rd": 1.002, "2029 Mid 3rd": 0.99, "2027 Early 4th": 1.019, "2027 Mid 4th": 1.021, "2027 Late 4th": 1.036, "2028 Mid 4th": 1.05, "2029 Mid 4th": 0.981};
 const tfKtcKey = (n) => String(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
 function tfKtcLoad(key = TF_KTC.store) { try { const k = JSON.parse(localStorageGet(key) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
 function tfKtcWeight(k, now = Date.now()) {
@@ -222,7 +233,7 @@ const tfView = { pos: "ALL", q: "", sold: false, sort: "plan", msg: "", pasteMsg
   d: { pos: "ALL", q: "", max: "", age: "", only: "all", sort: "plan", limit: 80 } };
 
 function tfLoad() {
-  const blank = () => ({ names: [], mine: null, sales: [], moves: [], targets: [], avoid: [], strategy: "value", budget: null });
+  const blank = () => ({ names: [], mine: null, sales: [], moves: [], targets: [], avoid: [], strategy: "value", budget: null, kickers: [] });
   try { return Object.assign(blank(), JSON.parse(localStorageGet(TF.store) || "{}")); }
   catch { return blank(); }
 }
@@ -640,9 +651,21 @@ function tfAssets(d, mirage) {
     // lots add to $7,000. The shape (low share, kb, ka) was picked as the best fit to the Villains
     // sales moved to today. TR.pos is a quarter of how that room paid each position against this curve
     // (it paid QBs about 35% more and WRs and TEs about 30% less than KTC and TF scoring alone say).
-    const TR = TF_ROOM.trade, Av = anchorRow.value, wN = 0, F0 = 0;
+    const pdev = (nm) => TF_TRADE_DEV_PICKS[nm] || 1;
+    const TR = TF_ROOM.trade, Av = anchorRow.value * pdev(TF_ROOM.anchor), wN = 0, F0 = 0;
+    // 2027 picks: each Early/Mid/Late group is scaled so its average is that group's KTC value
+    // times how the group trades (TF_TRADE_DEV_PICKS); the devy board keeps the order inside it.
+    const grp27 = {}; board.filter((a) => a.kind === "pick").forEach((a) => { (grp27[grpName(a)] ||= []).push(a); });
+    // The group factors are spread smoothly between group centres, then the order is kept (1.01 >= 1.02 ...).
+    const cen = Object.entries(grp27).map(([g, xs]) => { const kv = vs27.get(g); const gm = Math.exp(xs.reduce((t, a) => t + Math.log(Math.max(1, a.kv0)), 0) / xs.length);
+      return { at: xs.reduce((t, a) => t + a.overall, 0) / xs.length, f: kv ? Math.log((kv * pdev(`2027 ${g}`)) / gm) : 0 }; }).sort((x, y) => x.at - y.at);
+    const fAt = (o) => { if (!cen.length) return 0; if (o <= cen[0].at) return cen[0].f; for (let i = 1; i < cen.length; i++) if (o <= cen[i].at) { const u = (o - cen[i - 1].at) / (cen[i].at - cen[i - 1].at); return cen[i - 1].f + u * (cen[i].f - cen[i - 1].f); } return cen[cen.length - 1].f; };
+    const pk27 = board.filter((a) => a.kind === "pick").sort((x, y) => x.overall - y.overall);
+    pk27.forEach((a) => { a.kv0 *= Math.exp(fAt(a.overall)); });
+    pk27.forEach((a, i) => { if (i && a.kv0 > pk27[i - 1].kv0) a.kv0 = pk27[i - 1].kv0; });
     const devK = new Map(Object.entries(TF_TRADE_DEV).map(([n, d]) => [tfKtcKey(n), d]));
-    const tvOf = (a) => a.kind === "pick" ? a.kv0 : a.kv0 * (devK.get(tfKtcKey(a.name)) || 1) * Math.pow(a.prem || 1, 0.5) * ((TR.pos || {})[a.pos] || 1);
+    const newsK = new Map([...TF_NEWS.up.map((n) => [tfKtcKey(n), 1 + (TR.news || 0)]), ...TF_NEWS.down.map((n) => [tfKtcKey(n), 1 - (TR.news || 0)])]);
+    const tvOf = (a) => a.kind === "pick" ? a.kv0 : a.kv0 * (devK.get(tfKtcKey(a.name)) || 1) * Math.pow(a.prem || 1, 0.5) * ((TR.pos || {})[a.pos] || 1) * (newsK.get(tfKtcKey(a.name)) || 1);
     const tvs = board.map(tvOf).sort((x, y) => x - y), F = tvs[Math.floor(TR.low * tvs.length)];
     const lowP = (v) => 1 + (anchorP - 1) * Math.pow(Math.min(1, Math.max(0, (v - F) / (Av - F))), TR.kb);
     const lowSum = board.reduce((t, a) => t + (tvOf(a) < Av ? lowP(tvOf(a)) : anchorP), 0);
@@ -688,7 +711,7 @@ function tfAssets(d, mirage) {
     const f = 0;
     kbase = { anchor: TF_ROOM.anchor, anchorValue: anchorRow.value, price: anchorP, anchorAt: pickAt(Av), roomAnchor: anchorAt(lam), floor: F, bend: kk, top, money: sc0, modelShare, power: pw, total: Math.round(board.reduce((t, a) => t + a.base, 0)), share };
     market.kbase = kbase;
-    market.p28 = ["Early", "Mid", "Late"].flatMap((gname) => ["1st", "2nd"].map((rd) => { const r = ktc.rows.find((x) => x.pos === "PICK" && x.name.startsWith(`2028 ${gname} ${rd}`)); return r ? { name: `2028 ${gname} ${rd}`, price: pickAt(r.value) } : null; })).filter(Boolean)
+    market.p28 = ["Early", "Mid", "Late"].flatMap((gname) => ["1st", "2nd"].map((rd) => { const r = ktc.rows.find((x) => x.pos === "PICK" && x.name.startsWith(`2028 ${gname} ${rd}`)); return r ? { name: `2028 ${gname} ${rd}`, price: pickAt(r.value * pdev(`2028 Mid ${rd}`)) } : null; })).filter(Boolean)
       .sort((x, y) => (x.name.includes("1st") ? 0 : 1) - (y.name.includes("1st") ? 0 : 1));
   }
   if (!anchorRow && TF_SAVED.players) {
@@ -732,32 +755,44 @@ function tfTeams(s, A) {
   return teams;
 }
 
-// Live prices: the room teaches the board. Every logged sale is a ratio of price to plan.
-// Ratios are pooled by position and by price tier (Elite, Core, Starter, Depth, Dart), each
-// shrunk toward "on plan" until it has a few sales behind it (weight n / (n + 6)), so one
-// wild bid can't swing a whole position. Unsold lots are repriced by their position and
-// tier habits, then all of them are scaled so they add up to the money teams have left.
+// Live prices: the room teaches the board. Each sale of $3+ is a ratio of price to plan. An unsold
+// lot learns from sales of players planned near its price (a Gaussian kernel on log plan $, width
+// 0.8; other positions count 30%), shrunk toward "on plan" with 3 sales' worth of prior, and each
+// ratio held to 0.5x-2x so one wild bid can't swing the board. Then half of the gap between the
+// money teams have left and what the board still asks is passed on. Replaying the Villains
+// startup in 10 random nomination orders, this predicted the next sale with a median miss of 28.2%
+// (mean 36.6%), against 30.1% (37.7%) for the board alone and 28.9% (37.9%) for the old
+// position-and-tier pools. A lot never prices above what the second-richest team can still bid.
+// The pools by position and tier are still kept for the room read.
+const TF_LIVE = { bw: 0.8, k: 3, xpos: 0.3, clamp: 0.7, infl: 0.5 };
 function tfLive(s, A, teams) {
   const sold = new Set(s.sales.map((x) => x.id));
   const left = A.all.filter((a) => !sold.has(a.id));
   const slots = Math.max(0, A.n - s.sales.length);
   const cash = teams.reduce((t, x) => t + Math.max(0, x.left), 0);
-  const pool = {};
+  const pool = {}, obs = [];
   s.sales.forEach((x) => {
     const a = A.byId.get(x.id); if (!a || a.base < 3) return; // $1-$2 lots say little about the room
-    const r = Math.log(Math.max(0.2, x.price / a.base));
+    const r = Math.max(-TF_LIVE.clamp, Math.min(TF_LIVE.clamp, Math.log(Math.max(0.2, x.price / a.base))));
+    obs.push({ lb: Math.log(a.base), pos: a.pos, r });
     [`pos:${a.pos}`, `tier:${a.tier}`, "all"].forEach((k) => { const b = (pool[k] ||= { n: 0, sum: 0, paid: 0, plan: 0 }); b.n += 1; b.sum += r; b.paid += x.price; b.plan += a.base; });
   });
   const habit = (k) => { const b = pool[k]; return b ? Math.exp((b.sum / b.n) * (b.n / (b.n + 6))) : 1; };
-  const overall = habit("all");
-  const adj = (a) => (habit(`pos:${a.pos}`) * habit(`tier:${a.tier}`)) / overall; // position and tier habits beyond the room's overall mood
+  const adj = (a) => {
+    if (!obs.length) return 1;
+    const lb = Math.log(Math.max(1, a.base)); let w = 0, wr = 0;
+    obs.forEach((o) => { const d = (o.lb - lb) / TF_LIVE.bw, ww = Math.exp(-0.5 * d * d) * (o.pos === a.pos ? 1 : TF_LIVE.xpos); w += ww; wr += ww * o.r; });
+    return Math.exp(wr / (w + TF_LIVE.k));
+  };
   const top = left.slice(0, slots);
-  const planned = top.reduce((t, a) => t + (a.base - 1) * adj(a), 0);
+  const adjOf = new Map(top.map((a) => [a.id, adj(a)]));
+  const planned = top.reduce((t, a) => t + (a.base - 1) * adjOf.get(a.id), 0);
   const spare = cash - slots;
-  const factor = s.sales.length && planned > 0 ? Math.max(0, spare) / planned : 1;
-  const live = new Map(left.map((a, i) => [a.id, i < slots ? 1 + (a.base - 1) * adj(a) * factor : 1]));
+  const factor = s.sales.length && planned > 0 ? Math.pow(Math.max(0, spare) / planned, TF_LIVE.infl) : 1;
+  const bids = teams.map((t) => Math.max(0, t.maxBid || 0)).sort((x, y) => y - x), cap = s.sales.length ? (bids[1] || bids[0] || Infinity) + 1 : Infinity;
+  const live = new Map(left.map((a, i) => [a.id, i < slots ? Math.min(cap, 1 + (a.base - 1) * adjOf.get(a.id) * factor) : 1]));
   const raw = factor * (planned / Math.max(1, top.reduce((t, a) => t + (a.base - 1), 0)));
-  return { live, factor: s.sales.length ? raw : 1, cash, slots, sold, pool, habit };
+  return { live, factor: s.sales.length ? raw : 1, cash, slots, sold, pool, habit, cap };
 }
 
 function tfMatch(A, text) {
@@ -766,7 +801,44 @@ function tfMatch(A, text) {
   const key = (a) => a.name.toLowerCase().replace(/[^a-z0-9.]/g, "");
   const pick = q.match(/^(?:2027)?([1-4])\.(\d{1,2})(?:pick)?$/);
   if (pick) return A.byId.get(`tf:${pick[1]}.${pick[2].padStart(2, "0")}`) || null;
+  const ks = (tfLoad().kickers || []), ki = ks.findIndex((n) => n && key({ name: n }) === q); // a tracker kicker's name = his pick
+  if (ki >= 0) return A.all.find((a) => a.kind === "pick" && a.overall === ki + 1) || null;
   return A.all.find((a) => key(a) === q) || A.all.find((a) => key(a).startsWith(q)) || A.all.find((a) => key(a).includes(q)) || null;
+}
+
+// ---------- Pick kicker tracker ----------
+// Bylaws (auction guide, "Pick tracker"): the commish posts the 56 kickers before the auction, one per
+// pick 1.01-4.14, and the tracker is the official record of who owns each 2027 pick. The log lives in
+// one browser, so the league sees it through a share link: tf-tracker.html with the tracker packed in
+// the link itself (no server, nothing saved anywhere). Each update means a new link.
+function tfTrackerData(s, A) {
+  const by = new Map(s.sales.map((x) => [x.id, x]));
+  return A.all.filter((a) => a.kind === "pick").sort((x, y) => x.overall - y.overall).map((a) => {
+    const x = by.get(a.id); return { pick: a.name.replace(/^2027 | pick$/g, ""), kicker: (s.kickers || [])[a.overall - 1] || "", owner: x ? tfTeamName(s, x.team) : "", price: x ? x.price : null, plan: a.base };
+  });
+}
+function tfTrackerLink(s, A) {
+  const rows = tfTrackerData(s, A).map((r) => [r.pick, r.kicker, r.owner, r.price]);
+  const json = JSON.stringify({ u: new Date().toISOString().slice(0, 10), r: rows });
+  const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return new URL(`tf-tracker.html#d=${b64}`, location.href).href;
+}
+function tfTrackerSection(s, A) {
+  const rows = tfTrackerData(s, A), named = rows.filter((r) => r.kicker).length, sold = rows.filter((r) => r.owner).length;
+  return `<details${named ? "" : ""}><summary>Pick kicker tracker <span class="muted small">(${named} of ${TF.picks} kickers named, ${sold} picks sold)</span></summary>
+    <p class="muted small">Paste the 56 kickers in pick order, one per line (1.01 first). Then a kicker's name works in Log a sale, and the share link gives the league a read-only tracker: pick, kicker, owner and price. Send a fresh link after each kicker sale.</p>
+    <textarea id="tf-kick" rows="4" style="width:100%" placeholder="Kicker for 1.01&#10;Kicker for 1.02&#10;...">${esc((s.kickers || []).join("\n"))}</textarea>
+    <div class="toolbar"><button id="tf-kick-save" class="chip">Save kickers</button><button id="tf-kick-link" class="chip active">Copy share link</button><button id="tf-kick-bylaws" class="chip">Copy for the bylaws site</button><span id="tf-kick-msg" class="muted"></span></div>
+    <div class="table-wrap"><table><thead><tr><th>Pick</th><th>Kicker</th><th>Owner</th><th class="num">Price</th><th class="num">Plan $</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td>${esc(r.pick)}</td><td>${esc(r.kicker) || '<span class="muted">-</span>'}</td><td>${esc(r.owner) || '<span class="muted">unsold</span>'}</td><td class="num">${r.price != null ? tfMoney(r.price) : ""}</td><td class="num muted">${tfMoney(r.plan)}</td></tr>`).join("")}
+    </tbody></table></div></details>`;
+}
+function tfTrackerBind(s, A, redraw) {
+  const msg = (t) => { const m = $("#tf-kick-msg"); if (m) m.textContent = t; };
+  const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); msg(ok); } catch { const b = $("#tf-kick"); b.value = t; b.select(); msg("Copy didn't work here, so it's in the box: copy it from there."); } };
+  if ($("#tf-kick-save")) $("#tf-kick-save").onclick = () => { const x = tfLoad(); x.kickers = $("#tf-kick").value.split("\n").map((l) => l.trim()).slice(0, TF.picks); tfSave(x); redraw(); };
+  if ($("#tf-kick-link")) $("#tf-kick-link").onclick = () => copy(tfTrackerLink(tfLoad(), A), "Link copied. Post it in the league chat.");
+  if ($("#tf-kick-bylaws")) $("#tf-kick-bylaws").onclick = () => copy(`const PICKS=${JSON.stringify(tfTrackerData(tfLoad(), A).filter((r) => r.kicker || r.owner).map((r) => [r.pick, r.kicker, r.owner, r.price]))};`, "Copied the PICKS line for the bylaws site's auction guide.");
 }
 
 
@@ -1455,6 +1527,8 @@ async function renderAuction() {
 
     ${log ? `<h3>Latest sales</h3><ul class="card">${log}</ul>` : ""}
 
+    ${tfTrackerSection(s, A)}
+
     <h3>Price tiers</h3>
     <div class="stats">${TF_TIERS.map(([min, label], k) => {
       const hi = k ? TF_TIERS[k - 1][0] : Infinity, xs = A.all.filter((a) => a.rank <= A.n && a.base >= min && a.base < hi);
@@ -1478,6 +1552,7 @@ async function renderAuction() {
 
   const redraw = () => safely("auction", renderAuction);
   const save = (fn) => { const x = tfLoad(); fn(x); tfSave(x); redraw(); };
+  tfTrackerBind(s, A, redraw);
   el.querySelectorAll(".tf-name").forEach((inp) => inp.addEventListener("change", () => save((x) => { x.names[Number(inp.dataset.i)] = inp.value.trim(); })));
   $("#tf-mine").onchange = (e) => save((x) => { x.mine = e.target.value === "" ? null : Number(e.target.value); });
   $("#tf-add").onclick = () => {
