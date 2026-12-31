@@ -88,12 +88,16 @@ const TF_KTC = { store: "tf-ktc-board", devyStore: "tf-ktc-devy", weight: 0.4, d
 // wasn't in Villains), so Villains' TE 2.0 a catch isn't carried over. Then two scale factors
 // (money and value) are solved so the 336 lots add to $7,000 and a 2028 Mid 1st (12-30 sales)
 // costs $40.
-const TF_ROOM = { anchor: "2028 Mid 1st", price: 40, c: 2.5723, f: 16.48,
+const TF_ROOM = { anchor: "2028 Mid 1st", price: 32.5, c: 2.5723, f: 16.48,
   k: { QB: 0.8380, RB: 0.8531, WR: 1.0686, TE: 1.0260, PICK: 1.1531 },
   m: { QB: 14.571, RB: 13.009, WR: 1, TE: 3.011, PICK: 0.818 },
-  age: [-0.04327, 0.002605], weights: { ktc: 0.5, dp: 0.25, ra: 0.25 }, kvWeights: { ktc: 0.85, dp: 0.075, ra: 0.075 },
+  age: [-0.04327, 0.002605], weights: { ktc: 0.5, dp: 0.25, ra: 0.25 }, kvWeights: { ktc: 0.98, dp: 0.01, ra: 0.01 },
   range: [[100, 0.79, 1.1], [40, 0.76, 1.09], [10, 0.66, 1.26]], nudge: 0.07,
-  split: { knots: [[3300, 1], [3450, 40], [4800, 52], [5200, 54]], top: 160, maxK: 4, pickPow: 4.5 } }; // split: Derek 12-31 reads (Bryant/Antonio $40+, Jameson/Corum/KC ~$50);
+  // trade: Derek 12-31 "a 2028 first for $40 was a steal", so the anchor is $32.50 (his $30-35).
+  trade: { low: 0.3, kb: 1, ka: 1, pos: { QB: 1.1, RB: 1.03, WR: 0.96, TE: 0.95 } } };
+// How each player has traded against KTC peers (same KTC value, +-15%) in 13,965 public
+// superflex trades (Nov 3 - Dec 31 2026, 10-16 teams); only gaps of 4%+ with 30+ trades.
+const TF_TRADE_DEV = {"Jaxon Smith-Njigba": 0.96, "Tetairoa McMillan": 0.96, "Blake Corum": 0.95, "Jared Goff": 1.06, "Bo Nix": 1.06, "Jalen Hurts": 1.05, "Antonio Williams": 0.96, "Kyren Williams": 1.06, "Josh Downs": 0.96, "Pat Bryant": 0.91, "Caleb Douglas": 0.93, "Eli Raridon": 0.96, "Ty Simpson": 1.06, "Bucky Irving": 1.12, "Shedeur Sanders": 0.92, "Ollie Gordon II": 0.96, "Terrance Ferguson": 0.96, "Baker Mayfield": 1.05, "TreVeyon Henderson": 1.04, "Derrick Henry": 1.06, "Michael Mayer": 0.96, "Travis Etienne": 1.04, "Ted Hurst": 0.87, "Sean Tucker": 0.95, "A.J. Brown": 1.06, "Mike Washington Jr.": 0.96, "Matthew Stafford": 1.07, "Gunnar Helm": 0.94, "Kirk Cousins": 1.06, "Seth McGowan": 0.96, "Jakobi Meyers": 0.94, "Michael Penix Jr.": 1.11, "Max Klare": 1.05, "DK Metcalf": 1.07, "Malik Washington": 0.9, "Carson Beck": 1.05, "Tank Dell": 0.95, "Romeo Doubs": 1.04, "Cyrus Allen": 0.89, "Terry McLaurin": 0.94, "Keon Coleman": 0.95, "Dallas Goedert": 1.05, "Xavier Hutchinson": 0.89, "Jalen McMillan": 1.05, "Rico Dowdle": 1.07, "Drew Allar": 1.04, "Roman Wilson": 1.06, "Tank Bigsby": 1.04, "David Montgomery": 1.08, "Mark Andrews": 1.06, "Nicholas Singleton": 1.08, "Geno Smith": 1.08, "Aaron Jones": 1.05, "Drew Lock": 0.95, "Kyler Murray": 1.06, "Justice Hill": 0.92, "Spencer Rattler": 0.93, "Michael Pittman": 1.05, "Tyler Higbee": 0.84, "Sione Vaki": 0.95, "Daniel Jones": 1.07, "Brandon Aiyuk": 1.08, "Keenan Allen": 0.93, "Courtland Sutton": 1.08, "Chris Godwin": 1.04, "Corey Kiner": 1.04, "Alvin Kamara": 0.94, "Devin Singletary": 0.93, "Deshaun Watson": 1.15, "Gardner Minshew": 1.12, "Aaron Rodgers": 1.33};
 const tfKtcKey = (n) => String(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
 function tfKtcLoad(key = TF_KTC.store) { try { const k = JSON.parse(localStorageGet(key) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
 function tfKtcWeight(k, now = Date.now()) {
@@ -157,13 +161,13 @@ const tfLeague = { id: null, names: [], users: [], me: null, at: 0 };
 //   Allen of $111, $125, $160 and $173, and ~$165 for Gibbs and JSN; Allen went for 25% in
 //   Villains. The curve is fitted so the tier's average lands at topShare; each keeps his own
 //   order within it (no flat price). topRange is the low-high read shown beside the top lots.
-const TF_MARKET = { store: "tf-market", pick28: 40, topShare: 0.31, topRange: [0.26, 0.33], ratio28: 0.9, tier: ["Josh Allen", "Jaxon Smith-Njigba", "Jahmyr Gibbs"],
+const TF_MARKET = { store: "tf-market", pick28: 32.5, topShare: 0.31, topRange: [0.26, 0.33], ratio28: 0.9, tier: ["Josh Allen", "Jaxon Smith-Njigba", "Jahmyr Gibbs"],
   // calls: [player, kept at least gap above these]. Derek 12-31 "bowers will go above them";
-  // Gibbs is KTC's #1 and the chat has him with JSN, so he's kept level with JSN.
-  calls: [["Brock Bowers", ["Josh Allen", "Bijan Robinson"], 3], ["Jahmyr Gibbs", ["Jaxon Smith-Njigba"], 0]],
-  // reads: Derek's floors (12-31: $139 was low for Allen and Bijan; Bryant and Antonio Williams $40+,
-  // Jameson $50+, Corum and Concepcion about $50; Monangai and DeVonta are in the same group he named).
-  reads: { "Josh Allen": 148, "Bijan Robinson": 145 } };
+  // Gibbs is KTC's #1 and the chat has Gibbs and JSN together (~$165), so they stay level.
+  calls: [["Brock Bowers", ["Josh Allen", "Bijan Robinson"], 3], ["Jahmyr Gibbs", ["Jaxon Smith-Njigba"], 0], ["Jaxon Smith-Njigba", ["Jahmyr Gibbs"], 0]],
+  // reads: Derek's floors. 12-31 he said $139 was low for Bijan, so Bijan keeps $145. His mid-tier
+  // reads (Bryant $25-40, Jameson $50) are not floors: real trades and the Villains room put them lower.
+  reads: { "Bijan Robinson": 145 } };
 function tfMarket() { let m = {}; try { m = JSON.parse(localStorageGet(TF_MARKET.store) || "{}") || {}; } catch {} return { pick28: m.pick28 ?? TF_MARKET.pick28, topShare: m.topShare ?? TF_MARKET.topShare }; }
 // Auction money traded before or during the startup, agreed in the league (bylaws: auction $
 // is tradable during the startup). Applied for everyone who opens the tab, on top of any
@@ -347,7 +351,7 @@ function tfAssets(d, mirage) {
   const out = tfOutlook(d);
   // Retired players (data/injury_overrides.json next_season) aren't for sale.
   const players = d.players.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.pos) && p.value > 0 && p.next_season !== "retired")
-    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, dp: (p.sources_raw || {}).dynastyprocess || 0, ra: (p.sources_raw || {}).rosteraudit || 0, ...(({ ppg, why, avail }) => ({ ppg, why, avail }))(out.one(p)), ppg26: (p.games || {}).ppg ?? p.ppg ?? 0,
+    .map((p) => ({ id: p.id, name: p.name, pos: p.pos, team: p.team || "", age: p.age, value: p.value, market: p.sites_avg || p.value, dp: (p.sources_raw || {}).dynastyprocess || 0, ra: (p.sources_raw || {}).rosteraudit || 0, prem: p.premium || 1, ...(({ ppg, why, avail }) => ({ ppg, why, avail }))(out.one(p)), ppg26: (p.games || {}).ppg ?? p.ppg ?? 0,
       share: Math.min(1, (((p.games || {}).games || 0) + 0.5 * ((p.games || {}).games_last || 0)) / (Math.max(1, (Number(d.week) || 14) - 1) + 8.5)), kind: "player" }));
   // 2027 picks: stretch the source league's linear slot curve over 56 slots.
   const rd = d.rookie_draft || {};
@@ -625,37 +629,24 @@ function tfAssets(d, mirage) {
     // it rises to TF_ROOM.split.top at the best player, with the bend solved so the 336 lots add
     // to the room. The Villains room model then nudges each price (TF_ROOM.nudge of the log
     // price; not for the league chat's star tier, whose order stays KTC's).
-    const SP = TF_ROOM.split, Av = anchorRow.value, roomOver = room - board.length;
-    const K = SP.knots, last = K[K.length - 1], at40 = (() => { for (let i = 1; i < K.length; i++) if (K[i][1] >= anchorP) return K[i - 1][0] + ((K[i][0] - K[i - 1][0]) * (anchorP - K[i - 1][1])) / (K[i][1] - K[i - 1][1]); return SP.match; })();
-    const pd = at40 / Av;
-    const kvOf = (a) => (a.kind === "pick" ? a.kv0 * pd : a.kv0), vMax = Math.max(last[0] + 1, ...players.map((a) => a.kv0 || 0));
-    const curve = (v, k, top = SP.top) => {
-      if (v >= last[0]) return last[1] + (top - last[1]) * Math.pow(Math.min(1, (v - last[0]) / (vMax - last[0])), k);
-      if (v <= K[0][0]) return K[0][1];
-      for (let i = 1; i < K.length; i++) if (v <= K[i][0]) return K[i - 1][1] + ((K[i][1] - K[i - 1][1]) * (v - K[i - 1][0])) / (K[i][0] - K[i - 1][0]);
-      return last[1];
-    };
-    // Picks keep their own curve through the anchor (a 2028 Mid 1st = $40): price = 1 + 39 x (KTC / anchor)^pickPow,
-    const pickQ = (kv, k = kk) => (kv > Av ? Math.min(1 + (anchorP - 1) * Math.pow(kv / Av, SP.pickPow), curve(kv, k)) : 1 + (anchorP - 1) * Math.pow(Math.max(0, kv) / Av, SP.pickPow)); // above the anchor, never more than a player of the same KTC value
-    // Above the last point the curve rises to SP.top; its bend is solved so the room adds to
-    // $7,000, so the money for the mid tier comes from the players between the mid tier and the
-    // stars. Derek's reads on named stars (TF_MARKET.reads) are floors; mid-tier reads are in
-    // the curve points, so similar players are priced alike.
-    const reads = TF_MARKET.reads || {}, tierSet0 = new Set(TF_MARKET.tier), wN = TF_ROOM.nudge, F = K[0][0];
-    const named = (a) => reads[a.name] != null;
-    const nud = (a, c) => (tierSet0.has(a.name) || named(a) ? c : Math.exp((1 - wN) * Math.log(c) + wN * Math.log(gRoom(a))));
-    const priceK = (a, k, top) => {
-      if (a.kind === "pick") return nud(a, pickQ(a.kv0, k));
-      const c = nud(a, curve(kvOf(a), k, top));
-      return named(a) ? Math.max(c, reads[a.name]) : c;
-    };
-    const fits = (k, top) => board.reduce((t, a) => t + priceK(a, k, top) - 1, 0) <= roomOver;
-    // A steeper bend takes money from the $55-90 tier; if even the steepest one can't fit, the stars come down.
-    let top = SP.top; while (!fits(SP.maxK, top) && top > last[1] + 10) top -= 1;
-    let kl = 0.3, kh = SP.maxK; for (let i = 0; i < 50; i++) { const m = (kl + kh) / 2; if (fits(m, top)) kh = m; else kl = m; }
-    const kk = kh, sMid = 1, qK = (a) => priceK(a, kk, top), mixS = 1;
-    const g = (a) => qK(a);
-    const pickAt = (kv) => Math.exp((1 - wN) * Math.log(pickQ(kv, kk)) + wN * Math.log(1 + sc0 * vil(fromKtc(kv) * TF_ROOM.m.PICK, "PICK")));
+    // Trade-led room curve (TF_ROOM.trade). Each player's value is his KTC value, times how he
+    // has actually traded against KTC peers (TF_TRADE_DEV), times half his TF scoring premium.
+    // Prices: the cheapest TR.low of the board goes for $1; from there a price rises to the anchor
+    // (a 2028 Mid 1st) with bend TR.kb, then straight up from it, with the slope solved so the 336
+    // lots add to $7,000. The shape (low share, kb, ka) was picked as the best fit to the Villains
+    // sales moved to today. TR.pos is a quarter of how that room paid each position against this curve
+    // (it paid QBs about 35% more and WRs and TEs about 30% less than KTC and TF scoring alone say).
+    const TR = TF_ROOM.trade, Av = anchorRow.value, wN = 0, F0 = 0;
+    const devK = new Map(Object.entries(TF_TRADE_DEV).map(([n, d]) => [tfKtcKey(n), d]));
+    const tvOf = (a) => a.kind === "pick" ? a.kv0 : a.kv0 * (devK.get(tfKtcKey(a.name)) || 1) * Math.pow(a.prem || 1, 0.5) * ((TR.pos || {})[a.pos] || 1);
+    const tvs = board.map(tvOf).sort((x, y) => x - y), F = tvs[Math.floor(TR.low * tvs.length)];
+    const lowP = (v) => 1 + (anchorP - 1) * Math.pow(Math.min(1, Math.max(0, (v - F) / (Av - F))), TR.kb);
+    const lowSum = board.reduce((t, a) => t + (tvOf(a) < Av ? lowP(tvOf(a)) : anchorP), 0);
+    const slope = Math.max(0, room - lowSum) / Math.max(1e-9, board.reduce((t, a) => t + Math.pow(Math.max(0, tvOf(a) - Av), TR.ka), 0));
+    const priceTV = (v) => (v < Av ? lowP(v) : anchorP + slope * Math.pow(v - Av, TR.ka));
+    const kk = TR.kb, top = priceTV(Math.max(...tvs)), sMid = 1, mixS = 1;
+    const g = (a) => priceTV(tvOf(a));
+    const pickAt = (kv) => priceTV(kv);
     const band = (p) => TF_ROOM.range.find((r) => p >= r[0]);
     all.forEach((a) => {
       a.preKtcBase = a.base; a.onBoard = onBoard.has(a.id); a.roomV = vOf.get(a.id);
@@ -679,6 +670,7 @@ function tfAssets(d, mirage) {
     let lt = 1, ht = 3; for (let i = 0; i < 50; i++) { const m = (lt + ht) / 2; if (tierAvg(lift(m)) < share) lt = m; else ht = m; }
     const pw = tierA.length && modelShare < share && !TF_ROOM.split ? (lt + ht) / 2 : 1, newB = lift(pw); // the split curve sets the stars itself
     plB.forEach((a) => { a.base = newB.get(a.id); });
+    Object.entries(TF_MARKET.reads || {}).forEach(([who, fl]) => { const a = plB.find((x) => x.name === who); if (a && a.base < fl) a.base = fl; }); // the user's floors
     (TF_MARKET.calls || []).forEach(([who, over, gap = 3]) => { const a = plB.find((x) => x.name === who), hi = Math.max(0, ...plB.filter((x) => over.includes(x.name)).map((x) => x.base)); if (a && a.base < hi + gap) a.base = hi + gap; });
     // Jeremiah Smith (the 1.01) is priced like Amon-Ra St. Brown (the user's rule).
     // and is never below the 1.02.
