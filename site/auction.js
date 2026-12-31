@@ -91,9 +91,9 @@ const TF_KTC = { store: "tf-ktc-board", devyStore: "tf-ktc-devy", weight: 0.4, d
 const TF_ROOM = { anchor: "2028 Mid 1st", price: 40, c: 2.5723, f: 16.48,
   k: { QB: 0.8380, RB: 0.8531, WR: 1.0686, TE: 1.0260, PICK: 1.1531 },
   m: { QB: 14.571, RB: 13.009, WR: 1, TE: 3.011, PICK: 0.818 },
-  age: [-0.04327, 0.002605], weights: { ktc: 0.5, dp: 0.25, ra: 0.25 },
+  age: [-0.04327, 0.002605], weights: { ktc: 0.5, dp: 0.25, ra: 0.25 }, kvWeights: { ktc: 0.85, dp: 0.075, ra: 0.075 },
   range: [[100, 0.79, 1.1], [40, 0.76, 1.09], [10, 0.66, 1.26]], nudge: 0.07,
-  split: { match: 4540, mid: [3800, 25], zero: 2900, top: 150 } }; // split: 12-31 trades + Derek's star read;
+  split: { knots: [[3300, 1], [3450, 40], [4800, 52], [5200, 54]], top: 150, pickPow: 4.5 } }; // split: Derek 12-31 reads (Bryant/Antonio $40+, Jameson/Corum/KC ~$50);
 const tfKtcKey = (n) => String(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
 function tfKtcLoad(key = TF_KTC.store) { try { const k = JSON.parse(localStorageGet(key) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
 function tfKtcWeight(k, now = Date.now()) {
@@ -596,7 +596,7 @@ function tfAssets(d, mirage) {
       const parts = [[W.ktc, ktcPos(a, kOf(a))], [W.dp, a.dp || 0], [W.ra, raPos(a, a.ra || 0)]].filter((x) => x[1] > 0);
       const wsum = parts.reduce((t, x) => t + x[0], 0);
       a.vToday = wsum ? Math.exp(parts.reduce((t, x) => t + x[0] * Math.log(x[1]), 0) / wsum) : 0;
-      const kp = [[W.ktc, kOf(a)], [W.dp, onKtcDp(a.dp || 0)], [W.ra, onKtcRa(a.ra || 0)]].filter((x) => x[1] > 0), kws = kp.reduce((t, x) => t + x[0], 0);
+      const KW = TF_ROOM.kvWeights || W, kp = [[KW.ktc, kOf(a)], [KW.dp, onKtcDp(a.dp || 0)], [KW.ra, onKtcRa(a.ra || 0)]].filter((x) => x[1] > 0), kws = kp.reduce((t, x) => t + x[0], 0);
       a.kv0 = kws ? Math.exp(kp.reduce((t, x) => t + x[0] * Math.log(x[1]), 0) / kws) : 0;
       const sc = (vp.get(String(a.id)) || [])[2] || scPos[a.pos] || 1;
       vOf.set(a.id, a.vToday * (TF_ROOM.m[a.pos] || 1) * ageM(a.age) * sc); posOf.set(a.id, a.pos);
@@ -622,18 +622,25 @@ function tfAssets(d, mirage) {
     // it rises to TF_ROOM.split.top at the best player, with the bend solved so the 336 lots add
     // to the room. The Villains room model then nudges each price (TF_ROOM.nudge of the log
     // price; not for the league chat's star tier, whose order stays KTC's).
-    const SP = TF_ROOM.split, Av = anchorRow.value, roomOver = room - board.length, pd = SP.match / Av;
-    const kvOf = (a) => (a.kind === "pick" ? a.kv0 * pd : a.kv0), vMax = Math.max(SP.match + 1, ...players.map((a) => a.kv0 || 0));
-    const curve = (v, k) => v >= SP.match ? anchorP + (SP.top - anchorP) * Math.pow(Math.min(1, (v - SP.match) / (vMax - SP.match)), k)
-      : v >= SP.mid[0] ? SP.mid[1] + ((anchorP - SP.mid[1]) * (v - SP.mid[0])) / (SP.match - SP.mid[0])
-      : v > SP.zero ? 1 + ((SP.mid[1] - 1) * (v - SP.zero)) / (SP.mid[0] - SP.zero) : 1;
-    let kl = 0.2, kh = 6; for (let i = 0; i < 60; i++) { const m = (kl + kh) / 2; if (board.reduce((t, a) => t + curve(kvOf(a), m) - 1, 0) > roomOver) kl = m; else kh = m; }
-    const kk = (kl + kh) / 2, F = SP.zero, wN = TF_ROOM.nudge, tierSet0 = new Set(TF_MARKET.tier);
-    const qK = (a) => curve(kvOf(a), kk);
+    const SP = TF_ROOM.split, Av = anchorRow.value, roomOver = room - board.length;
+    const K = SP.knots, last = K[K.length - 1], at40 = (() => { for (let i = 1; i < K.length; i++) if (K[i][1] >= anchorP) return K[i - 1][0] + ((K[i][0] - K[i - 1][0]) * (anchorP - K[i - 1][1])) / (K[i][1] - K[i - 1][1]); return SP.match; })();
+    const pd = at40 / Av;
+    const kvOf = (a) => (a.kind === "pick" ? a.kv0 * pd : a.kv0), vMax = Math.max(last[0] + 1, ...players.map((a) => a.kv0 || 0));
+    const curve = (v, k, top = SP.top) => {
+      if (v >= last[0]) return last[1] + (top - last[1]) * Math.pow(Math.min(1, (v - last[0]) / (vMax - last[0])), k);
+      if (v <= K[0][0]) return K[0][1];
+      for (let i = 1; i < K.length; i++) if (v <= K[i][0]) return K[i - 1][1] + ((K[i][1] - K[i - 1][1]) * (v - K[i - 1][0])) / (K[i][0] - K[i - 1][0]);
+      return last[1];
+    };
+    // Picks keep their own curve through the anchor (a 2028 Mid 1st = $40): price = 1 + 39 x (KTC / anchor)^pickPow,
+    const pickQ = (kv, k = kk) => (kv > Av ? Math.min(1 + (anchorP - 1) * Math.pow(kv / Av, SP.pickPow), curve(kv, k)) : 1 + (anchorP - 1) * Math.pow(Math.max(0, kv) / Av, SP.pickPow)); // above the anchor, never more than a player of the same KTC value
+    let kl = 0.2, kh = 6; for (let i = 0; i < 60; i++) { const m = (kl + kh) / 2; if (board.reduce((t, a) => t + (a.kind === "pick" ? pickQ(a.kv0, m) : curve(kvOf(a), m)) - 1, 0) > roomOver) kl = m; else kh = m; }
+    const kk = (kl + kh) / 2, F = K[0][0], wN = TF_ROOM.nudge, tierSet0 = new Set(TF_MARKET.tier);
+    const qK = (a) => (a.kind === "pick" ? pickQ(a.kv0) : curve(kvOf(a), kk));
     const mix = new Map(board.map((a) => [a.id, tierSet0.has(a.name) ? qK(a) : Math.exp((1 - wN) * Math.log(qK(a)) + wN * Math.log(gRoom(a)))]));
     const mixS = roomOver / Math.max(1e-9, [...mix.values()].reduce((t, v) => t + v - 1, 0));
     const g = (a) => 1 + (mix.get(a.id) - 1) * mixS;
-    const pickAt = (kv) => 1 + (Math.exp((1 - wN) * Math.log(curve(kv * pd, kk)) + wN * Math.log(1 + sc0 * vil(fromKtc(kv) * TF_ROOM.m.PICK, "PICK"))) - 1) * mixS;
+    const pickAt = (kv) => 1 + (Math.exp((1 - wN) * Math.log(pickQ(kv)) + wN * Math.log(1 + sc0 * vil(fromKtc(kv) * TF_ROOM.m.PICK, "PICK"))) - 1) * mixS;
     const band = (p) => TF_ROOM.range.find((r) => p >= r[0]);
     all.forEach((a) => {
       a.preKtcBase = a.base; a.onBoard = onBoard.has(a.id); a.roomV = vOf.get(a.id);
