@@ -34,8 +34,11 @@ const TF_SPOTS = TF.regular + TF.kickerSpots;
 // Boneyard startup auction, every winning price high to low ("price x count").
 const TF_BONEYARD = "126,123,120,118,117x2,113x2,110,106,103x2,100,99x2,98,96,92,86,82,81,80,78,75,72,70x2,68,66,61,58,57,56,53x2,52,51x4,49,48,47x2,46x2,45x4,42x2,40x2,39,38,37,36x2,35x3,34x2,33x2,31x3,30x4,29x3,28,27x2,26x2,25,23,21x2,20,19,18x3,17x4,16x3,15x4,14x3,13x4,11x5,10x5,9x6,8x5,7x11,6x6,5x10,4x16,3x16,2x26,1x158"
   .split(",").flatMap((t) => { const [v, n] = t.split("x"); return Array(Number(n || 1)).fill(Number(v)); });
-// Room habits from Boneyard at half strength (QB 0.84 -> 0.92, RB 1.17 -> 1.085, WR 0.95 ->
-// 0.975) plus the TE premium; 14-team scarcity is applied on top (tfScarcity).
+// Room habits: RB 1.085 (Boneyard at half strength). QB 0.97 and WR 1 (12-31 board check against
+// KTC, RosterAudit and Villains: the Boneyard QB/WR discounts left QBs and WRs ~4-9% under all
+// three in a superflex room). TE premium 1.2, plus up to teTop more for the best TEs (TE 1.75
+// pays most for the highest-volume TEs; a flat 1.35 left the TE2-TE20 range ~17% over all
+// three). 14-team scarcity is applied on top (tfScarcity).
 // Dynasty Villains' startup auction (League Tycoon, Sept 2026): 14 teams, $1,000 each, 30 spots,
 // 56 kickers standing in for the 2027 rookie picks. Read off Derek's draft-board picture; the
 // 420 prices add to $13,998. No team names are kept, only what each player or pick sold for.
@@ -56,7 +59,7 @@ const TF_VILLAINS = {
   curve: "323,292,261,261,260,250,250,244,235,231,228,224,221,212,209,206,206,196,191,180,178,178,173,171,171,170,169,167,165,156,151,150,141,140,134,132,131,131,131,130,129,114,111,110,100,97,96,95,94,93,91,89,88,84,83,82,82,81,81,81,81,81,81,80,74,74,73,73,70,69,69,68,67,67,66,66,66,60,60,59,58,58,57,57,56,53,53,51,51,51,50,50,50,50,49,48,46,44,41,41,41,41,40,39,39,38,36,35,32,32,32,31,31,30,30,30,29,26,25,25,25,24,23,22,21,20,20,20,20,20,20,19,19,18,17,17,16,16,16,16,16,15,15,15,14,14,14,14,13,13,13,12,12,12,12,11,11,11,10,10,10,10,10,10,10,10,9,9,9,9,9,9,9,8,8,8,8,7,7,7,7,7,7,6,6,6,6,6,6,6,6,6,6,6,5,5,5,5,5,5,5,5,5,5,5,5,4,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
   exp: 0.82, curveWeight: 0.6, playerWeight: 0.2, pickWeight: 0.35,
 };
-const TF_CURVE = { power: 1.05, blend: 0.35, pos: { QB: 0.92, RB: 1.085, WR: 0.975, TE: 1.35, PICK: 1 }, latePicks: 0.9 };
+const TF_CURVE = { power: 1.05, blend: 0.35, pos: { QB: 0.97, RB: 1.085, WR: 1, TE: 1.2, PICK: 1 }, teTop: 0.15, latePicks: 0.9 };
 // Dynasty Mirage's startup (12 teams, same scoring and starters, drafted Oct-Nov 2026) as a
 // second, recent market signal. It was a shotgun start with 2026 still to win, so win-now
 // veterans went early: its weight falls with age (30% at 25 and under, 20% at 26-28,
@@ -134,7 +137,7 @@ const tfLeague = { id: null, names: [], users: [], me: null, at: 0 };
 //   Allen of $111, $125, $160 and $173, and ~$165 for Gibbs and JSN; Allen went for 25% in
 //   Villains. The curve is fitted so the tier's average lands at topShare; each keeps his own
 //   order within it (no flat price). topRange is the low-high read shown beside the top lots.
-const TF_MARKET = { store: "tf-market", pick28: 40, topShare: 0.3, topRange: [0.26, 0.33], ratio28: 0.9, tier: ["Josh Allen", "Jaxon Smith-Njigba", "Jahmyr Gibbs"] };
+const TF_MARKET = { store: "tf-market", pick28: 40, topShare: 0.31, topRange: [0.26, 0.33], ratio28: 0.9, tier: ["Josh Allen", "Jaxon Smith-Njigba", "Jahmyr Gibbs"] };
 function tfMarket() { let m = {}; try { m = JSON.parse(localStorageGet(TF_MARKET.store) || "{}") || {}; } catch {} return { pick28: m.pick28 ?? TF_MARKET.pick28, topShare: m.topShare ?? TF_MARKET.topShare }; }
 // Auction money traded before or during the startup, agreed in the league (bylaws: auction $
 // is tradable during the startup). Applied for everyone who opens the tab, on top of any
@@ -392,10 +395,14 @@ function tfAssets(d, mirage) {
       a.adp = no; a.adpValue = mk[Math.min(mk.length - 1, no - 1)];
     });
   }
+  const teMax = Math.max(1, ...all.filter((a) => a.pos === "TE").map((a) => a.market || a.value));
   all.forEach((a) => {
     const base = a.kind === "pick" ? a.value : a.market || a.value;
-    const blended = a.adpValue ? (1 - tfAdpWeight(a)) * base + tfAdpWeight(a) * a.adpValue : base;
-    const m = a.kind === "pick" ? blended * (a.round > 1 ? TF_CURVE.latePicks : 1) : blended * (TF_CURVE.pos[a.pos] || 1) * Math.sqrt(scar[a.pos] || 1);
+    // The position factor adjusts generic site values to TF's scoring (TE 1.75 etc.). Mirage's
+    // draft spot already reflects the same scoring, so it isn't adjusted again.
+    const pf = a.kind === "pick" ? 1 : (TF_CURVE.pos[a.pos] || 1) + (a.pos === "TE" ? TF_CURVE.teTop * Math.pow(base / teMax, 3) : 0);
+    const blended = a.adpValue ? (1 - tfAdpWeight(a)) * base * pf + tfAdpWeight(a) * a.adpValue : base * pf;
+    const m = a.kind === "pick" ? blended * (a.round > 1 ? TF_CURVE.latePicks : 1) : blended * Math.sqrt(scar[a.pos] || 1);
     a.score = m;
   });
   price("score", "base");
