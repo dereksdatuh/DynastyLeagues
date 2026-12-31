@@ -93,7 +93,7 @@ const TF_ROOM = { anchor: "2028 Mid 1st", price: 40, c: 2.5723, f: 16.48,
   m: { QB: 14.571, RB: 13.009, WR: 1, TE: 3.011, PICK: 0.818 },
   age: [-0.04327, 0.002605], weights: { ktc: 0.5, dp: 0.25, ra: 0.25 }, kvWeights: { ktc: 0.85, dp: 0.075, ra: 0.075 },
   range: [[100, 0.79, 1.1], [40, 0.76, 1.09], [10, 0.66, 1.26]], nudge: 0.07,
-  split: { knots: [[3300, 1], [3450, 40], [4800, 52], [5200, 54]], top: 150, pickPow: 4.5 } }; // split: Derek 12-31 reads (Bryant/Antonio $40+, Jameson/Corum/KC ~$50);
+  split: { knots: [[3300, 1], [3450, 40], [4800, 52], [5200, 54]], top: 160, maxK: 4, pickPow: 4.5 } }; // split: Derek 12-31 reads (Bryant/Antonio $40+, Jameson/Corum/KC ~$50);
 const tfKtcKey = (n) => String(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
 function tfKtcLoad(key = TF_KTC.store) { try { const k = JSON.parse(localStorageGet(key) || "null"); return k && Array.isArray(k.rows) && k.rows.length ? k : null; } catch { return null; } }
 function tfKtcWeight(k, now = Date.now()) {
@@ -160,7 +160,10 @@ const tfLeague = { id: null, names: [], users: [], me: null, at: 0 };
 const TF_MARKET = { store: "tf-market", pick28: 40, topShare: 0.31, topRange: [0.26, 0.33], ratio28: 0.9, tier: ["Josh Allen", "Jaxon Smith-Njigba", "Jahmyr Gibbs"],
   // calls: [player, kept at least gap above these]. Derek 12-31 "bowers will go above them";
   // Gibbs is KTC's #1 and the chat has him with JSN, so he's kept level with JSN.
-  calls: [["Brock Bowers", ["Josh Allen", "Bijan Robinson"], 3], ["Jahmyr Gibbs", ["Jaxon Smith-Njigba"], 0]] };
+  calls: [["Brock Bowers", ["Josh Allen", "Bijan Robinson"], 3], ["Jahmyr Gibbs", ["Jaxon Smith-Njigba"], 0]],
+  // reads: Derek's floors (12-31: $139 was low for Allen and Bijan; Bryant and Antonio Williams $40+,
+  // Jameson $50+, Corum and Concepcion about $50; Monangai and DeVonta are in the same group he named).
+  reads: { "Josh Allen": 148, "Bijan Robinson": 145 } };
 function tfMarket() { let m = {}; try { m = JSON.parse(localStorageGet(TF_MARKET.store) || "{}") || {}; } catch {} return { pick28: m.pick28 ?? TF_MARKET.pick28, topShare: m.topShare ?? TF_MARKET.topShare }; }
 // Auction money traded before or during the startup, agreed in the league (bylaws: auction $
 // is tradable during the startup). Applied for everyone who opens the tab, on top of any
@@ -634,13 +637,25 @@ function tfAssets(d, mirage) {
     };
     // Picks keep their own curve through the anchor (a 2028 Mid 1st = $40): price = 1 + 39 x (KTC / anchor)^pickPow,
     const pickQ = (kv, k = kk) => (kv > Av ? Math.min(1 + (anchorP - 1) * Math.pow(kv / Av, SP.pickPow), curve(kv, k)) : 1 + (anchorP - 1) * Math.pow(Math.max(0, kv) / Av, SP.pickPow)); // above the anchor, never more than a player of the same KTC value
-    let kl = 0.2, kh = 6; for (let i = 0; i < 60; i++) { const m = (kl + kh) / 2; if (board.reduce((t, a) => t + (a.kind === "pick" ? pickQ(a.kv0, m) : curve(kvOf(a), m)) - 1, 0) > roomOver) kl = m; else kh = m; }
-    const kk = (kl + kh) / 2, F = K[0][0], wN = TF_ROOM.nudge, tierSet0 = new Set(TF_MARKET.tier);
-    const qK = (a) => (a.kind === "pick" ? pickQ(a.kv0) : curve(kvOf(a), kk));
-    const mix = new Map(board.map((a) => [a.id, tierSet0.has(a.name) ? qK(a) : Math.exp((1 - wN) * Math.log(qK(a)) + wN * Math.log(gRoom(a)))]));
-    const mixS = roomOver / Math.max(1e-9, [...mix.values()].reduce((t, v) => t + v - 1, 0));
-    const g = (a) => 1 + (mix.get(a.id) - 1) * mixS;
-    const pickAt = (kv) => 1 + (Math.exp((1 - wN) * Math.log(pickQ(kv)) + wN * Math.log(1 + sc0 * vil(fromKtc(kv) * TF_ROOM.m.PICK, "PICK"))) - 1) * mixS;
+    // Above the last point the curve rises to SP.top; its bend is solved so the room adds to
+    // $7,000, so the money for the mid tier comes from the players between the mid tier and the
+    // stars. Derek's reads on named stars (TF_MARKET.reads) are floors; mid-tier reads are in
+    // the curve points, so similar players are priced alike.
+    const reads = TF_MARKET.reads || {}, tierSet0 = new Set(TF_MARKET.tier), wN = TF_ROOM.nudge, F = K[0][0];
+    const named = (a) => reads[a.name] != null;
+    const nud = (a, c) => (tierSet0.has(a.name) || named(a) ? c : Math.exp((1 - wN) * Math.log(c) + wN * Math.log(gRoom(a))));
+    const priceK = (a, k, top) => {
+      if (a.kind === "pick") return nud(a, pickQ(a.kv0, k));
+      const c = nud(a, curve(kvOf(a), k, top));
+      return named(a) ? Math.max(c, reads[a.name]) : c;
+    };
+    const fits = (k, top) => board.reduce((t, a) => t + priceK(a, k, top) - 1, 0) <= roomOver;
+    // A steeper bend takes money from the $55-90 tier; if even the steepest one can't fit, the stars come down.
+    let top = SP.top; while (!fits(SP.maxK, top) && top > last[1] + 10) top -= 1;
+    let kl = 0.3, kh = SP.maxK; for (let i = 0; i < 50; i++) { const m = (kl + kh) / 2; if (fits(m, top)) kh = m; else kl = m; }
+    const kk = kh, sMid = 1, qK = (a) => priceK(a, kk, top), mixS = 1;
+    const g = (a) => qK(a);
+    const pickAt = (kv) => Math.exp((1 - wN) * Math.log(pickQ(kv, kk)) + wN * Math.log(1 + sc0 * vil(fromKtc(kv) * TF_ROOM.m.PICK, "PICK")));
     const band = (p) => TF_ROOM.range.find((r) => p >= r[0]);
     all.forEach((a) => {
       a.preKtcBase = a.base; a.onBoard = onBoard.has(a.id); a.roomV = vOf.get(a.id);
@@ -671,11 +686,11 @@ function tfAssets(d, mirage) {
     const to101 = Math.max(amon ? amon.base : p101 ? p101.base : 0, p102 ? p102.base + 5 : 0);
     const pickOver = p101 ? to101 - p101.base : 0;
     if (p101) p101.base = to101;
-    const over = plB.reduce((t, a) => t + a.base - 1, 0) - plRoom + pickOver, deep = plB.filter((a) => rk.get(a.id) >= 24), deepSum = deep.reduce((t, a) => t + a.base - 1, 0);
+    const over = plB.reduce((t, a) => t + a.base - 1, 0) - plRoom + pickOver, deep = plB.filter((a) => rk.get(a.id) >= 24 && (TF_MARKET.reads || {})[a.name] == null), deepSum = deep.reduce((t, a) => t + a.base - 1, 0);
     if (deepSum > over) deep.forEach((a) => { a.base = 1 + (a.base - 1) * (1 - over / deepSum); }); // the calls' net change comes off (or goes to) the deep end
     plB.forEach((a) => { const b = band(a.base); a.range = b ? [a.base * b[1], a.base * b[2]] : null; });
     const f = 0;
-    kbase = { anchor: TF_ROOM.anchor, anchorValue: anchorRow.value, price: anchorP, anchorAt: pickAt(Av), roomAnchor: anchorAt(lam), floor: F, bend: kk, money: sc0, modelShare, power: pw, total: Math.round(board.reduce((t, a) => t + a.base, 0)), share };
+    kbase = { anchor: TF_ROOM.anchor, anchorValue: anchorRow.value, price: anchorP, anchorAt: pickAt(Av), roomAnchor: anchorAt(lam), floor: F, bend: kk, top, money: sc0, modelShare, power: pw, total: Math.round(board.reduce((t, a) => t + a.base, 0)), share };
     market.kbase = kbase;
     market.p28 = ["Early", "Mid", "Late"].flatMap((gname) => ["1st", "2nd"].map((rd) => { const r = ktc.rows.find((x) => x.pos === "PICK" && x.name.startsWith(`2028 ${gname} ${rd}`)); return r ? { name: `2028 ${gname} ${rd}`, price: pickAt(r.value) } : null; })).filter(Boolean)
       .sort((x, y) => (x.name.includes("1st") ? 0 : 1) - (y.name.includes("1st") ? 0 : 1));
