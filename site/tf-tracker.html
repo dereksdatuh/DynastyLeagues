@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Trading Floor: 2027 pick tracker</title>
+  <style>
+    body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b1220; color: #e2e8f0; }
+    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 4px 0; } .muted { color: #94a3b8; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid #1e293b; text-align: left; } th { color: #94a3b8; font-size: 13px; font-weight: 600; }
+    td.num, th.num { text-align: right; } tr.r1 td:first-child { color: #22c55e; font-weight: 700; }
+    input { width: 100%; box-sizing: border-box; min-height: 42px; font-size: 16px; background: #111a2e; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 8px; padding: 0 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>The Trading Floor · 2027 pick tracker</h1>
+  <p class="muted" id="upd">No tracker in this link.</p>
+  <p class="muted">Each kicker stands for one 2027 rookie pick. Win the kicker, own the pick. The commish's tracker is the official record; this page shows the copy shared in this link.</p>
+  <input id="q" type="search" placeholder="Search a kicker, pick or team" />
+  <table><thead><tr><th>Pick</th><th>Kicker</th><th>Owner</th><th class="num">Price</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script>
+  // The tracker travels inside the link (#d=...), packed by the TF Auction tab's "Copy share link".
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let data = null;
+  try {
+    const m = location.hash.match(/d=([A-Za-z0-9_-]+)/);
+    if (m) { const b = m[1].replace(/-/g, "+").replace(/_/g, "/"); data = JSON.parse(decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))))); }
+  } catch { data = null; }
+  const rows = (data && Array.isArray(data.r)) ? data.r : [];
+  if (data) document.getElementById("upd").textContent = `Updated ${data.u || "?"} · ${rows.filter((r) => r[2]).length} of ${rows.length} picks sold`;
+  const draw = () => {
+    const q = document.getElementById("q").value.trim().toLowerCase();
+    document.getElementById("rows").innerHTML = rows.filter((r) => !q || r.join(" ").toLowerCase().includes(q)).map((r) =>
+      `<tr class="${String(r[0]).startsWith("1.") ? "r1" : ""}"><td>${esc(r[0])}</td><td>${esc(r[1]) || "-"}</td><td>${esc(r[2]) || '<span class="muted">unsold</span>'}</td><td class="num">${r[3] != null ? "$" + esc(r[3]) : ""}</td></tr>`).join("");
+  };
+  document.getElementById("q").addEventListener("input", draw); draw();
+</script>
+</body>
+</html>
