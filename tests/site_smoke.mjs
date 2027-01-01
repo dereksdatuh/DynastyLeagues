@@ -33,6 +33,24 @@ if (process.env.SLEEPER_FIXTURES) {
   });
 }
 
+// The password screen comes first: nothing else shows and a wrong password is refused.
+{
+  const lp = await browser.newPage();
+  lp.on("pageerror", (e) => errors.push(e.stack || e.message));
+  await lp.goto(site);
+  await lp.waitForSelector("#lock-pw");
+  if (await lp.$eval("#welcome", (e) => getComputedStyle(e).display !== "none")) errors.push("page showed behind the password screen");
+  await lp.fill("#lock-pw", "not-the-password");
+  await lp.click("#lock-form button");
+  await lp.waitForFunction(() => /wrong/i.test(document.querySelector("#lock-msg").textContent));
+  if (await lp.evaluate(() => typeof window.tfAssets !== "undefined")) errors.push("engine scripts loaded before the password");
+  await lp.close();
+}
+// The rest of the check runs past the screen (CI doesn't know the password): lock.js is
+// swapped for a loader that just adds the three scripts.
+await page.route("**/lock.js*", (route) => route.fulfill({ contentType: "text/javascript",
+  body: 'for (const s of ["app.js","managers.js","auction.js"]) { const e = document.createElement("script"); e.src = s; e.async = false; document.body.appendChild(e); }' }));
+
 // Nothing shows until someone logs in.
 await page.goto(site);
 await page.waitForSelector("#welcome:not(.hidden)");
