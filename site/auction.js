@@ -166,8 +166,7 @@ let tfData = null, tfLoading = null;
 // roster order, so slot N is always the same team) and the viewer's own team is marked.
 const tfLeague = { id: null, names: [], users: [], me: null, at: 0 };
 // Market anchors for the whole price board (both can be changed in this browser in the war room):
-// - pick28: what a 2028 1st sells for in auction money. Two real deals on 12-30 (DS107's and
-//   HowieRoseman16's 2028 1sts to The_MeanMachine for $40 each). The 2027 picks are scaled so
+// - pick28: what a 2028 1st sells for in auction money. The 2027 picks are scaled so
 //   an average 2028 1st, read off the 2027 1sts by KTC's 2028/2027 pick ratio (0.90 without a
 //   KTC board), lands there.
 // - topShare: the top player's price as a share of a $500 budget. Startup auctions run
@@ -190,10 +189,9 @@ function tfMarket() { let m = {}; try { m = JSON.parse(localStorageGet(TF_MARKET
 // Auction money traded before or during the startup, agreed in the league (bylaws: auction $
 // is tradable during the startup). Applied for everyone who opens the tab, on top of any
 // moves logged in this browser. Teams are matched by Sleeper username once they've joined.
-const TF_TRADES = [
-  { date: "2026-12-30", from: "The_MeanMachine", to: "DS107", amount: 40, for: "DS107's 2028 1st" },
-  { date: "2026-12-30", from: "The_MeanMachine", to: "HowieRoseman16", amount: 40, for: "HowieRoseman16's 2028 1st" },
-];
+// Entries are added only once a deal is announced in the league; until then, log it in the
+// browser (the moves box under "Auction dollars traded").
+const TF_TRADES = [];
 const tfTradeTeam = (u) => tfLeague.users.indexOf(String(u).toLowerCase());
 const tfOfficialMoves = () => TF_TRADES.map((t) => ({ ...t, fromI: tfTradeTeam(t.from), toI: tfTradeTeam(t.to) }));
 const isTradingFloor = (entry) => /trading\s*floor/i.test(entry?.sleeper?.name || entry?.name || "");
