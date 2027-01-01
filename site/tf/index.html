@@ -261,6 +261,7 @@ pre{white-space:pre-wrap;background:var(--navy);color:#e2e8f0;border-radius:8px;
 <div class="box"><h3>Trade desk</h3><div class="clock" id="c2">…</div><p class="note" id="c2n"></p></div>
 </div>
 <div class="box"><h3>Season awards so far</h3><div id="alist"></div></div>
+<div class="box"><h3>Superlatives</h3><p class="note">The floor's yearbook. All in fun.</p><div id="slist"></div></div>
 <div class="box"><h3>Trade partner web</h3><p class="note">Which managers deal with each other the most.</p><div id="web"></div></div>
 <div class="box"><h3>Ring the bell</h3><p class="note">Just closed a deal? Ring the opening bell.</p><button id="ring" type="button">Ring the bell</button></div>
 </section>
@@ -541,7 +542,7 @@ function drawDesk(){
   <div class="box"><h3>Your last trade</h3>${mt.length?analyze(mt.sort((a,b)=>(b.status_updated||b.created)-(a.status_updated||a.created))[0]).head:'<p>None yet. The floor is waiting.</p>'}</div>
   </div>`;
 }
-function drawAll(){drawKpi();drawTape();drawDesk();drawTrades();drawPicks();drawCap();drawDues();drawManagers();drawAwards();drawReport();drawRivals();drawRecords();drawRace();drawPower();drawTrophies();drawAuction();drawBoard();clocks();$('demobar').hidden=!DEMO;
+function drawAll(){drawKpi();drawTape();drawDesk();drawTrades();drawPicks();drawCap();drawDues();drawManagers();drawAwards();drawReport();drawRivals();drawRecords();drawRace();drawPower();drawTrophies();drawSuper();drawAuction();drawBoard();clocks();$('demobar').hidden=!DEMO;
   $('whome').innerHTML=ME?`Signed in as <b>${esc(ME.display_name)}</b>${tname(myRid())?' · '+esc(tname(myRid())):''}`:'';
   $('src').textContent=(S.live?' (live)':' (saved copy from '+(SNAP.at||'earlier')+')')+(S.engineLive?'':', market read from a saved copy');
 }
@@ -793,6 +794,54 @@ function buildDemo(R){
   D.trades=R.trades.concat(sampleTrades());D.demo=true;return D;
 }
 
+
+// ---- Superlatives (the yearbook) ----
+function drawSuper(){
+  const el=$('slist');const h=(S.hist||[])[0];const gs=h?gamesOf(h):[];const out=[];const nm=u=>esc(uname(u));
+  const by={};for(const g of gs)(by[g.uid]=by[g.uid]||[]).push(g);const U=Object.entries(by);
+  const top=(f,dir=-1)=>U.map(([u,a])=>({u,v:f(a,u)})).filter(x=>x.v!=null&&!isNaN(x.v)).sort((x,y)=>dir*(x.v-y.v))[0];
+  const sd=a=>{const m=a.reduce((s,g)=>s+g.pts,0)/a.length;return Math.sqrt(a.reduce((s,g)=>s+(g.pts-m)**2,0)/a.length)};
+  if(U.length){
+    const weeks=[...new Set(gs.map(g=>g.week))];const tops={},lows={},second={};
+    for(const w of weeks){const r=gs.filter(g=>g.week===w).sort((a,b)=>b.pts-a.pts);if(!r.length)continue;tops[r[0].uid]=(tops[r[0].uid]||0)+1;lows[r[r.length-1].uid]=(lows[r[r.length-1].uid]||0)+1;if(r[1])second[r[1].uid]=(second[r[1].uid]||0)+1}
+    const mx=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+    const t1=mx(tops),t2=mx(lows),t3=mx(second);
+    const c=top(a=>a.length>=3?sd(a):null,1),b=top(a=>a.length>=3?sd(a):null);
+    const hb=top(a=>a.filter(g=>g.pts<g.opts&&g.opts-g.pts<5).length);
+    const lk=top(a=>a.filter(g=>g.pts>g.opts&&g.medWin===false).length);
+    const pa=top(a=>a.reduce((s,g)=>s+g.opts,0));
+    const bench=top(a=>a.reduce((s,g)=>s+benchMiss(h,g),0));
+    const med=top(a=>a.filter(g=>g.medWin===true).length);
+    const bad=[...gs].filter(g=>g.pts<g.opts).sort((a,b)=>b.pts-a.pts)[0];
+    const st=standings(h);const lead=st[0]&&uidOf(h,st[0].rid);const slay=lead?top((a,u)=>u===lead?null:a.filter(g=>g.ouid===lead&&g.pts>g.opts).length):null;
+    const cl=top(a=>a.filter(g=>g.pts>g.opts&&g.pts-g.opts<5).length);
+    const add=(k,t,d)=>{if(d)out.push([k,t,d])};
+    add('TD','Top Dog',t1&&`${nm(t1[0])} had the top score ${t1[1]} time${t1[1]>1?'s':''}.`);
+    add('BM','Bridesmaid',t3&&t3[1]>1&&`${nm(t3[0])} finished second in scoring ${t3[1]} times. Always the runner-up, never the bride.`);
+    add('MC','Mr. Consistent',c&&`${nm(c.u)} scores about the same every single week. Boring, in a good way.`);
+    add('BB','Boom or Bust',b&&b.u!==(c&&c.u)&&`${nm(b.u)} is either winning the week or in the basement. No in between.`);
+    add('HK','Heartbreak Kid',hb&&hb.v&&`${nm(hb.u)} lost ${hb.v} game${hb.v>1?'s':''} by less than 5 points.`);
+    add('IC','Ice in the Veins',cl&&cl.v&&`${nm(cl.u)} won ${cl.v} game${cl.v>1?'s':''} by less than 5. Clutch.`);
+    add('LC','Lucky Charm',lk&&lk.v&&`${nm(lk.u)} won ${lk.v} head-to-head game${lk.v>1?'s':''} with a below-median score. Must be nice.`);
+    add('SB','Snakebitten',pa&&`${nm(pa.u)} has had the most points scored against them. Everyone shows up for this one.`);
+    add('BW','Bad Beat of the Year',bad&&`${nm(bad.uid)} scored ${f1(bad.pts)} in week ${bad.week} and still lost.`);
+    add('CC','Couch Coach',bench&&bench.v>=10&&`${nm(bench.u)} has left the most points on the bench. The lineup button is right there.`);
+    add('MM','Median Master',med&&med.v&&`${nm(med.u)} has beaten the league median ${med.v} times.`);
+    add('GS','Giant Slayer',slay&&slay.v&&`${nm(slay.u)} has beaten the first-place team ${slay.v} time${slay.v>1?'s':''}.`);
+    add('BD','Basement Dweller',t2&&`${nm(t2[0])} posted the week's lowest score ${t2[1]} time${t2[1]>1?'s':''}.`);
+  }
+  // trade + roster superlatives (work before week 1 too)
+  const cnt={};for(const r of S.rosters)cnt[r.roster_id]=0;for(const t of S.trades)for(const r of t.roster_ids)cnt[r]=(cnt[r]||0)+1;
+  const an=S.trades.map(t=>analyze(t));const wins={},gifts={};for(const a of an)for(const sd2 of a.sides){if(sd2.net>.13)wins[sd2.rid]=(wins[sd2.rid]||0)+1;if(sd2.net<-.13)gifts[sd2.rid]=(gifts[sd2.rid]||0)+1}
+  const mx2=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];const w=mx2(wins),g=mx2(gifts);
+  const lone=Object.entries(cnt).filter(([,n])=>n===0).map(([r])=>+r);
+  if(w)out.push(['SS','Shark Tank',`${esc(rname(+w[0]))} has come out clearly ahead in ${w[1]} trade${w[1]>1?'s':''}.`]);
+  if(g)out.push(['SC','Santa Claus',`${esc(rname(+g[0]))} has been the most generous trade partner. Thanks for the gifts.`]);
+  if(S.trades.length&&lone.length&&lone.length<S.rosters.length)out.push(['LW','Lone Wolf',`${lone.length===1?esc(rname(lone[0]))+' hasn\'t':lone.length+' managers haven\'t'} made a trade yet. This is the Trading Floor.`]);
+  const ages=S.rosters.map(r=>{const ps=(r.players||[]).map(p=>S.players[p]).filter(Boolean).sort((a,b)=>b.v-a.v).slice(0,12);const v=ps.reduce((s,p)=>s+p.v,0);return {rid:r.roster_id,a:ps.length>=6&&v?ps.reduce((s,p)=>s+p.a*p.v,0)/v:null}}).filter(x=>x.a);
+  if(ages.length>3){ages.sort((a,b)=>a.a-b.a);out.push(['DC','Daycare',`${esc(rname(ages[0].rid))} has the youngest core in the league.`],['RH','Retirement Home',`${esc(rname(ages[ages.length-1].rid))} has the oldest core. Win now or bust.`])}
+  el.innerHTML=out.length?out.map(([k,t,d])=>`<div class="award"><div class="ic"><span class="mono" style="color:#22c55e;font-weight:700">${k}</span></div><div><b>${t}</b>${d}</div></div>`).join(''):'<div class="empty">The yearbook fills in once rosters are set and games start: Top Dog, Heartbreak Kid, Lucky Charm, Couch Coach, Bad Beat of the Year, Daycare, Retirement Home and more.</div>';
+}
 // ---------- routing ----------
 const views=['desk','report','power','race','trades','picks','cap','board','auction','dues','rivals','records','trophies','managers','awards'];
 function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'desk';document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
