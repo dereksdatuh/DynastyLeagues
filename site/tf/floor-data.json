@@ -1,0 +1,17 @@
+{
+ "updated": "Jan 1, 2027",
+ "auctionStart": "2027-01-15T17:00:00Z",
+ "dues": {
+  "739204947706556416": {
+   "2027": "paid",
+   "2028": "paid"
+  }
+ },
+ "kickerSales": [],
+ "_howto": "kickerSales: every kicker in the order it was NOMINATED (1st = 1.01). Each {kicker, owner (Sleeper username of the winner), price, team (optional), id (Sleeper player id, optional; lets trades move the pick automatically)}. If this is empty and the auction runs on Sleeper, the page reads Sleeper's draft instead. auctionSales: League Tycoon player sales {player, owner (username), price, pos, id optional}. voidTrades: Sleeper trade ids the commish reversed. pickMoves: pick trades done off Sleeper {season, round, original (username of the team whose pick it is), to (username)}.",
+ "voidTrades": [
+  "1440899427240800256"
+ ],
+ "pickMoves": [],
+ "auctionSales": []
+}
